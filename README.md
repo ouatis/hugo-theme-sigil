@@ -92,7 +92,7 @@ the lightbox loads none of those assets.
 ## Stability
 
 The public contract — parameter names, `sg-*` classes, output formats, data
-shapes, extension partials — is **frozen as of v0.12.0**: renames require a
+shapes, extension partials — is **frozen**: renames require a
 deprecation window and removals wait for a major release. The full contract
 and deprecation policy live in [docs/api.md](docs/api.md). Both install modes
 (submodule and Hugo module) are exercised in CI.

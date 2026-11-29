@@ -113,7 +113,7 @@ front matter 开关包括 `hiddenInHomeList`、`searchHidden`、`showRelated: fa
 
 ## API 参考
 
-主题的公共契约自 v0.12.0 起冻结——列出的参数不会在没有弃用期的情况下改名或移除。
+主题的公共契约已冻结——列出的参数不会在没有弃用期的情况下改名或移除。
 [API 契约](../../api/) 列出了每个站点参数、front matter 参数、CSS 钩子和扩展点。
 其中未列出的内容均属内部实现，可随时更改而不另行通知。
 

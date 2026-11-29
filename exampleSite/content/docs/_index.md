@@ -131,7 +131,7 @@ and 222 KB in Japanese; the CI budget is 320 KB.
 
 ## API Reference
 
-The theme's public contract is frozen as of v0.12.0 — listed parameters will
+The theme's public contract is frozen — listed parameters will
 not be renamed or removed without a deprecation window. The
 [API contract](../api/) lists every site param, front-matter param, CSS hook,
 and extension point. Treat anything not listed there as internal, and safe to
