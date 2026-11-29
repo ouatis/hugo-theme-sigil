@@ -4,7 +4,7 @@ slug: api
 date: 2026-03-01
 ---
 
-The theme's public contract is **frozen as of v0.12.0**. This page mirrors
+The theme's public contract is **frozen**. This page mirrors
 [`docs/api.md`](https://github.com/ouatis/hugo-theme-sigil/blob/main/docs/api.md)
 (the canonical source in the repository); if the two ever differ, the repo file
 wins — and per the freeze policy, changes require a deprecation window anyway.

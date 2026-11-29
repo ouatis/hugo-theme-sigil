@@ -679,7 +679,7 @@ import os, re
 EXPECTED = {
     "index.html":       ["About", "Archives", "Author's website&nbsp;", "Docs", "Typography"],
     "zh-cn/index.html": ["作者的个人网站&nbsp;", "关于", "归档", "排版", "文档"],
-    "ja/index.html":    ["About", "Author's website&nbsp;", "アーカイブ", "ドキュメント", "組版"],
+    "ja/index.html":    ["アーカイブ", "ドキュメント", "作者のサイト&nbsp;", "概要", "組版"],
 }
 
 for page, expected in EXPECTED.items():
