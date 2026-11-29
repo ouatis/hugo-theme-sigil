@@ -38,6 +38,8 @@ html:lang(ja) {
    trim-both/trim-all 规范有定义、浏览器尚未实现,故取 trim-start,其余环境零损失 */
 body {
     text-spacing-trim: trim-start;
+    text-autospace: normal;
+    hanging-punctuation: first;
 }
 
 :root[data-theme="dark"] {

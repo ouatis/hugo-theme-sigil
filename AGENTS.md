@@ -348,8 +348,8 @@ removals wait for a major. Check it before touching any param or class name.
 
 v1.0.0 is a stability statement, not a feature list. All three must hold:
 
-- [ ] **Two weeks without a regression**, counted from 2026-11-02
-      (→ 2026-11-16): Demo / Install modes / Compatibility stay green and no
+- [ ] **Two weeks without a regression**, counted from 2026-11-21
+      (→ 2026-12-05): Demo / Install modes / Compatibility stay green and no
       `fix:` commit lands on `main`. A regression resets the clock from its
       fix. Pure additive releases (new opt-in params with docs + check
       coverage) and maintenance commits (`ci:` / `docs:` / `test:`) do **not**
