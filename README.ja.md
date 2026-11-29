@@ -1,6 +1,6 @@
 # hugo-theme-sigil
 
-**[English](README.md)** | [中文](README.zh.md) | 日本語
+[English](README.md) | [简体中文](README.zh.md) | **日本語**
 
 <p>
   <img src="https://img.shields.io/github/v/tag/ouatis/hugo-theme-sigil?style=flat-square&label=version&color=ad3e32" alt="Latest tag">

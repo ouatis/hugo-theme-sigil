@@ -1,6 +1,6 @@
 # SIGIL
 
-**English** | [中文](README.zh.md) | [日本語](README.ja.md)
+**English** | [简体中文](README.zh.md) | [日本語](README.ja.md)
 
 *Ink, paper, and everything in threes.*
 
