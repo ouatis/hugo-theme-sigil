@@ -9,8 +9,6 @@ The theme's public contract is **frozen as of v0.12.0**. This page mirrors
 (the canonical source in the repository); if the two ever differ, the repo file
 wins — and per the freeze policy, changes require a deprecation window anyway.
 
-# SIGIL Public API — frozen as of v0.12.0
-
 This document defines the **public contract** of the theme. Items listed here
 will not be renamed or removed in any minor release; breaking changes require a
 major version (1.0 → 2.0) and a deprecation window (see policy below).
@@ -39,6 +37,7 @@ Anything **not** listed here is internal and may change without notice.
 | `sgSeriesFrom` | Points to a curation page whose body list defines a series reading order |
 | `sgSeriesTab` | Tab label of the floating series panel |
 | `sgSearchEmpty` | Custom empty-state text for search |
+| `sgPrerender` | Speculation Rules: prefetch + prerender same-origin pages on hover (site-level opt-in, default off; Chromium) |
 | `ShowTotalWords` | Total word count next to the homepage post count |
 | `ShowDefaultLanguageContent` | Non-default-language homes/archives/RSS/search list the default language's content |
 | `ShowContentLanguageNote` | i18n `posts_language_note` on non-default-language homes |

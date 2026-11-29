@@ -95,7 +95,7 @@ defaultContentLanguage = "en"
         pageRef = "docs"
     [[languages.ja.menus.main]]
         identifier = "about"
-        name = "About"
+        name = "概要"
         pageRef = "about"
     [[languages.ja.menus.main]]
         identifier = "search"
@@ -104,7 +104,7 @@ defaultContentLanguage = "en"
 
     [[languages.ja.menus.main]]
         identifier = "authors-blog"
-        name = "Author's website"
+        name = "作者のサイト"
         url = "https://ouatis.com/"
 
 [params]
