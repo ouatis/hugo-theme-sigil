@@ -67,8 +67,7 @@
                             {{- end }}
                         {{- end }}
                         <li>
-                            <a href="{{- $target -}}" title="{{ .Language.Label | default ($lang | title) }}"
-                                aria-label="{{ .Language.Label | default ($lang | title) }}">
+                            <a href="{{- $target -}}" title="{{ .Language.Label | default ($lang | title) }}">
                                 {{- if eq $lang "en" -}}EN
                                 {{- else if eq $lang "ja" -}}日本語
                                 {{- else -}}中文
