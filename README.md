@@ -1,6 +1,6 @@
 # SIGIL
 
-**English** | [简体中文](README.zh.md) | [日本語](README.ja.md)
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 *Ink, paper, and everything in threes.*
 
@@ -111,3 +111,7 @@ Based on PaperMod. Fonts: IBM Plex, SIL OFL 1.1. Icons: Phosphor Icons, MIT.
 Search: Fuse.js, Apache-2.0. Math: KaTeX, MIT (vendored). Lightbox: glightbox,
 MIT (vendored). Diagrams: Mermaid syntax drawn by
 Pele, MIT (vendored).
+
+## More from SigiL
+
+[Scriptorium](https://github.com/ouatis/obsidian-scriptorium) (Obsidian long-form theme) · [Desk Lamp](https://github.com/ouatis/obsidian-desklamp) (Obsidian focus-mode plugin) · [Collate (比稿)](https://github.com/ouatis/obsidian-bigao) (Obsidian side-by-side diff plugin) · [Skill Switchboard](https://github.com/ouatis/obsidian-skill-switchboard) (Agent Skills sync plugin) · [All projects](https://ouatis.com/projects/)

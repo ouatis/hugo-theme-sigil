@@ -1,6 +1,6 @@
 # hugo-theme-sigil
 
-[English](README.md) | [简体中文](README.zh.md) | **日本語**
+[English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
 
 <p>
   <img src="https://img.shields.io/github/v/tag/ouatis/hugo-theme-sigil?style=flat-square&label=version&color=ad3e32" alt="Latest tag">
@@ -101,3 +101,7 @@ MIT。詳細は [LICENSE](LICENSE) を参照してください。
 PaperMod ベース。フォントは IBM Plex（SIL OFL 1.1）、アイコンは Phosphor
 Icons（MIT）、検索は Fuse.js（Apache-2.0）、数式は KaTeX（MIT、同梱）、
 ライトボックスは glightbox（MIT、同梱）、図は Mermaid 記法を Pele で描画（MIT、同梱）。
+
+## その他のプロジェクト
+
+[Scriptorium](https://github.com/ouatis/obsidian-scriptorium)（長文読書・執筆向け Obsidian テーマ） · [Desk Lamp](https://github.com/ouatis/obsidian-desklamp)（Obsidian 執筆フォーカスプラグイン） · [Collate (比稿)](https://github.com/ouatis/obsidian-bigao)（Obsidian 並列比較・差分ハイライトプラグイン） · [Skill Switchboard](https://github.com/ouatis/obsidian-skill-switchboard)（Agent Skills 同期・配布プラグイン） · [プロジェクト一覧](https://ouatis.com/projects/)

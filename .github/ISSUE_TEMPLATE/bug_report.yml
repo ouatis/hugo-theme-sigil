@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a rendering, build, or accessibility issue
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / config snippet
+      placeholder: Minimal hugo.toml or frontmatter that reproduces the issue
+    validations:
+      required: true
+  - type: input
+    id: hugo-version
+    attributes:
+      label: Hugo version (`hugo version`)
+      placeholder: e.g. hugo v0.166.0+extended
+    validations:
+      required: true
+  - type: input
+    id: theme-version
+    attributes:
+      label: Theme version or commit
+      placeholder: e.g. v0.14.3
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
