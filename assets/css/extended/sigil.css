@@ -819,6 +819,24 @@ html[data-theme="dark"] .sg-seal img {
     line-height: 1.5;
 }
 
+/* 首页条目左侧语种徽标:放在期号数字左侧,含非默认语种条目的 feed 整体右让一格以对齐所有期号 */
+.sg-feed:has(.sg-entry__lang) .sg-entry {
+    padding-inline-start: 108px;
+}
+
+.sg-feed:has(.sg-entry__lang) .sg-entry__number {
+    inset-inline-start: 34px;
+}
+
+.sg-entry__lang {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+}
+
 .sg-entry__arrow {
     color: var(--sg-red);
     font-size: 20px;
@@ -2074,6 +2092,14 @@ h6:hover .anchor {
         font-size: 30px;
         inset-inline-start: 0;
     }
+
+    .sg-feed:has(.sg-entry__lang) .sg-entry {
+        padding-inline-start: 88px;
+    }
+
+    .sg-feed:has(.sg-entry__lang) .sg-entry__number {
+        inset-inline-start: 30px;
+    }
 }
 
 @media screen and (max-width: 640px) {
@@ -2227,6 +2253,27 @@ h6:hover .anchor {
         letter-spacing: 0.5px;
         color: var(--secondary);
         opacity: 1;
+    }
+
+    .sg-feed:has(.sg-entry__lang) .sg-entry {
+        padding-inline-start: 0;
+    }
+
+    .sg-feed:has(.sg-entry__lang) .sg-entry__number {
+        inset-inline-start: auto;
+    }
+
+    .sg-entry__lang {
+        position: static;
+        transform: none;
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+        justify-self: start;
+    }
+
+    .sg-entry:has(.sg-entry__lang) .sg-entry__number {
+        margin-inline-start: 34px;
     }
 
     .sg-entry__date {
