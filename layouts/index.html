@@ -285,6 +285,7 @@
               <span class="sg-entry__category">{{ .LinkTitle }}</span>
               {{- end }}
               {{- end }}
+              {{- partial "content-lang-badge.html" . -}}
               <span class="sg-entry__time">{{ partial "sg-icon.html" (dict "name" "clock" "size" 11) }}{{ partial "cjk-reading-minutes.html" . }}{{ i18n "minutesShort" | default " min" }}</span>
             </div>
           </div>

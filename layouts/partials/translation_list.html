@@ -21,4 +21,18 @@
     </li>
     {{- end }}
 </ul>
+{{- else if .Params.altLangs -}}
+{{- if (ne .Layout "search") }}
+{{- $classicMeta := and (not (.Param "hideArticleMeta")) (or .Params.author site.Params.author (.Param "ShowReadingTime") (not .Date.IsZero)) -}}
+{{- if $classicMeta }}&nbsp;|&nbsp;{{- end -}}
+{{- end -}}
+<ul class="i18n_list">
+    {{- range .Params.altLangs }}
+    <li>
+        <a href="{{ .url | relURL }}"{{ with .lang }} hreflang="{{ . }}"{{ end }}>
+            {{- .label | default (.lang | upper) -}}
+        </a>
+    </li>
+    {{- end }}
+</ul>
 {{- end -}}

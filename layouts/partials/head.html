@@ -132,6 +132,15 @@
 <link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">
     {{- end -}}
   {{- end -}}
+{{- else if .Params.altLangs -}}
+  {{- with (.Params.contentLang | default site.Language.Lang) }}
+<link rel="alternate" hreflang="{{ . }}" href="{{ $.Permalink }}">
+  {{- end -}}
+  {{- range .Params.altLangs -}}
+    {{- if and .lang .url }}
+<link rel="alternate" hreflang="{{ .lang }}" href="{{ .url | absURL }}">
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
 
 <noscript>

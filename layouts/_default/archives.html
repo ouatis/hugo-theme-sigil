@@ -87,7 +87,10 @@
           {{- if (.Param "archives.showAuthor") -}}
             {{- with (partial "author.html" .) -}}{{- $bits = $bits | append . -}}{{- end -}}
           {{- end -}}
-          {{- delimit $bits " · " -}}
+          {{- with (partial "content-lang-badge.html" .) -}}
+            {{- $bits = $bits | append . -}}
+          {{- end -}}
+          {{- delimit $bits " · " | safeHTML -}}
         </div>
         <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
       </div>

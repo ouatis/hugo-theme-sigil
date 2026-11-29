@@ -64,6 +64,8 @@ One deviation: with `[params.giscus]` configured, the `comments` switch renders 
 `hiddenInHomeList` (exclude a post from the homepage list),
 `searchHidden` (exclude from the search index),
 `showRelated` (default true; set `false` to drop the related-posts block),
+`contentLang` (BCP-47 language code for a post or page written in a non-default language; sets `lang` on `<article>` and renders an `.sg-lang-badge` in lists, archives, and post meta when it differs from the site language),
+`altLangs` (list of `{lang, label, url}` maps for in-page language links and `hreflang` on single-language sites when `.IsTranslated` is false),
 `robotsNoIndex`, plus standard Hugo front matter and the PaperMod
 front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
 
