@@ -919,7 +919,9 @@ detail = " ".join(f"{lang}={kb}KB" for lang, kb in costs.items())
 # change failed the demo deploy. Raised to 320: still a real gate (a stray
 # weight or a duplicated charset jumps far more than 40KB), but wide enough
 # that writing pages does not trip it.
-budget = int(os.environ.get("FONT_BUDGET_KB", "320"))
+# 2026-11-29: adding a 3rd trilingual demo post (writing-desk) grew the
+# site-wide CJK corpus to 358KB; raised to 400 to keep ~40KB headroom.
+budget = int(os.environ.get("FONT_BUDGET_KB", "400"))
 if worst > budget:
     print(f"check: FAIL — bundled fonts worst={worst}KB > budget {budget}KB ({detail})")
     raise SystemExit(1)
