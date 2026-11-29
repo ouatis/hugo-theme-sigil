@@ -67,7 +67,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE="http://127.0.0.1:8899/"
           else
-            BASE="https://ouatis.com/hugo-theme-sigil/"
+            BASE="https://ouatis.github.io/hugo-theme-sigil/"
           fi
           hugo --source exampleSite --themesDir /tmp/hugo-themes --baseURL "$BASE" --destination public
 
@@ -213,7 +213,7 @@ jobs:
 
       - name: Smoke test the deployed demo
         env:
-          SMOKE_BASE: https://ouatis.com/hugo-theme-sigil
+          SMOKE_BASE: https://ouatis.github.io/hugo-theme-sigil
         run: bash scripts/smoke.sh
 
       - name: Report smoke failure as issue
