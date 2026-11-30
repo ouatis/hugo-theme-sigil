@@ -805,36 +805,23 @@ html[data-theme="dark"] .sg-seal img {
     font-weight: 700;
 }
 
-/* 非默认语种文章/页面小标:沿用墨绿元信息语义色,低框克制呈现 */
+/* 非默认语种文章/页面印刷记号:无框墨绿小字,与分类元信息同语法 */
 .sg-lang-badge {
     display: inline-block;
-    padding: 0 5px;
-    border: 1px solid color-mix(in srgb, var(--sg-green) 42%, transparent);
-    border-radius: 2px;
     color: var(--sg-green);
     font-family: var(--sg-sans);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    line-height: 1.5;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-decoration: none;
 }
 
-/* 首页条目左侧语种徽标:放在期号数字左侧,含非默认语种条目的 feed 整体右让一格以对齐所有期号 */
-.sg-feed:has(.sg-entry__lang) .sg-entry {
-    padding-inline-start: 108px;
-}
-
-.sg-feed:has(.sg-entry__lang) .sg-entry__number {
-    inset-inline-start: 34px;
-}
-
-.sg-entry__lang {
-    position: absolute;
-    inset-inline-start: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 1;
-    pointer-events: none;
+/* 首页标题尾随眉标:轻落于标题末尾右上,不占列宽、不随标题出下划线 */
+.sg-entry h3 .sg-lang-badge {
+    margin-inline-start: 0.55em;
+    vertical-align: 0.35em;
+    font-weight: 600;
 }
 
 .sg-entry__arrow {
@@ -2092,14 +2079,6 @@ h6:hover .anchor {
         font-size: 30px;
         inset-inline-start: 0;
     }
-
-    .sg-feed:has(.sg-entry__lang) .sg-entry {
-        padding-inline-start: 88px;
-    }
-
-    .sg-feed:has(.sg-entry__lang) .sg-entry__number {
-        inset-inline-start: 30px;
-    }
 }
 
 @media screen and (max-width: 640px) {
@@ -2253,27 +2232,6 @@ h6:hover .anchor {
         letter-spacing: 0.5px;
         color: var(--secondary);
         opacity: 1;
-    }
-
-    .sg-feed:has(.sg-entry__lang) .sg-entry {
-        padding-inline-start: 0;
-    }
-
-    .sg-feed:has(.sg-entry__lang) .sg-entry__number {
-        inset-inline-start: auto;
-    }
-
-    .sg-entry__lang {
-        position: static;
-        transform: none;
-        grid-column: 1;
-        grid-row: 1;
-        align-self: center;
-        justify-self: start;
-    }
-
-    .sg-entry:has(.sg-entry__lang) .sg-entry__number {
-        margin-inline-start: 34px;
     }
 
     .sg-entry__date {

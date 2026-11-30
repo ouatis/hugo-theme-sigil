@@ -275,13 +275,10 @@
       {{- $number := sub (len $pages) (add $offset $index) }}
       <article class="sg-entry{{ if and (eq $paginator.PageNumber 1) (eq $index 0) }} is-latest{{ end }}">
         <a class="sg-entry__link" href="{{ .RelPermalink }}" aria-label="{{ $readPrefix }}{{ .Title }}"></a>
-        {{- with (partial "content-lang-badge.html" .) }}
-        <span class="sg-entry__lang">{{ . }}</span>
-        {{- end }}
         <p class="sg-entry__number" aria-hidden="true">{{ printf "%02d" $number }}</p>
         <time class="sg-entry__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
         <div class="sg-entry__main">
-          <h3>{{ .Title }}</h3>
+          <h3>{{ .Title }}{{- partial "content-lang-badge.html" . -}}</h3>
             <div class="sg-entry__meta">
               {{- with .GetTerms "categories" }}
               {{- range . }}
