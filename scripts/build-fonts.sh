@@ -26,6 +26,7 @@ export SG_PY
 IBM_PLEX_VERSION="1.1.0"
 FONT_DIR="static/fonts/ibm-plex"
 CACHE_DIR="${IBM_PLEX_CACHE_DIR:-.cache/ibm-plex}"
+FONT_HASHES="scripts/ci/fonts.sha256"
 MODE="${1:-full}"
 
 case "$MODE" in
@@ -46,20 +47,85 @@ else
     TAR_WILDCARDS=()
 fi
 
+# The bytes we ship are pinned: a restored CI cache, a proxy that rewrites
+# bodies, or a re-published tarball must not change them silently. The hashes
+# live in scripts/ci/fonts.sha256 and carry the version in the file name, so a
+# deliberate IBM_PLEX_VERSION bump fails here until the manifest is updated on
+# purpose (see the header of that file for the two commands that do it).
+sha256_of() {
+    "$SG_PY" - "$1" <<'PY'
+import hashlib, sys
+digest = hashlib.sha256()
+with open(sys.argv[1], "rb") as handle:
+    for chunk in iter(lambda: handle.read(1 << 20), b""):
+        digest.update(chunk)
+print(digest.hexdigest())
+PY
+}
+
+expected_hash() {
+    "$SG_PY" - "$FONT_HASHES" "$1" <<'PY'
+import sys
+manifest, name = sys.argv[1], sys.argv[2]
+try:
+    lines = open(manifest, encoding="utf-8").read().splitlines()
+except OSError as exc:
+    sys.exit("build-fonts: %s: %s" % (manifest, exc))
+for line in lines:
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    parts = line.split()
+    if len(parts) == 2 and parts[1] == name:
+        print(parts[0])
+        break
+PY
+}
+
+verify_package() {
+    local name="$1" path="$2"
+    local want actual
+    want="$(expected_hash "$name")" || return 1
+    if [ -z "$want" ]; then
+        echo "build-fonts: ${FONT_HASHES} has no sha256 for ${name}." >&2
+        echo "build-fonts: add one before downloading — see the header of that file." >&2
+        return 1
+    fi
+    actual="$(sha256_of "$path")"
+    if [ "$actual" != "$want" ]; then
+        echo "build-fonts: ${name} does not match ${FONT_HASHES}" >&2
+        echo "  expected sha256 ${want}" >&2
+        echo "  actual   sha256 ${actual}" >&2
+        return 1
+    fi
+}
+
 fetch_package() {
     local pkg="$1"
-    local archive="${CACHE_DIR}/${pkg}-${IBM_PLEX_VERSION}.tgz"
-    local url="https://registry.npmjs.org/@ibm/${pkg}/-/${pkg}-${IBM_PLEX_VERSION}.tgz"
+    local name="${pkg}-${IBM_PLEX_VERSION}.tgz"
+    local archive="${CACHE_DIR}/${name}"
+    local url="https://registry.npmjs.org/@ibm/${pkg}/-/${name}"
     local tmp="${archive}.tmp.$$"
 
     if [ -s "$archive" ] && tar -tzf "$archive" >/dev/null 2>&1; then
-        return
+        # Verify the cache too, not just the download: the CI cache is restored
+        # from a key alone, so its warm path is exactly where a wrong tarball
+        # would go unnoticed. A mismatched copy is thrown away and re-fetched.
+        if verify_package "$name" "$archive"; then
+            return
+        fi
+        echo "build-fonts: discarding the cached ${name} and downloading it again" >&2
     fi
 
     rm -f "$archive" "$tmp"
     echo "Downloading @ibm/${pkg}@${IBM_PLEX_VERSION}..."
     curl -fL --retry 3 --retry-all-errors --connect-timeout 20 -o "$tmp" "$url"
     tar -tzf "$tmp" >/dev/null
+    if ! verify_package "$name" "$tmp"; then
+        rm -f "$tmp"
+        echo "build-fonts: refusing to keep ${name} — the download does not match ${FONT_HASHES}" >&2
+        exit 1
+    fi
     mv "$tmp" "$archive"
 }
 

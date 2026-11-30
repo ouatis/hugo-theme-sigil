@@ -33,6 +33,15 @@ export SG_PY
 # those into U+FFFD; force UTF-8 so a failing assertion is readable everywhere.
 export PYTHONIOENCODING=utf-8
 
+# The font pipeline pulls ~160 MB from npm and CI restores it from a cache keyed
+# on a version string alone, so the bytes we ship are pinned by hash instead:
+# scripts/ci/fonts.sha256 records one sha256 per tarball and build-fonts.sh
+# refuses anything else. Verify the manifest still covers the pinned
+# IBM_PLEX_VERSION here, so a version bump that forgets it fails before the
+# build instead of in the middle of a download.
+"$SG_PY" "$SG_THEME_ROOT/scripts/ci/check-font-hashes.py" \
+    || fail "scripts/ci/fonts.sha256 is out of sync with scripts/build-fonts.sh"
+
 # Run Hugo with --logLevel info rather than --quiet: Hugo logs template and
 # config deprecations at INFO level ("INFO  deprecated: ...") for several
 # minor releases before escalating them to WARN and fatal ERROR. Capturing the
