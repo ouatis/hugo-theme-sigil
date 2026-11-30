@@ -22,9 +22,7 @@
 
 {{- $headers := findRE "<h[1-6].*?>(.|\n])+?</h[1-6]>" .Content -}}
 {{- $hasHeaders := ge (len $headers) 1 -}}
-{{- $tocTitle := "目录" -}}
-{{- if eq site.Language.Lang "en" }}{{- $tocTitle = "Contents" -}}{{- end }}
-{{- if eq site.Language.Lang "ja" }}{{- $tocTitle = "目次" -}}{{- end }}
+{{- $tocTitle := i18n "tocShort" | default "Contents" -}}
 
 {{- if or $hasHeaders $inSeries -}}
 {{- /* 宽屏左侧悬浮面板,默认收起,点击页签展开;窄屏回退到下方折叠框。
@@ -37,7 +35,7 @@
     {{- end }}
     {{- if $inSeries }}
     <button class="sg-toc__toggle sg-toc__toggle--series" type="button" aria-expanded="false" aria-controls="sg-series-panel" title="{{ $series.title }}">
-        <span class="sg-toc__toggle-label">{{ site.Params.sgSeriesTab | default "系列" }}</span>
+        <span class="sg-toc__toggle-label">{{ site.Params.sgSeriesTab | default (i18n "seriesTab" | default "Series") }}</span>
     </button>
     {{- end }}
     {{- if $hasHeaders }}
@@ -59,7 +57,7 @@
 
 {{- if $inSeries }}
 <details class="sg-series-details">
-    <summary><span class="sg-series__summary">∴ {{ $series.title }} · 第 {{ (index $series.entries $seriesCur).num }} 篇 / 共 {{ $series.total }} 篇</span></summary>
+    <summary><span class="sg-series__summary">∴ {{ $series.title }} · {{ i18n "seriesSummary" (dict "Num" (index $series.entries $seriesCur).num "Total" $series.total) | default (printf "Part %v of %v" (index $series.entries $seriesCur).num $series.total) }}</span></summary>
     <div class="sg-series__scroll">
         {{- partial "series-list.html" (dict "entries" $series.entries "volumes" $series.volumes "cur" $seriesCur "curVol" $seriesCurVol) -}}
     </div>

@@ -70,7 +70,8 @@
                             <a href="{{- $target -}}" title="{{ .Language.Label | default ($lang | title) }}">
                                 {{- if eq $lang "en" -}}EN
                                 {{- else if eq $lang "ja" -}}日本語
-                                {{- else -}}中文
+                                {{- else if hasPrefix (lower $lang) "zh" -}}中文
+                                {{- else -}}{{ .Language.Label | default ($lang | upper) }}
                                 {{- end -}}
                             </a>
                         </li>

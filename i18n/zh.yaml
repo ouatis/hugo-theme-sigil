@@ -167,3 +167,11 @@
   translation: "页面组成示意，不是截图。选择部件查看说明，展开图层观察彼此关系。"
 - id: sgComments
   translation: "评论"
+- id: tocShort
+  translation: "目录"
+- id: seriesTab
+  translation: "系列"
+- id: seriesSummary
+  translation: "第 {{ .Num }} 篇 / 共 {{ .Total }} 篇"
+- id: seriesVolumeRange
+  translation: "第 {{ .First }}–{{ .Last }} 篇"

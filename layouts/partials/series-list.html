@@ -20,7 +20,7 @@
     {{- if $vol.title -}}
         <summary><span class="sg-series__vol-caret" aria-hidden="true">{{ partial "sg-icon.html" (dict "name" "caret-right" "size" 10) }}</span>{{ $vol.title }}</summary>
         {{- else -}}
-        <summary><span class="sg-series__vol-caret" aria-hidden="true">{{ partial "sg-icon.html" (dict "name" "caret-right" "size" 10) }}</span>第 {{ $firstNum }}–{{ $lastNum }} 篇</summary>
+        <summary><span class="sg-series__vol-caret" aria-hidden="true">{{ partial "sg-icon.html" (dict "name" "caret-right" "size" 10) }}</span>{{ i18n "seriesVolumeRange" (dict "First" $firstNum "Last" $lastNum) | default (printf "Parts %v–%v" $firstNum $lastNum) }}</summary>
         {{- end -}}
         <ol class="sg-series__list">
         {{- range $j, $e := $vol.entries -}}

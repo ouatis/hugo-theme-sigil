@@ -180,3 +180,11 @@
 # Other locales fall back to en; a site can translate it in its own i18n/*.yaml.
 - id: backToTop
   translation: "Back to top"
+- id: tocShort
+  translation: "Contents"
+- id: seriesTab
+  translation: "Series"
+- id: seriesSummary
+  translation: "Part {{ .Num }} of {{ .Total }}"
+- id: seriesVolumeRange
+  translation: "Parts {{ .First }}–{{ .Last }}"

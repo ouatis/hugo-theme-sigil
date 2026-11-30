@@ -54,9 +54,10 @@
 <link rel="preload" href="{{ "fonts/ibm-plex/result.css" | relURL }}" as="style">
 <link rel="stylesheet" href="{{ "fonts/ibm-plex/result.css" | relURL }}">
 
-{{- /* hreflang x-default:非三种声明语言的用户兜底到中文版;仅中文的页面兜底为自身 */}}
+{{- /* hreflang x-default:兜底到站点默认语言版本;无默认语言译本时兜底为自身 */}}
 {{- $xd := . -}}
-{{- with index (where .AllTranslations "Language.Lang" "zh-cn") 0 -}}{{- $xd = . -}}{{- end -}}
+{{- $defaultLang := hugo.Sites.Default.Language.Lang -}}
+{{- with index (where .AllTranslations "Language.Lang" $defaultLang) 0 -}}{{- $xd = . -}}{{- end -}}
 <link rel="alternate" hreflang="x-default" href="{{ $xd.Permalink }}">
 
 {{- /* og:image 尺寸与替代文本:与 OG 卡片底图 assets/og/base.png 实际规格一致,加快平台卡片渲染 */}}

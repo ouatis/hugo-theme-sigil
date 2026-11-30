@@ -175,3 +175,11 @@
   translation: "ページ構成の模式図であり、スクリーンショットではありません。部品を選んで説明を読み、展開して関係を確かめてください。"
 - id: sgComments
   translation: "コメント"
+- id: tocShort
+  translation: "目次"
+- id: seriesTab
+  translation: "シリーズ"
+- id: seriesSummary
+  translation: "第 {{ .Num }} 編 / 全 {{ .Total }} 編"
+- id: seriesVolumeRange
+  translation: "第 {{ .First }}–{{ .Last }} 編"
