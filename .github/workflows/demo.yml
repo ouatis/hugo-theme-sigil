@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cache/ibm-plex
-          key: ibm-plex-1.1.0
+          key: ibm-plex-1.1.0-${{ hashFiles('scripts/ci/fonts.sha256') }}
 
       - name: Install font tooling
         run: python3 -m pip install --quiet fonttools brotli
@@ -173,7 +173,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cache/ibm-plex
-          key: ibm-plex-1.1.0
+          key: ibm-plex-1.1.0-${{ hashFiles('scripts/ci/fonts.sha256') }}
 
       - name: Install font tooling
         run: python3 -m pip install --quiet fonttools brotli

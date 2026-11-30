@@ -1,0 +1,10 @@
+# SHA-256 of the @ibm/plex-sans* tarballs scripts/build-fonts.sh downloads.
+# One line per package: <sha256>  <package>-<version>.tgz
+# Verified against the npm registry's published dist.integrity (sha512) when
+# written; the names carry the version, so bumping IBM_PLEX_VERSION in
+# scripts/build-fonts.sh fails the build until this file is updated on purpose:
+#   bash scripts/build-fonts.sh latin            # fetch the new tarballs
+#   python scripts/ci/check-font-hashes.py --cache .cache/ibm-plex --print
+c3818979c2a2c82927ea3e7c485e389a18de0b7462887dd4f7acc9a525568962  plex-sans-1.1.0.tgz
+feff16409ade4048d6a743784100cd863ae897465b62e8019dc1a5246f5c2060  plex-sans-jp-1.1.0.tgz
+4805ae31af4b1dc68d80fd619de202b69cf1f18548a0c3a3e97286148a349131  plex-sans-sc-1.1.0.tgz

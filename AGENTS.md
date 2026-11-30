@@ -24,6 +24,22 @@ A clean exit from `scripts/check.sh` is the definition of "works". Run it
 before proposing any change. CI (`.github/workflows/demo.yml`) builds
 exampleSite for the demo site; fonts are regenerated there on every deploy.
 
+The IBM Plex tarballs that pipeline downloads are pinned by SHA-256 in
+`scripts/ci/fonts.sha256`. `build-fonts.sh` verifies the cached copy as well as
+the fresh download and refuses anything else, because the CI cache is restored
+from a version-string key alone — a warm cache is exactly where wrong bytes go
+unnoticed. Bumping `IBM_PLEX_VERSION` therefore fails until the manifest is
+updated on purpose:
+
+```bash
+bash scripts/build-fonts.sh latin    # fetch just that package
+python scripts/ci/check-font-hashes.py --cache .cache/ibm-plex --print
+```
+
+`check.sh` runs `scripts/ci/check-font-hashes.py` too, so a bump that forgets
+the manifest fails before the build rather than mid-download, and the negative
+suite asserts that contract actually bites.
+
 Pull requests run the same build, `check.sh`, the negative suite and a browser
 smoke — but against their own output, served on localhost, and they never
 deploy, prune runs or open tickets. The two install jobs in
@@ -184,7 +200,9 @@ keep their names.
 1. **Hugo's processed-image cache (`resources/_gen`) does not key on
    `images.Text` font bytes.** After changing any font, `rm -rf resources`
    before trusting a local pass — stale cache produces green builds that are
-   lies.
+   lies. The downloaded font tarballs have the same failure
+   mode one layer down, which is why `scripts/ci/fonts.sha256` pins their bytes
+   instead of trusting the cache key.
 2. **pyftsubset output flavor defaults to the input's.** Subsetting a
    `.woff2` into a `.ttf` filename still writes `wOF2` bytes, which Go's
    sfnt parser rejects (`sfnt: invalid font`). Use `--flavor=none`.

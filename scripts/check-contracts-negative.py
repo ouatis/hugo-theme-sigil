@@ -401,6 +401,48 @@ def main():
         expect("missing per-language index fails", r.returncode != 0)
         io.open(ja, "w", encoding="utf-8", newline="").write(orig_ja)
 
+    print("font hash manifest")
+    font_script = os.path.join(REPO, "scripts", "ci", "check-font-hashes.py")
+    font_build = io.open(os.path.join(REPO, "scripts", "build-fonts.sh"), encoding="utf-8").read()
+    font_manifest = io.open(os.path.join(REPO, "scripts", "ci", "fonts.sha256"), encoding="utf-8").read()
+    version = re.search(r'^IBM_PLEX_VERSION="([^"]+)"', font_build, re.MULTILINE).group(1)
+
+    with tempfile.TemporaryDirectory() as ftmp:
+        fbuild = os.path.join(ftmp, "build-fonts.sh")
+        fman = os.path.join(ftmp, "fonts.sha256")
+
+        def run_font(build_text, manifest_text):
+            io.open(fbuild, "w", encoding="utf-8", newline="").write(build_text)
+            io.open(fman, "w", encoding="utf-8", newline="").write(manifest_text)
+            return subprocess.run(
+                [PY, font_script, "--build-script", fbuild, "--manifest", fman],
+                capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+        first = next(line for line in font_manifest.splitlines()
+                     if line and not line.startswith("#"))
+
+        r = run_font(font_build, font_manifest)
+        expect("pinned manifest passes", r.returncode == 0, r.stdout.strip()[-80:])
+
+        # 27. a version bump that forgets the manifest
+        bumped = font_build.replace('IBM_PLEX_VERSION="%s"' % version,
+                                    'IBM_PLEX_VERSION="99.0.0"', 1)
+        r = run_font(bumped, font_manifest)
+        expect("version bump without a hash fails", r.returncode != 0,
+               (r.stdout.strip().splitlines() or [""])[0][:90])
+
+        # 28. a package loses its line
+        r = run_font(font_build, font_manifest.replace(first + "\n", "", 1))
+        expect("missing package hash fails", r.returncode != 0)
+
+        # 29. the previous version is left behind after a bump
+        r = run_font(font_build, font_manifest + "0" * 64 + "  plex-sans-0.9.0.tgz\n")
+        expect("stale version line fails", r.returncode != 0)
+
+        # 30. a truncated hash
+        r = run_font(font_build, font_manifest.replace(first[0:64], first[0:63], 1))
+        expect("truncated hash fails", r.returncode != 0)
+
     print()
     if failures:
         print("NEGATIVE TESTS FAILED: " + ", ".join(failures))
