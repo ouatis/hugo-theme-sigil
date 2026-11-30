@@ -366,12 +366,12 @@ removals wait for a major. Check it before touching any param or class name.
 
 v1.0.0 is a stability statement, not a feature list. All three must hold:
 
-- [ ] **Two weeks without a regression**, counted from 2026-11-29
-      (→ 2026-12-13): Demo / Install modes / Compatibility stay green and no
+- [ ] **Two weeks without a regression**, counted from 2026-11-30
+      (→ 2026-12-14): Demo / Install modes / Compatibility stay green and no
       `fix:` commit lands on `main`. A regression resets the clock from its
-      fix — the last one, `e4887c0` (2026-11-29, `fix(a11y): drop redundant
-      aria-label on lang switcher to satisfy WCAG 2.5.3`), moved the clock
-      from 2026-11-21. Pure additive releases (new opt-in params with docs +
+      fix — the last one, `832d422` (2026-11-30, `fix: remove hardcoded Chinese
+      strings and 2012 prefix from templates`), moved the clock from
+      2026-11-29. Pure additive releases (new opt-in params with docs +
       check coverage) and maintenance commits (`ci:` / `docs:` / `test:`) do
       **not** reset it.
 - [ ] **Gallery healthy**: no new red items from the hugoThemesSiteBuilder
