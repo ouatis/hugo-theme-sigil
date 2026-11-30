@@ -10,6 +10,15 @@ SIGIL — a restrained literary blog theme for Hugo (≥ 0.166), deep fork of
 and the PaperMod attribution chain in `LICENSE` / `NOTICE.md` must survive
 every change.
 
+## Design philosophy — Desk over panel
+
+This theme follows the **Desk over panel** (https://ouatis.com/2026/11/desk-over-panel/) design philosophy: software for reading and thinking should feel like a quiet desk, not a control panel.
+
+- **Hierarchy and silence**: prose stays primary; three-ink accents carry fixed roles rather than decoration, and chrome steps back.
+- **Opinionated defaults over knob bloat**: decide the default typesetting up front; do not defer design choices into endless toggles.
+- **Respect the script and medium**: treat CJK/Latin typography, corpus-subset fonts, RTL mirroring, and zero-config Tufte sidenotes as first-class craft.
+- **Honest, bounded, opt-in craft**: heavy assets (math, Mermaid, lightbox, comments) load nothing on pages that do not ask for them, and the public contract in `docs/api.md` stays frozen and verifiable.
+
 ## Build & verify
 
 ```bash
