@@ -807,6 +807,99 @@ grep -qE 'data-repo="?ouatis/sigil-demo' public-rtl-check/posts/typography/index
 rm -rf public-rtl-check hugo.rtl-check.toml
 echo "check: overlay builds — fa carries dir=rtl, giscus renders only when configured"
 
+# Single-language contentLang + altLangs overlay: verify that a monolingual
+# site can badge non-default-language posts (left of the homepage entry number,
+# in post meta, and in archives), attach lang=<contentLang> to <article>, and
+# render in-page .i18n_list + hreflang links from altLangs without enabling
+# Hugo's full multilingual mode.
+SG_MONO_TMP="$(mktemp -d)"
+mkdir -p "$SG_MONO_TMP/content/posts"
+cat > "$SG_MONO_TMP/hugo.toml" <<'EOF'
+baseURL = "https://example.org/"
+defaultContentLanguage = "zh-cn"
+locale = "zh-CN"
+title = "Mono Check"
+theme = "hugo-theme-sigil"
+
+[params]
+mainSections = ["posts"]
+ShowReadingTime = true
+EOF
+cat > "$SG_MONO_TMP/content/posts/en-note.md" <<'EOF'
+---
+title: "English Note"
+date: 2026-11-29
+contentLang: "en"
+---
+
+A short English note inside a Chinese-base site.
+EOF
+cat > "$SG_MONO_TMP/content/archives.md" <<'EOF'
+---
+title: "Archives"
+layout: "archives"
+---
+EOF
+cat > "$SG_MONO_TMP/content/about.md" <<'EOF'
+---
+title: "About"
+url: "/about/"
+hideArticleMeta: true
+altLangs:
+  - lang: en
+    label: English
+    url: /en/about/
+---
+
+About page with in-page alternate language link.
+EOF
+if ! log="$(hugo --logLevel info --source "$SG_MONO_TMP" --themesDir "$SG_THEME_ROOT/.." \
+    --minify --destination "$SG_MONO_TMP/public" 2>&1)"; then
+    printf '%s\n' "$log" >&2
+    rm -rf "$SG_MONO_TMP"
+    fail "overlay build failed (single-language contentLang + altLangs)"
+fi
+if bad="$(printf '%s\n' "$log" | grep -E '^(WARN|ERROR|INFO[[:space:]]+deprecated:)' || true)" && [ -n "$bad" ]; then
+    printf '%s\n' "$bad" >&2
+    rm -rf "$SG_MONO_TMP"
+    fail "overlay build emitted Hugo warnings or deprecation notices (contentLang + altLangs)"
+fi
+if ! SG_MONO_DIR="$SG_MONO_TMP/public" "$SG_PY" - <<'PY'
+import os, pathlib, re, sys
+
+def fail(why):
+    print(f"check: FAIL — {why}", file=sys.stderr)
+    sys.exit(1)
+
+root = pathlib.Path(os.environ["SG_MONO_DIR"])
+home = (root / "index.html").read_text("utf-8")
+if not re.search(r'<h3>English Note<span class="?sg-lang-badge"? lang="?en"?>EN</span></h3>', home):
+    fail("contentLang overlay: homepage EN badge missing at end of entry title")
+
+post = (root / "posts/en-note/index.html").read_text("utf-8")
+if not re.search(r'<article class="?post-single"? lang="?en"?>', post):
+    fail("contentLang overlay: single post missing lang=en on <article>")
+if "sg-lang-badge" not in post or ">EN<" not in post:
+    fail("contentLang overlay: single post missing EN badge in post_meta")
+
+arch = (root / "archives/index.html").read_text("utf-8")
+if "sg-lang-badge" not in arch or ">EN<" not in arch:
+    fail("contentLang overlay: archives page missing EN badge")
+
+about = (root / "about/index.html").read_text("utf-8")
+if "i18n_list" not in about or "/en/about/" not in about:
+    fail("altLangs overlay: about page missing .i18n_list link to /en/about/")
+if not re.search(r'<link rel="?alternate"? hreflang="?en"? href="?https://example\.org/en/about/"?>', about):
+    fail("altLangs overlay: about page missing hreflang=en link")
+
+print("check: contentLang + altLangs overlay — badges, article lang, i18n_list, and hreflang verified")
+PY
+then
+    rm -rf "$SG_MONO_TMP"
+    fail "contentLang + altLangs overlay contract violated"
+fi
+rm -rf "$SG_MONO_TMP"
+
 # Font budget: measure what ONE language's page actually loads, and hold the
 # budget to the worst language. The demo is multilingual (en/zh/ja); the SC
 # and JP corpus subsets are scanned from their own language's pages, so a
