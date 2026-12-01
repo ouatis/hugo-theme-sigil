@@ -16,7 +16,7 @@
 A restrained literary theme for [Hugo](https://gohugo.io/), based on
 [PaperMod](https://github.com/adityatelange/hugo-PaperMod).
 
-![SIGIL screenshot](images/screenshot.png)
+![SIGIL screenshot](https://raw.githubusercontent.com/ouatis/hugo-theme-sigil/main/images/screenshot.png)
 
 **Requires [Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0**
 (the theme uses `images.Text` for OG cards, which needs the extended build).
