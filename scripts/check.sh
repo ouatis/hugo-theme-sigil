@@ -8,6 +8,14 @@ set -euo pipefail
 # Remember the theme root before cd'ing away: assertions below read theme
 # templates, not just the built site.
 SG_THEME_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# MSYS / Cygwin bash on Windows reports pwd as /c/Users/...; some builds do
+# not convert exported variables for native programs, so Python later fails
+# to open "$SG_THEME_ROOT/..." (the external-link arrow check below). The
+# mixed form C:/Users/... works for bash, Hugo and Python alike. Linux and
+# macOS have no cygpath, so nothing changes there.
+if command -v cygpath >/dev/null 2>&1; then
+  SG_THEME_ROOT="$(cygpath -m "$SG_THEME_ROOT")"
+fi
 cd "$SG_THEME_ROOT/exampleSite"
 rm -rf public resources
 
