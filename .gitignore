@@ -27,3 +27,6 @@ exampleSite/public-preview/
 # interrupted run, but they must never look like new source files.
 exampleSite/public-*-check/
 exampleSite/hugo.*-check.toml
+
+# Fonts pulled in to re-render images/cover.html locally.
+images/fonts/

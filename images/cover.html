@@ -1,5 +1,21 @@
-<!-- 封面源文件:改后在 1500×1000 与 900×600 视口各截一张,替换 screenshot.png / tn.png。
-     字体:从 .cache/ibm-plex 的 plex-sans(-sc) tgz 抽 complete woff2(IBMPlexSans-Regular/SemiBold、IBMPlexSansSC-Regular)放到本文件旁 fonts/ 目录,本地起 http.server 渲染。 -->
+<!-- 排版海报版封面源文件。商店图不是它：自 2026-12-01 起 screenshot.png / tn.png 是演示站
+     实拍（1500×1000 与 900×600 两个视口，暗色）。本文件用于重出海报版封面。
+     字体：需要同目录 fonts/ 下的 IBMPlexSans-Regular.woff2、IBMPlexSans-SemiBold.woff2、
+     IBMPlexSansSC-Regular.woff2。三份都在 .cache/ibm-plex/*.tgz 里（先跑 scripts/build-fonts.sh
+     下载并校验 sha256）；Windows 的 tar.exe 取不出这些成员，用 Python 按 basename 抽：
+       python - <<'PY'
+       import tarfile, pathlib
+       out = pathlib.Path("images/fonts"); out.mkdir(exist_ok=True)
+       want = {"plex-sans-1.1.0.tgz": ["IBMPlexSans-Regular.woff2", "IBMPlexSans-SemiBold.woff2"],
+               "plex-sans-sc-1.1.0.tgz": ["IBMPlexSansSC-Regular.woff2"]}
+       for tgz, names in want.items():
+           with tarfile.open(".cache/ibm-plex/" + tgz) as t:
+               for member in t.getmembers():
+                   base = member.name.strip().rsplit("/", 1)[-1]
+                   if base in names:
+                       (out / base).write_bytes(t.extractfile(member).read())
+       PY
+     渲染：在本目录起 python -m http.server，浏览器打开 /cover.html，按上面两个视口截图。 -->
 <!doctype html>
 <html lang="en">
 <head>
