@@ -1047,8 +1047,8 @@ print("check: math pages additionally load KaTeX fonts (opt-in, excluded from bu
 PY
 
 # README 的 Hugo 兼容徽标是静态文案,不会自己跟着 theme.toml 走:升了最低版本
-# 却没改 README,等于对读者承诺一个已经不成立的版本。徽标只存在于英文 README
-# (中文/日文版没有徽标排),所以只断言它。
+# 却没改 README,等于对读者承诺一个已经不成立的版本。三份 README 共享同一枚
+# 徽标文案,所以逐个断言,漏改一份也算失败。
 "$SG_PY" - <<'PY'
 import os, re
 from pathlib import Path
@@ -1060,11 +1060,12 @@ if not declared:
     raise SystemExit(1)
 min_version = declared.group(1)
 needle = f"badge/Hugo\u2192\u2265{min_version}-"
-readme = (root / "README.md").read_text(encoding="utf-8")
-if needle not in readme:
-    print(f"check: FAIL — README.md's Hugo badge should read {min_version} (missing {needle!r})")
+missing = [name for name in ("README.md", "README.zh-CN.md", "README.ja.md")
+           if needle not in (root / name).read_text(encoding="utf-8")]
+if missing:
+    print(f"check: FAIL — the Hugo badge should read {min_version} in {', '.join(missing)} (missing {needle!r})")
     raise SystemExit(1)
-print(f"check: README badge matches theme.toml (Hugo {min_version})")
+print(f"check: README badges match theme.toml (Hugo {min_version}, three READMEs)")
 PY
 
 # WCAG 对比度审计:调色盘契约的一部分。node 或 bun 皆可,不许静默跳过。

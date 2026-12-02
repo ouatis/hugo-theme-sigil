@@ -3,8 +3,12 @@
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
 
 <p>
-  <img src="https://img.shields.io/github/v/tag/ouatis/hugo-theme-sigil?style=flat-square&label=version&color=ad3e32" alt="Latest tag">
-  <img src="https://img.shields.io/github/license/ouatis/hugo-theme-sigil?style=flat-square&label=license&color=2f6754" alt="MIT License">
+  <a href="https://ouatis.com/hugo-theme-sigil/">
+    <img src="https://img.shields.io/badge/Live%20Demo→ouatis.com-1a73e8?style=flat-square" alt="ライブデモ">
+  </a>
+  <img src="https://img.shields.io/badge/Hugo→≥0.166.0-AD3E32?style=flat-square&label=hugo&color=ad3e32" alt="Hugo ≥ 0.166.0">
+  <img src="https://img.shields.io/badge/license-MIT-2F6754?style=flat-square&label=license&color=2f6754" alt="MIT ライセンス">
+  <img src="https://img.shields.io/github/v/tag/ouatis/hugo-theme-sigil?style=flat-square&label=version&color=ad3e32" alt="最新タグ">
 </p>
 
 [Hugo](https://gohugo.io/) 向けの控えめな文学系テーマです。
