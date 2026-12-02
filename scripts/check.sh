@@ -1046,6 +1046,27 @@ print(f"check: bundled fonts worst={worst}KB <= {budget}KB ({detail})")
 print("check: math pages additionally load KaTeX fonts (opt-in, excluded from budget)")
 PY
 
+# README 的 Hugo 兼容徽标是静态文案,不会自己跟着 theme.toml 走:升了最低版本
+# 却没改 README,等于对读者承诺一个已经不成立的版本。徽标只存在于英文 README
+# (中文/日文版没有徽标排),所以只断言它。
+"$SG_PY" - <<'PY'
+import os, re
+from pathlib import Path
+
+root = Path(os.environ["SG_THEME_ROOT"])
+declared = re.search(r'^min_version\s*=\s*"([^"]+)"', (root / "theme.toml").read_text(encoding="utf-8"), re.M)
+if not declared:
+    print("check: FAIL — theme.toml has no min_version")
+    raise SystemExit(1)
+min_version = declared.group(1)
+needle = f"badge/Hugo\u2192\u2265{min_version}-"
+readme = (root / "README.md").read_text(encoding="utf-8")
+if needle not in readme:
+    print(f"check: FAIL — README.md's Hugo badge should read {min_version} (missing {needle!r})")
+    raise SystemExit(1)
+print(f"check: README badge matches theme.toml (Hugo {min_version})")
+PY
+
 # WCAG 对比度审计:调色盘契约的一部分。node 或 bun 皆可,不许静默跳过。
 if command -v node >/dev/null 2>&1; then
     node "$SG_THEME_ROOT/scripts/audit-contrast.mjs"
