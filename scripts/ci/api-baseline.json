@@ -3,6 +3,17 @@
   "captured_commit": "45ef3cfe575e39027c62a394c85ee222c77e83ba",
   "captured_at": "2026-11-03",
   "note": "Frozen identifier snapshot of docs/api.md as of v0.12.0, captured before the 2026-11-03 history rewrite. The rewrite replaced the annotated tag's target with the new root commit, so a tag-based baseline would compare the document with itself; this file is the historical baseline now.",
+  "retirable": {
+    "deprecated_in": "0.15.0",
+    "removable_in": "1.0.0",
+    "note": "The only frozen identifiers allowed to leave docs/api.md. They are listed under ### Deprecated there, and each may go in 1.0.0 together with every mention in the theme's layouts/, assets/ and hugo.toml. Never add a name here to make a red build green.",
+    "identifiers": [
+      "disableSpecial1stPost",
+      "ogAutoCard",
+      "ogCardFont",
+      "profileMode.*"
+    ]
+  },
   "identifiers": [
     "%",
     "/feed.json",
