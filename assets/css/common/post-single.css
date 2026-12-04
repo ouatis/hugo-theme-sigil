@@ -5,7 +5,7 @@
 
 .post-title {
     margin-bottom: 2px;
-    font-size: 40px;
+    font-size: var(--sg-step-4);
 }
 
 .post-description {
@@ -16,7 +16,7 @@
 .post-meta,
 .breadcrumbs {
     color: var(--secondary);
-    font-size: 14px;
+    font-size: var(--sg-step--2);
 }
 
 .breadcrumbs {
@@ -35,7 +35,7 @@
 }
 
 .breadcrumbs a {
-    font-size: 16px;
+    font-size: var(--sg-step--2);
 }
 
 .post-content {
@@ -52,28 +52,28 @@
 
 .post-content h1 {
     margin: 40px auto 32px;
-    font-size: 40px;
+    font-size: var(--sg-step-3);
 }
 
 .post-content h2 {
     margin: 32px auto 24px;
-    font-size: 32px;
+    font-size: var(--sg-step-2);
 }
 
 .post-content h3 {
-    font-size: 24px;
+    font-size: var(--sg-step-1);
 }
 
 .post-content h4 {
-    font-size: 16px;
+    font-size: var(--sg-step-0);
 }
 
 .post-content h5 {
-    font-size: 14px;
+    font-size: var(--sg-step--1);
 }
 
 .post-content h6 {
-    font-size: 12px;
+    font-size: var(--sg-step--2);
 }
 
 .post-content a,
@@ -249,14 +249,14 @@
 
 .post-content figure>figcaption {
     color: var(--primary);
-    font-size: 16px;
+    font-size: var(--sg-step--1);
     font-weight: bold;
     margin: 8px 0 16px;
 }
 
 .post-content figure>figcaption>p {
     color: var(--secondary);
-    font-size: 14px;
+    font-size: var(--sg-step--1);
     font-weight: normal;
 }
 
@@ -331,7 +331,7 @@
     display: block;
     padding: 0 14px;
     color: var(--secondary);
-    font-size: 14px;
+    font-size: var(--sg-step--2);
     line-height: 34px;
     background: var(--code-bg);
 }
@@ -385,7 +385,7 @@ h6:hover .anchor {
 .paginav .title {
     letter-spacing: 1px;
     text-transform: uppercase;
-    font-size: small;
+    font-size: var(--sg-step--2);
     color: var(--secondary);
 }
 

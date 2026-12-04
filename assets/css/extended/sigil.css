@@ -19,6 +19,17 @@
     --sg-surface: #fbfcfa;
     --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif; /* 正文字族,现值与 --sg-sans 相同 */
     --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif;
+    /* 字阶:九级。桌面以 18 为正文,手机以 17 为正文(见 640px 断点)。
+       主题里的 font-size 只取这九个值;SVG 图内文字、KaTeX、代码与打印的 pt 字号除外。 */
+    --sg-step--2: 12px; /* meta、标签、页脚、计数、语言切换 */
+    --sg-step--1: 14px; /* 旁注与尾注、导航、目录、图注、导语 */
+    --sg-step-0: 18px; /* 正文、列表、表格、引用、站名 */
+    --sg-step-1: 22px; /* 所有 h3,含首页条目标题 */
+    --sg-step-2: 28px; /* h2 */
+    --sg-step-3: 36px; /* 首页分区标题、条目编号、404 标题、正文里的 h1 */
+    --sg-step-4: 46px; /* 文章与页面标题 */
+    --sg-step-5: 72px; /* 首页大标题 */
+    --sg-step-6: 132px; /* 归档年份 */
     color-scheme: light;
 }
 
@@ -114,7 +125,7 @@ body {
     border: 1px solid var(--border);
     color: var(--primary);
     font-family: var(--sg-text);
-    font-size: 13px;
+    font-size: var(--sg-step--1);
     text-decoration: none;
     transform: translateY(-300%);
 }
@@ -127,7 +138,7 @@ body {
 
 /* 表格：纸感细线，表头墨绿底线 */
 .post-content table {
-    font-size: 0.95em;
+    font-size: var(--sg-step-0);
 }
 .post-content th,
 .post-content td {
@@ -223,7 +234,7 @@ button:focus-visible {
     align-items: center;
     color: var(--primary);
     font-family: var(--sg-text);
-    font-size: 20px;
+    font-size: var(--sg-step-0);
     font-weight: 700;
     view-transition-name: site-brand;
 }
@@ -269,7 +280,7 @@ button#theme-toggle:focus-visible {
 #menu a {
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 14px;
+    font-size: var(--sg-step--1);
 }
 
 #menu a:hover,
@@ -300,9 +311,9 @@ button#theme-toggle:focus-visible {
     padding: 0;
     list-style: none;
     font-family: var(--sg-sans);
-    /* 工具弱化:三语一律 11px。不再降透明度——亮色
+    /* 工具弱化:三语一律取 -2 级。不再降透明度——亮色
        --secondary 对比 5.37:1,0.85 透明度即跌破 4.5:1 红线 */
-    font-size: 11px;
+    font-size: var(--sg-step--2);
     line-height: 1;
 }
 
@@ -329,7 +340,7 @@ button#theme-toggle:focus-visible {
 .lang-switch a {
     color: var(--secondary);
     text-decoration: none;
-    /* 覆盖主题 header.css 的 16px/500,随 .lang-switch 取 11px */
+    /* 覆盖主题 header.css 的字号与 500 字重,随 .lang-switch 取 -2 级 */
     font-size: inherit;
     font-weight: inherit;
     transition: color 180ms ease;
@@ -380,7 +391,7 @@ button#theme-toggle:focus-visible {
 .sg-kicker {
     color: var(--sg-green);
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
     font-weight: 700;
     line-height: 1.5;
     text-transform: uppercase;
@@ -397,7 +408,7 @@ button#theme-toggle:focus-visible {
     color: var(--primary);
     font-family: var(--sg-text);
     /* 扉页逻辑:字让一点位,印长一点个,空多一分——贵在空 */
-    font-size: 72px;
+    font-size: var(--sg-step-5);
     font-weight: 600;
     letter-spacing: 0.04em;
     line-height: 1.1;
@@ -407,7 +418,7 @@ button#theme-toggle:focus-visible {
     margin-top: 16px;
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 15px;
+    font-size: var(--sg-step--1);
     line-height: 1.8;
 }
 
@@ -532,7 +543,7 @@ html[data-theme="dark"] .sg-seal img {
     margin: 20px 0 0;
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
     font-weight: 500;
     letter-spacing: 0.08em;
 }
@@ -631,7 +642,7 @@ html[data-theme="dark"] .sg-seal img {
 }
 
 .sg-now__glyph {
-    font-size: 16px;
+    font-size: var(--sg-step--1);
     line-height: 1;
 }
 
@@ -693,7 +704,7 @@ html[data-theme="dark"] .sg-seal img {
     margin-top: 0;
     color: var(--primary);
     font-family: var(--sg-text);
-    font-size: 38px;
+    font-size: var(--sg-step-3);
     line-height: 1.2;
 }
 
@@ -702,7 +713,7 @@ html[data-theme="dark"] .sg-seal img {
     color: var(--secondary);
     font-family: var(--sg-text);
     font-style: italic;
-    font-size: 15px;
+    font-size: var(--sg-step--1);
     font-weight: 400;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -711,7 +722,7 @@ html[data-theme="dark"] .sg-seal img {
 .sg-section-head__count {
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 13px;
+    font-size: var(--sg-step--2);
 }
 
 .sg-section-head__words::before {
@@ -724,7 +735,7 @@ html[data-theme="dark"] .sg-seal img {
     margin: 6px 0 0;
     color: var(--sg-green);
     font-family: var(--sg-sans);
-    font-size: 13px;
+    font-size: var(--sg-step--1);
 }
 
 .sg-feed {
@@ -778,7 +789,7 @@ html[data-theme="dark"] .sg-seal img {
     z-index: 0;
     color: var(--primary);
     font-family: var(--sg-text);
-    font-size: 40px;
+    font-size: var(--sg-step-3);
     line-height: 1;
     letter-spacing: 0.02em;
     opacity: 0.09;
@@ -790,7 +801,7 @@ html[data-theme="dark"] .sg-seal img {
     color: var(--secondary);
     font-family: var(--sg-text);
     font-feature-settings: "onum" 1;
-    font-size: 14px;
+    font-size: var(--sg-step--1);
     font-variant-numeric: tabular-nums;
     transition: color 180ms ease;
 }
@@ -802,7 +813,7 @@ html[data-theme="dark"] .sg-seal img {
 .sg-entry h3 {
     color: var(--primary);
     font-family: var(--sg-text);
-    font-size: 24px;
+    font-size: var(--sg-step-1);
     font-weight: 700;
     line-height: 1.35;
     text-wrap: balance;
@@ -833,17 +844,13 @@ html[data-theme="dark"] .sg-seal img {
     margin-top: 9px;
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
 }
 
 .sg-entry__time {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-}
-
-.sg-entry.is-latest h3 {
-    font-size: 27px;
 }
 
 .sg-entry__category {
@@ -856,7 +863,7 @@ html[data-theme="dark"] .sg-seal img {
     display: inline-block;
     color: var(--sg-green);
     font-family: var(--sg-sans);
-    font-size: 11px;
+    font-size: var(--sg-step--2);
     font-weight: 700;
     letter-spacing: 0.1em;
     line-height: 1;
@@ -872,7 +879,7 @@ html[data-theme="dark"] .sg-seal img {
 
 .sg-entry__arrow {
     color: var(--sg-red);
-    font-size: 20px;
+    font-size: var(--sg-step-1);
     opacity: 0;
     transform: translateX(-6px);
     transition: color 180ms ease, transform 180ms ease, opacity 180ms ease;
@@ -904,7 +911,7 @@ html[data-theme="dark"] .sg-seal img {
     padding: 28px 0 64px;
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 13px;
+    font-size: var(--sg-step--2);
 }
 
 .sg-pagination__side--right {
@@ -989,7 +996,7 @@ html[data-theme="dark"] .sg-seal img {
 .post-title,
 .page-header h1 {
     font-family: var(--sg-text);
-    font-size: 46px;
+    font-size: var(--sg-step-4);
     line-height: 1.28;
     text-wrap: balance;
 }
@@ -997,7 +1004,7 @@ html[data-theme="dark"] .sg-seal img {
 .post-description {
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 18px;
+    font-size: var(--sg-step-0);
     line-height: 1.7;
 }
 
@@ -1006,7 +1013,7 @@ html[data-theme="dark"] .sg-seal img {
     margin: -4px 0 24px;
     color: var(--secondary);
     font-family: var(--sg-sans);
-    font-size: 17px;
+    font-size: var(--sg-step-0);
     line-height: 1.7;
 }
 
@@ -1031,7 +1038,7 @@ html[data-theme="dark"] .sg-seal img {
 .post-meta,
 .breadcrumbs {
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
 }
 
 .post-meta {
@@ -1061,7 +1068,7 @@ html[data-theme="dark"] .sg-seal img {
     gap: 10px;
     margin-bottom: 12px;
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
     letter-spacing: 1px;
 }
 
@@ -1095,7 +1102,7 @@ html[data-theme="dark"] .sg-seal img {
     width: min(100%, 720px);
     margin-inline: auto;
     font-family: var(--sg-text);
-    font-size: 18px;
+    font-size: var(--sg-step-0);
     line-height: 1.82;
     letter-spacing: 0.01em;
     text-align: justify;
@@ -1120,13 +1127,13 @@ html[data-theme="dark"] .sg-seal img {
 .post-content h2 {
     /* 章节无线:题下钤记只属于文章题,层级靠字号与留白——书籍,不是技术文档 */
     margin: 2.4em 0 1em;
-    font-size: 28px;
+    font-size: var(--sg-step-2);
 }
 
 .post-content h3 {
     margin: 2.2em 0 1em;
     color: var(--primary);
-    font-size: 22px;
+    font-size: var(--sg-step-1);
 }
 
 .post-content p {
@@ -1209,7 +1216,7 @@ html[data-theme="dark"] .sg-seal img {
     border: 1px solid var(--border);
     border-radius: 2px;
     background: var(--code-bg);
-    font-size: 0.85em;
+    font-size: var(--sg-step--1);
     text-align: left;
     white-space: pre-wrap;
 }
@@ -1235,7 +1242,7 @@ html[data-theme="dark"] .sg-seal img {
        墨绿竖线/衬线/0.94em 仍是引文的辨识度 */
     color: color-mix(in srgb, var(--primary) 85%, var(--theme));
     font-family: var(--sg-text);
-    font-size: 0.94em;
+    font-size: var(--sg-step-0);
     line-height: 1.9;
 }
 
@@ -1294,7 +1301,7 @@ html[data-theme="dark"] .sg-seal img {
     margin-top: 48px;
     padding-top: 18px;
     border-top: 1px solid var(--border);
-    font-size: 0.85em;
+    font-size: var(--sg-step--1);
     line-height: 1.75;
     color: var(--secondary);
 }
@@ -1324,6 +1331,12 @@ html[data-theme="dark"] .sg-seal img {
 
 .post-content a.footnote-ref:hover {
     color: var(--sg-red);
+}
+
+/* 上下标(含脚注号)取 -1 级,不随所在段落按比例缩 */
+.post-content sup,
+.post-content sub {
+    font-size: var(--sg-step--1);
 }
 
 a.footnote-backref {
@@ -1381,7 +1394,7 @@ h6:hover .anchor {
 
 .toc .details {
     color: var(--sg-green);
-    font-size: 13px;
+    font-size: var(--sg-step--1);
     letter-spacing: 2px;
 }
 
@@ -1429,7 +1442,7 @@ h6:hover .anchor {
         background: none;
         color: var(--sg-green);
         font-family: var(--sg-sans);
-        font-size: 12px;
+        font-size: var(--sg-step--2);
         font-weight: 700;
         letter-spacing: 6px;
         cursor: pointer;
@@ -1496,7 +1509,7 @@ h6:hover .anchor {
     padding-inline-start: 12px;
     border-inline-start: 2px solid transparent;
     color: var(--secondary);
-    font-size: 13px;
+    font-size: var(--sg-step--1);
     line-height: 1.6;
     text-decoration: none;
     transition: color 0.18s ease, border-color 0.18s ease;
@@ -1514,7 +1527,7 @@ h6:hover .anchor {
 .post-tags a {
     border-radius: 2px;
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
 }
 
 .post-footer {
@@ -1620,7 +1633,6 @@ h6:hover .anchor {
     gap: 10px;
     margin: 0;
     font-family: var(--sg-text);
-    font-size: 42px;
     line-height: 1.2;
     text-wrap: balance;
 }
@@ -1634,7 +1646,7 @@ h6:hover .anchor {
 
 .page-header .post-description {
     margin-top: 14px;
-    font-size: 16px;
+    font-size: var(--sg-step-0);
 }
 
 
@@ -1642,14 +1654,13 @@ h6:hover .anchor {
 .archive-posts {
     position: relative;
     z-index: 1;
-    padding-top: calc(var(--year-size) * 0.42);
+    padding-top: calc(var(--sg-step-6) * 0.42);
     font-family: var(--sg-text);
     border-top: 1px solid var(--border);
 }
 
 .archive-year {
     position: relative;
-    --year-size: clamp(88px, 15vw, 132px);
     /* 64→48:年表更连贯;若对比后想回宽,改这一个数 */
     margin-top: 48px;
 }
@@ -1662,7 +1673,7 @@ h6:hover .anchor {
     z-index: 0;
     margin: 0;
     font-family: var(--sg-sans);
-    font-size: var(--year-size);
+    font-size: var(--sg-step-6);
     line-height: 1;
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -1716,7 +1727,7 @@ h6:hover .anchor {
 .archive-entry-title {
     margin: 0;
     font-family: var(--sg-text);
-    font-size: 17px;
+    font-size: var(--sg-step-0);
     line-height: 1.5;
     font-weight: 700;
     color: var(--primary);
@@ -1736,7 +1747,7 @@ h6:hover .anchor {
 
 .archive-meta {
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
     color: var(--secondary);
     /* 索引右列的账簿节奏:数字等宽对齐 */
     font-variant-numeric: tabular-nums;
@@ -1796,11 +1807,12 @@ h6:hover .anchor {
 
 .terms-tags a sup {
     color: var(--secondary);
+    font-size: var(--sg-step--2);
     font-weight: 400;
 }
 
 .terms-tags--weighted a {
-    font-size: calc(14px + (var(--weight, 1) * 0.3px));
+    font-size: var(--sg-step--1);
 }
 
 /* Search */
@@ -1824,7 +1836,7 @@ h6:hover .anchor {
     background: transparent;
     color: var(--primary);
     font-family: var(--sg-sans);
-    font-size: 15px;
+    font-size: var(--sg-step-0);
     font-weight: 500;
 }
 
@@ -1841,7 +1853,7 @@ h6:hover .anchor {
     margin: 0 auto 40px;
     font-family: var(--sg-sans);
     color: var(--secondary);
-    font-size: 14px;
+    font-size: var(--sg-step--1);
     line-height: 1.8;
 }
 
@@ -1885,7 +1897,7 @@ h6:hover .anchor {
 .paginav .title {
     color: var(--sg-green);
     font-family: var(--sg-sans);
-    font-size: 12px;
+    font-size: var(--sg-step--2);
     letter-spacing: 2px;
 }
 
@@ -1916,7 +1928,7 @@ h6:hover .anchor {
 .related-posts-title {
     margin: 0 0 6px;
     font-family: var(--sg-text);
-    font-size: 13px;
+    font-size: var(--sg-step--2);
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--sg-green);
@@ -1945,7 +1957,7 @@ h6:hover .anchor {
     padding: 15px 2px;
     color: var(--primary);
     font-family: var(--sg-text);
-    font-size: 17px;
+    font-size: var(--sg-step-0);
     line-height: 1.5;
     text-decoration: none;
     transition: color 180ms ease, padding-inline-start 180ms ease;
@@ -1955,7 +1967,7 @@ h6:hover .anchor {
     content: "→";
     flex-shrink: 0;
     color: var(--secondary);
-    font-size: 14px;
+    font-size: var(--sg-step--1);
     transition: color 180ms ease, transform 180ms ease;
 }
 
@@ -1981,7 +1993,7 @@ h6:hover .anchor {
     margin: 0 0 10px;
     color: var(--sg-green);
     font-family: var(--sg-sans);
-    font-size: 13px;
+    font-size: var(--sg-step--2);
     font-weight: 700;
     letter-spacing: 0.06em;
 }
@@ -2030,7 +2042,7 @@ h6:hover .anchor {
     display: grid;
     place-items: center;
     color: var(--theme);
-    font-size: 11px;
+    font-size: var(--sg-step--2);
     font-weight: 700;
     line-height: 1;
 }
@@ -2042,6 +2054,7 @@ h6:hover .anchor {
 
 .site-404 h1 {
     font-family: var(--sg-text);
+    font-size: var(--sg-step-3);
 }
 
 /* Reduce 404 animation for consistency */
@@ -2098,7 +2111,7 @@ h6:hover .anchor {
     }
 
     .sg-hero h1 {
-        font-size: 52px;
+        font-size: var(--sg-step-4);
     }
 
     .sg-seal__frame {
@@ -2112,7 +2125,7 @@ h6:hover .anchor {
     }
 
     .sg-entry__number {
-        font-size: 30px;
+        font-size: var(--sg-step-2);
         inset-inline-start: 0;
     }
 }
@@ -2121,6 +2134,14 @@ h6:hover .anchor {
     :root {
         --gap: 16px;
         --header-height: 64px;
+        /* 字阶的手机档:正文 17,往上每级收紧;-2、-1 两级与桌面相同 */
+        --sg-step-0: 17px;
+        --sg-step-1: 20px;
+        --sg-step-2: 24px;
+        --sg-step-3: 28px;
+        --sg-step-4: 32px;
+        --sg-step-5: 40px;
+        --sg-step-6: 72px;
     }
 
     .nav {
@@ -2130,10 +2151,6 @@ h6:hover .anchor {
     .logo {
         justify-content: space-between;
         line-height: 58px;
-    }
-
-    .logo > a {
-        font-size: 18px;
     }
 
     .logo > a img,
@@ -2174,10 +2191,6 @@ h6:hover .anchor {
         margin-inline-start: 20px;
     }
 
-    #menu a {
-        font-size: 13px;
-    }
-
     .sg-pagination {
         grid-template-columns: auto auto auto;
         justify-content: center;
@@ -2213,11 +2226,7 @@ h6:hover .anchor {
 
     .sg-hero h1 {
         margin: 18px 0 14px;
-        font-size: 40px;
-    }
-
-    .sg-hero__intro {
-        font-size: 14px;
+        font-size: var(--sg-step-5);
     }
 
     /* 徽记:窄屏下作为标题下方的居中印记,竖排 */
@@ -2244,10 +2253,6 @@ h6:hover .anchor {
         padding-bottom: 18px;
     }
 
-    .sg-section-head h2 {
-        font-size: 32px;
-    }
-
     /* 列表行:窄屏下序号与日期合并为标题上方的一行 */
     .sg-entry {
         min-height: 0;
@@ -2264,7 +2269,7 @@ h6:hover .anchor {
         grid-row: 1;
         align-self: center;
         justify-self: start;
-        font-size: 12px;
+        font-size: var(--sg-step--2);
         letter-spacing: 0.5px;
         color: var(--secondary);
         opacity: 1;
@@ -2275,7 +2280,7 @@ h6:hover .anchor {
         grid-row: 1;
         align-self: center;
         justify-self: end;
-        font-size: 12px;
+        font-size: var(--sg-step--2);
     }
 
     .sg-entry__main {
@@ -2287,14 +2292,6 @@ h6:hover .anchor {
     .sg-entry__arrow {
         grid-column: 2;
         grid-row: 1 / span 2;
-    }
-
-    .sg-entry h3 {
-        font-size: 20px;
-    }
-
-    .sg-entry.is-latest h3 {
-        font-size: 23px;
     }
 
     .sg-entry__meta {
@@ -2309,7 +2306,6 @@ h6:hover .anchor {
 
     .post-title,
     .page-header h1 {
-        font-size: 32px;
         line-height: 1.34;
     }
 
@@ -2334,7 +2330,6 @@ h6:hover .anchor {
     }
 
     .archive-year {
-        --year-size: 72px;
         margin-top: 40px;
     }
 
@@ -2354,26 +2349,15 @@ h6:hover .anchor {
 
     #searchbox input {
         min-height: 46px;
-        font-size: 15px;
-    }
-
-    .post-description {
-        font-size: 16px;
     }
 
     .post-content {
         width: 100%;
-        font-size: 17px;
         line-height: 1.9;
     }
 
     .post-content h2 {
         margin-top: 2em;
-        font-size: 25px;
-    }
-
-    .post-content h3 {
-        font-size: 21px;
     }
 
     .post-footer {
@@ -2737,7 +2721,7 @@ html .header {
         margin-inline-end: calc(-1 * var(--note-w) - 36px);
         color: var(--sg-note);
         font-family: var(--sg-sans);
-        font-size: 14px;
+        font-size: var(--sg-step--1);
         line-height: 1.7;
     }
 
@@ -2801,7 +2785,7 @@ html .header {
     list-style: none;
     margin: 0;
     padding: 10px 14px;
-    font-size: 13px;
+    font-size: var(--sg-step--1);
     font-family: var(--sg-sans);
 }
 
@@ -2829,7 +2813,7 @@ html .header {
 }
 
 .sg-series__tbd-mark {
-    font-size: 11px;
+    font-size: var(--sg-step--2);
     opacity: 0.85;
     margin-inline-start: 4px;
 }
@@ -2869,7 +2853,7 @@ details[open]::details-content {
     padding: 8px 16px;
     cursor: pointer;
     color: var(--sg-green);
-    font-size: 14px;
+    font-size: var(--sg-step--1);
     list-style: none;
 }
 
@@ -2897,7 +2881,7 @@ details[open]::details-content {
     align-items: center;
     gap: 6px;
     padding: 5px 0;
-    font-size: 11px;
+    font-size: var(--sg-step--2);
     letter-spacing: .06em;
     color: var(--secondary);
 }
@@ -2962,7 +2946,7 @@ details[open]::details-content {
 }
 .sg-task-date {
     color: var(--secondary);
-    font-size: 0.82em;
+    font-size: var(--sg-step--1);
     letter-spacing: 0.03em;
 }
 
@@ -3037,7 +3021,7 @@ body::before {
         writing-mode: vertical-rl;
         color: var(--sg-green);
         font-family: var(--sg-sans);
-        font-size: 12px;
+        font-size: var(--sg-step--2);
         letter-spacing: 6px;
         opacity: 0;
         transition: opacity 0.3s ease;

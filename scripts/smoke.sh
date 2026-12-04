@@ -593,6 +593,67 @@ with sync_playwright() as p:
             "links one size, no repeated transition names; toggle and page transitions run)"
         )
 
+    # 字阶:页面上看得见的字只取九级字号。SVG 图内文字、代码、KaTeX 与只给读屏的
+    # 标题不在此列。浏览器自带的默认字号(表单控件 13.33px、h2 的 1.5em、上标的
+    # smaller)也会被抓出来——它们不经过主题的样式表,只有渲染后才看得见。
+    scale = {
+        1440: {12, 14, 18, 22, 28, 36, 46, 72, 132},
+        390: {12, 14, 17, 20, 24, 28, 32, 40, 72},
+    }
+    scale_js = r"""() => {
+        const skip = 'svg, pre, code, kbd, samp, .katex, .sg-visually-hidden';
+        const label = (e) => e.tagName.toLowerCase()
+            + (e.classList.length ? '.' + Array.from(e.classList).join('.') : '');
+        const found = {};
+        const note = (el, size, pseudo) => {
+            const where = (el.parentElement ? label(el.parentElement) + '>' : '') + label(el) + pseudo;
+            (found[size] = found[size] || new Set()).add(where);
+        };
+        for (const el of document.body.querySelectorAll('*')) {
+            if (el.closest(skip)) continue;
+            if (!el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })) continue;
+            const box = el.getBoundingClientRect();
+            if (box.width === 0 || box.height === 0) continue;
+            const cs = getComputedStyle(el);
+            if (Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) {
+                note(el, cs.fontSize, '');
+            }
+            for (const pseudo of ['::before', '::after']) {
+                const ps = getComputedStyle(el, pseudo);
+                const content = ps.content === 'none' || ps.content === 'normal' ? '' : ps.content;
+                if (ps.display !== 'none' && /[^\s"']/.test(content)) note(el, ps.fontSize, pseudo);
+            }
+            if (cs.display === 'list-item' && cs.listStyleType !== 'none') {
+                note(el, getComputedStyle(el, '::marker').fontSize, '::marker');
+            }
+        }
+        return Object.fromEntries(
+            Object.entries(found).map(([size, where]) => [size, Array.from(where).slice(0, 3)])
+        );
+    }"""
+    scale_issues = []
+    for width, steps in scale.items():
+        sc = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+        for name, path, selector, allowed_status in PAGES:
+            pg = sc.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            for size, where in pg.evaluate(scale_js).items():
+                if round(float(size.removesuffix("px")), 2) not in steps:
+                    scale_issues.append(f"[{width}px] {path or '/'}: {size} on {', '.join(where)}")
+            pg.close()
+        sc.close()
+    if scale_issues:
+        failures += 1
+        print("FAIL  type scale")
+        for issue in scale_issues[:12]:
+            print(f"  {issue}")
+        print(f"  allowed: {sorted(scale[1440])} at 1440px, {sorted(scale[390])} at 390px")
+    else:
+        print(
+            f"ok    type scale ({len(PAGES)} pages × 2 widths: every rendered size is "
+            "one of the nine steps)"
+        )
+
     ctx.close()
     browser.close()
 

@@ -32,7 +32,7 @@
 }
 
 #searchResults .sg-entry h3 {
-    font-size: 21px;
+    font-size: var(--sg-step-1);
 }
 
 /* 覆盖 PaperMod 时代遗留的卡片式 focus(描边+缩放):
@@ -65,7 +65,7 @@
 /* 无结果低语:查询有字却无果时由 fastsearch.js 显出 */
 .search-empty {
     margin: 16px 0;
-    font-size: 13px;
+    font-size: var(--sg-step--1);
     font-style: italic;
     color: var(--secondary);
 }

@@ -45,7 +45,7 @@
     display: block;
     margin: 0 0 .55rem;
     color: var(--sg-green);
-    font-size: .72rem;
+    font-size: var(--sg-step--2);
     letter-spacing: .07em;
 }
 
@@ -66,7 +66,7 @@
     flex-wrap: wrap;
     gap: 4px 14px;
     margin: .3rem 0 0;
-    font-size: .78rem;
+    font-size: var(--sg-step--2);
 }
 
 .sg-index__links a {

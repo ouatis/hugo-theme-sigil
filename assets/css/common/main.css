@@ -22,7 +22,7 @@
 }
 
 .page-header h1 {
-    font-size: 40px;
+    font-size: var(--sg-step-4);
 }
 
 .pagination {
@@ -31,7 +31,7 @@
 
 .pagination a {
     color: var(--theme);
-    font-size: 13px;
+    font-size: var(--sg-step--2);
     line-height: 36px;
     background: var(--primary);
     border-radius: calc(36px / 2);
@@ -71,7 +71,7 @@ pre {
     background: rgba(78, 78, 78, 0.8);
     border-radius: var(--radius);
     padding: 0 5px;
-    font-size: 14px;
+    font-size: var(--sg-step--1);
     user-select: none;
 }
 

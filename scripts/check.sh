@@ -881,6 +881,70 @@ if RISK not in raw:
 print("check: external-link arrow path is intact")
 PY
 
+# Type scale: the theme sets type on nine steps, var(--sg-step--2) through
+# var(--sg-step-6), defined at the top of sigil.css with a phone set in its
+# 640px query. A literal size slipped into any stylesheet shows only on the page
+# that uses it, and smoke.sh visits seventeen pages, so read every font-size
+# declaration under assets/css and require a step. Print rules (set in pt for
+# paper), code (sized in em against its own line) and SVG text (sized in the
+# drawing's units) keep literal values.
+"$SG_PY" - <<'PY'
+import os, re, sys
+
+ROOT = os.environ["SG_THEME_ROOT"].rstrip("/")
+CSS = os.path.join(ROOT, "assets", "css")
+EXEMPT = {".post-content code", ".sg-bookshelf__number", ".sg-anatomy__marker-number"}
+STEP = re.compile(r"^(var\(--sg-step-(-[12]|[0-6])\)|inherit)$")
+
+
+def declarations(text):
+    """Yield (line, enclosing blocks, value) for each font-size declaration."""
+    text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+    stack, start = [], 0
+    for i, ch in enumerate(text):
+        if ch in ";}":
+            m = re.match(r"\s*font-size\s*:\s*(.+?)\s*(!important)?\s*$", text[start:i], re.S)
+            if m:
+                yield text.count("\n", 0, start) + 1, list(stack), " ".join(m.group(1).split())
+            if ch == "}" and stack:
+                stack.pop()
+            start = i + 1
+        elif ch == "{":
+            stack.append(" ".join(text[start:i].split()))
+            start = i + 1
+
+
+seen, bad = 0, []
+for dirpath, _, files in os.walk(CSS):
+    for name in sorted(files):
+        if not name.endswith(".css"):
+            continue
+        path = os.path.join(dirpath, name)
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        with open(path, encoding="utf-8") as fh:
+            for line, stack, value in declarations(fh.read()):
+                seen += 1
+                selector = next((s for s in reversed(stack) if not s.startswith("@")), "")
+                if STEP.match(value) or selector in EXEMPT:
+                    continue
+                if any(s.startswith("@media print") for s in stack):
+                    continue
+                bad.append(f"{rel}:{line} {selector} {{ font-size: {value} }}")
+if seen < 50:
+    print(f"check: FAIL — found only {seen} font-size declarations under {CSS}; "
+          "is SG_THEME_ROOT the theme?", file=sys.stderr)
+    sys.exit(1)
+if bad:
+    print("check: FAIL — font sizes off the nine-step scale:", file=sys.stderr)
+    for entry in bad:
+        print(f"  {entry}", file=sys.stderr)
+    print("check: use var(--sg-step--2) … var(--sg-step-6) from the top of sigil.css",
+          file=sys.stderr)
+    sys.exit(1)
+print(f"check: type scale — {seen} font-size declarations in assets/css, each a step "
+      "of the nine or exempt (print, code, SVG text)")
+PY
+
 # RTL + opt-in overlay: the 47 i18n files include four right-to-left languages
 # (ar/ckb/fa/he) — baseof emits dir from .Language.Direction, so a language
 # declaring direction = "rtl" must build and carry dir=rtl on <html>. The same

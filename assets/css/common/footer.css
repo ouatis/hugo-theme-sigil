@@ -1,6 +1,6 @@
 .footer,
 .top-link {
-    font-size: 12px;
+    font-size: var(--sg-step--2);
     color: var(--secondary);
 }
 

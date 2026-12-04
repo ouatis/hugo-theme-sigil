@@ -23,7 +23,7 @@
 }
 
 .logo a {
-    font-size: 24px;
+    font-size: var(--sg-step-0);
     font-weight: 700;
 }
 
@@ -37,7 +37,7 @@
 }
 
 button#theme-toggle {
-    font-size: 26px;
+    font-size: var(--sg-step-1);
     margin: auto 4px;
 }
 
@@ -61,7 +61,7 @@ button#theme-toggle {
 }
 
 #menu a {
-    font-size: 16px;
+    font-size: var(--sg-step--1);
 }
 
 #menu .active {
@@ -83,7 +83,7 @@ button#theme-toggle {
 
 .lang-switch a {
     margin: auto 3px;
-    font-size: 16px;
+    font-size: var(--sg-step--2);
     font-weight: 500;
 }
 

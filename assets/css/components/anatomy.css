@@ -31,7 +31,7 @@
 .sg-anatomy__shadow { fill: var(--primary); opacity: .055; stroke: none; }
 .post-content .sg-anatomy__caption {
     margin: .7rem 0 0;
-    font-size: .73rem;
+    font-size: var(--sg-step--2);
     font-weight: 400;
     line-height: 1.65;
     color: var(--secondary);
@@ -60,7 +60,7 @@
 .sg-bookshelf__volume { transition: transform 260ms ease; }
 .sg-bookshelf__cover { fill: color-mix(in srgb, var(--sg-green) 13%, var(--sg-anatomy-paper)); }
 .sg-bookshelf__number { font-size: 18px; font-weight: 600; fill: var(--primary); stroke: none; }
-.sg-bookshelf__label { font-size: .66rem; line-height: 1.4; text-align: center; }
+.sg-bookshelf__label { font-size: var(--sg-step--2); line-height: 1.4; text-align: center; }
 .post-content .sg-bookshelf__book:focus-visible { outline: 1px solid var(--sg-red); outline-offset: 3px; }
 .sg-bookshelf__book:is(:hover, :focus-visible) .sg-bookshelf__volume { transform: translateY(-5px); }
 .sg-bookshelf__book:is(:hover, :focus-visible) .sg-bookshelf__number { fill: var(--sg-red); }
@@ -68,8 +68,8 @@
 /* Page anatomy: a diagram of component roles, not a live layout inspector. */
 .sg-page-anatomy { border-block: 1px solid var(--border); padding-block: 1rem; }
 .sg-anatomy__toolbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.sg-anatomy__title { font-size: .8rem; font-weight: 600; color: var(--primary); }
-.sg-anatomy__toggle { display: inline-flex; align-items: center; gap: .45rem; font-size: .73rem; color: var(--secondary); cursor: pointer; }
+.sg-anatomy__title { font-size: var(--sg-step--2); font-weight: 600; color: var(--primary); }
+.sg-anatomy__toggle { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--sg-step--2); color: var(--secondary); cursor: pointer; }
 .sg-anatomy__toggle input { accent-color: var(--sg-red); }
 .sg-anatomy__grid { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: .8rem; align-items: center; }
 .sg-page-anatomy__drawing { display: block; width: 100%; height: auto; }
@@ -80,7 +80,7 @@
     border-left: 2px solid transparent;
     border-radius: 0;
     font: inherit;
-    font-size: .76rem;
+    font-size: var(--sg-step--2);
     text-align: start;
     color: var(--secondary);
     background: transparent;
@@ -89,7 +89,7 @@
 .sg-anatomy__controls button[aria-pressed="true"] { color: var(--sg-red); border-left-color: var(--sg-red); }
 .sg-anatomy__controls button:focus-visible, .sg-anatomy__toggle input:focus-visible { outline: 1px solid var(--sg-red); outline-offset: 3px; }
 .sg-anatomy__controls button:disabled { cursor: default; }
-.sg-anatomy__explanation p { margin: 0; font-size: .85rem; line-height: 1.75; text-align: start; color: var(--secondary); }
+.sg-anatomy__explanation p { margin: 0; font-size: var(--sg-step--1); line-height: 1.75; text-align: start; color: var(--secondary); }
 .sg-anatomy__explanation p[hidden] { display: none; }
 .sg-anatomy__part { transition: transform 360ms ease; }
 .sg-anatomy__part .sg-anatomy__marker { fill: var(--sg-green); stroke: none; }
@@ -104,7 +104,6 @@
 .sg-anatomy__marker-number { font-family: var(--sg-sans); font-size: 9px; font-weight: 600; fill: var(--theme); stroke: none; }
 
 @media (max-width: 620px) {
-    .sg-bookshelf__label { font-size: .6rem; }
     .sg-anatomy__grid { grid-template-columns: minmax(0, 1fr); }
     .sg-anatomy__controls { display: flex; flex-wrap: wrap; gap: .15rem .3rem; }
     .sg-anatomy__controls button { padding: .3rem .5rem; border-left: 0; border-bottom: 1px solid transparent; }
