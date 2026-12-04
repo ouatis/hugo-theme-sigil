@@ -216,7 +216,10 @@ button:focus-visible {
     line-height: var(--header-height);
 }
 
-.logo a {
+/* 只选站名链接:语言切换的链接也在 .logo 里。写成后代选择器时,它们也拿到
+   site-brand 这个过渡名和手机上的 18px;过渡名一重复,Chromium 就放弃整个
+   View Transition,主题切换的圆形揭示和翻页淡入都不会播 */
+.logo > a {
     align-items: center;
     color: var(--primary);
     font-family: var(--sg-text);
@@ -226,8 +229,8 @@ button:focus-visible {
 }
 
 
-.logo a img,
-.logo a svg {
+.logo > a img,
+.logo > a svg {
     width: 36px;
     height: 36px;
     margin-inline-end: 10px;
@@ -237,7 +240,7 @@ button:focus-visible {
 }
 
 /* 首页只留 hero 主徽记；内页顶栏徽记直接用原版照片,不做反相处理。 */
-body:has(.sg-home) .logo a img {
+body:has(.sg-home) .logo > a img {
     display: none;
 }
 
@@ -297,7 +300,7 @@ button#theme-toggle:focus-visible {
     padding: 0;
     list-style: none;
     font-family: var(--sg-sans);
-    /* 工具弱化:11px 统一(原日文项已 11px)。不再降透明度——亮色
+    /* 工具弱化:三语一律 11px。不再降透明度——亮色
        --secondary 对比 5.37:1,0.85 透明度即跌破 4.5:1 红线 */
     font-size: 11px;
     line-height: 1;
@@ -306,13 +309,6 @@ button#theme-toggle:focus-visible {
 /* CJK 与拉丁项基线差:日文/中文项微调,保证三语同行视觉居中 */
 .lang-switch li {
     line-height: 1;
-}
-
-/* "日本語"三字全角字形偏重,压小半号保持等宽感 */
-.lang-switch a[lang="ja"],
-.lang-switch a[href*="/ja/"],
-a[hreflang="ja"] {
-    font-size: 11px !important;
 }
 
 .lang-switch li {
@@ -333,7 +329,7 @@ a[hreflang="ja"] {
 .lang-switch a {
     color: var(--secondary);
     text-decoration: none;
-    /* 覆盖主题 header.css 的 16px,与 .lang-switch 的 12px 统一 */
+    /* 覆盖主题 header.css 的 16px/500,随 .lang-switch 取 11px */
     font-size: inherit;
     font-weight: inherit;
     transition: color 180ms ease;
@@ -2136,12 +2132,12 @@ h6:hover .anchor {
         line-height: 58px;
     }
 
-    .logo a {
+    .logo > a {
         font-size: 18px;
     }
 
-    .logo a img,
-    .logo a svg {
+    .logo > a img,
+    .logo > a svg {
         width: 32px;
         height: 32px;
     }

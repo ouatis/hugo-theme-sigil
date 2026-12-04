@@ -511,6 +511,88 @@ with sync_playwright() as p:
             "or slides; entrance animations still on without the preference)"
         )
 
+    # 顶栏:三个语言链接同一字号;每个 view-transition-name 全页只出现一次。
+    # 过渡名一重复,Chromium 就放弃整个 View Transition:语言链接曾和站名
+    # 共用 site-brand,主题切换的圆形揭示和同源翻页淡入因此从未播过。
+    vt_issues = []
+    header_js = r"""() => {
+        const names = {};
+        for (const el of document.querySelectorAll('*')) {
+            const n = getComputedStyle(el).viewTransitionName;
+            if (n && n !== 'none') names[n] = (names[n] || 0) + 1;
+        }
+        const sizes = Array.from(document.querySelectorAll('.lang-switch a'))
+            .map((a) => [a.textContent.trim(), getComputedStyle(a).fontSize]);
+        return { dup: Object.entries(names).filter(([, c]) => c > 1), sizes };
+    }"""
+    vt_pages = ("/", "/posts/typography/", "/zh-cn/posts/typography/", "/ja/posts/typography/")
+    for width in (1440, 390):
+        hc = browser.new_context(viewport={"width": width, "height": 900})
+        for path in vt_pages:
+            pg = hc.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            got = pg.evaluate(header_js)
+            for vt_name, count in got["dup"]:
+                vt_issues.append(
+                    f"[{width}px] {path}: view-transition-name {vt_name} on {count} elements"
+                )
+            if len({size for _, size in got["sizes"]}) > 1:
+                vt_issues.append(f"[{width}px] {path}: language links differ in size {got['sizes']}")
+            pg.close()
+        hc.close()
+    # 不减少动态效果时,点主题切换要真的走到圆形揭示(transition.ready 兑现),
+    # 点站名翻到首页时新页面要收到同源过渡。
+    vt_hook = r"""
+    (() => {
+        window.__sgVT = [];
+        const hook = () => {
+            if (!document.startViewTransition || document.__sgVTHooked) return;
+            document.__sgVTHooked = true;
+            const start = document.startViewTransition.bind(document);
+            document.startViewTransition = (cb) => {
+                const t = start(cb);
+                t.ready.then(() => __sgVT.push('ready'), (e) => __sgVT.push(e.name + ': ' + e.message));
+                return t;
+            };
+        };
+        hook();
+        document.addEventListener('DOMContentLoaded', hook);
+        window.addEventListener('pagereveal', (e) => {
+            sessionStorage.setItem('sg-reveal', e.viewTransition ? 'transition' : 'none');
+        });
+    })();
+    """
+    tc = browser.new_context(
+        viewport={"width": 1440, "height": 900}, reduced_motion="no-preference"
+    )
+    pg = tc.new_page()
+    pg.add_init_script(vt_hook)
+    pg.goto(base + "/posts/typography/", wait_until="networkidle")
+    if pg.evaluate("typeof document.startViewTransition === 'function'"):
+        pg.wait_for_timeout(600)
+        pg.click("#theme-toggle")
+        pg.wait_for_timeout(700)
+        toggle = pg.evaluate("window.__sgVT")
+        if toggle != ["ready"]:
+            vt_issues.append(f"theme toggle transition did not start: {toggle}")
+        pg.click(".logo > a")
+        pg.wait_for_load_state("networkidle")
+        pg.wait_for_timeout(400)
+        reveal = pg.evaluate("sessionStorage.getItem('sg-reveal')")
+        if reveal != "transition":
+            vt_issues.append(f"page-to-page transition did not run (pagereveal: {reveal})")
+    tc.close()
+    if vt_issues:
+        failures += 1
+        print("FAIL  header and view transitions")
+        for issue in vt_issues[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            f"ok    header and view transitions ({len(vt_pages)} pages × 2 widths: language "
+            "links one size, no repeated transition names; toggle and page transitions run)"
+        )
+
     ctx.close()
     browser.close()
 
