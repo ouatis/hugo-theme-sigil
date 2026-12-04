@@ -1,7 +1,7 @@
 {{- $scratch := newScratch }}
 
 {{- if not .Date.IsZero -}}
-{{- $scratch.Add "meta" (slice (printf "<span class='post-meta__item' title='%s'>%s%s</span>" (.Date) (partial "sg-icon.html" (dict "name" "calendar" "size" 13)) (.Date | time.Format (default ":date_long" site.Params.DateFormat)))) }}
+{{- $scratch.Add "meta" (slice (printf "<span class='post-meta__item' title='%s'>%s%s</span>" (.Date.Format "2006-01-02") (partial "sg-icon.html" (dict "name" "calendar" "size" 13)) (partial "sg-date.html" (dict "date" .Date "form" "long")))) }}
 {{- end }}
 
 {{- if (.Param "ShowReadingTime") -}}
@@ -9,7 +9,8 @@
 {{- end }}
 
 {{- if (.Param "ShowWordCount") -}}
-{{- $scratch.Add "meta" (slice (printf "<span>%s</span>" (i18n "words" .WordCount | default (printf "%d words" .WordCount)))) }}
+{{- $words := partial "cjk-word-count.html" . }}
+{{- $scratch.Add "meta" (slice (printf "<span>%s</span>" (i18n "words" $words | default (printf "%d words" $words)))) }}
 {{- end }}
 
 {{- if not (.Param "hideAuthor") -}}

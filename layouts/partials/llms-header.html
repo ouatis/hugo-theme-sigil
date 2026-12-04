@@ -2,7 +2,7 @@
      体量与语言事实、自动探测的关键页面(关于/归档/词目/RSS 存在才列)。
      站点把 LLMSTXT/LLMSFULL 加进 home outputs 才会渲染;可整文件覆盖定制 */ -}}
 {{- $posts := where site.RegularPages "Type" "in" site.Params.mainSections -}}
-{{- $totalWords := 0 }}{{ range $posts }}{{ $totalWords = add $totalWords .WordCount }}{{ end }}# {{ site.Title }}
+{{- $totalWords := 0 }}{{ range $posts }}{{ $totalWords = add $totalWords (partial "cjk-word-count.html" .) }}{{ end }}# {{ site.Title }}
 {{- with site.Params.description }}
 
 > {{ . }}

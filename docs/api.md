@@ -55,9 +55,11 @@ Anything **not** listed here is internal and may change without notice.
 `editPost.*`, `socialIcons`, `schema.*`, `analytics.*`, `footer.hideCopyright`,
 `comments`, `searchHidden`.
 
-These behave as in upstream PaperMod. Deviations are documented in the README.
+These behave as in upstream PaperMod, with three deviations:
 
-One deviation: with `[params.giscus]` configured, the `comments` switch renders the theme's built-in giscus block (off by default, zero requests otherwise); front matter `comments: false` opts a page out.
+- `ShowReadingTime` and `ShowWordCount` count each Han or kana character as one, plus the words around them, so Chinese and Japanese posts are measured without the site setting `hasCJKLanguage`. A page with no Han or kana shows Hugo's own `.WordCount`. Reading time assumes 300 characters or 160 words a minute.
+- With `DateFormat` unset, Chinese and Japanese pages print dates as `2026年1月14日` and Korean pages as `2026년 1월 14일`; other languages get Hugo's `:date_long` for the site locale. Hovering the date shows `2026-01-14`.
+- With `[params.giscus]` configured, the `comments` switch renders the theme's built-in giscus block (off by default, zero requests otherwise); front matter `comments: false` opts a page out.
 
 ## Front-matter params
 

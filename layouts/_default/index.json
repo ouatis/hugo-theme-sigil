@@ -10,7 +10,7 @@
     {{- /* date/category/readingtime:搜索结果条目的元信息,与首页条目同一套设计语言 */ -}}
     {{- $cat := "" -}}
     {{- $date := "" -}}
-    {{- if not .Date.IsZero -}}{{- $date = .Date.Format "2006.01.02" -}}{{- end -}}
+    {{- if not .Date.IsZero -}}{{- $date = partial "sg-date.html" (dict "date" .Date "form" "numeric") -}}{{- end -}}
     {{- with .GetTerms "categories" -}}{{- with index . 0 -}}{{- $cat = .LinkTitle -}}{{- end -}}{{- end -}}
     {{- /* .Plain strips tags but leaves entities (&rsquo;, &#34;, &lt;) in the
            index; Fuse then indexes "theme&rsquo;s" and a query for "theme's"

@@ -71,18 +71,13 @@
           {{- /* 紧凑索引行:年已由幽灵数字说出,行内留月日与时长。
                作者属于文章而不属于索引,archives.showAuthor 供多作者站开回。 */ -}}
           {{- $bits := slice -}}
-          {{- if strings.HasPrefix site.Language.Lang "zh" -}}
-            {{- $bits = $bits | append (printf "%d 月 %d 日" .Date.Month .Date.Day) -}}
-          {{- else if strings.HasPrefix site.Language.Lang "ja" -}}
-            {{- $bits = $bits | append (printf "%d月%d日" .Date.Month .Date.Day) -}}
-          {{- else -}}
-            {{- $bits = $bits | append (time.Format "Jan 2" .Date) -}}
-          {{- end -}}
+          {{- $bits = $bits | append (partial "sg-date.html" (dict "date" .Date "form" "monthday")) -}}
           {{- if (.Param "ShowReadingTime") -}}
             {{- $bits = $bits | append (i18n "read_time" (partial "cjk-reading-minutes.html" .) | default (printf "%d min" (partial "cjk-reading-minutes.html" .))) -}}
           {{- end -}}
           {{- if (.Param "ShowWordCount") -}}
-            {{- $bits = $bits | append (i18n "words" .WordCount | default (printf "%d words" .WordCount)) -}}
+            {{- $words := partial "cjk-word-count.html" . -}}
+            {{- $bits = $bits | append (i18n "words" $words | default (printf "%d words" $words)) -}}
           {{- end -}}
           {{- if (.Param "archives.showAuthor") -}}
             {{- with (partial "author.html" .) -}}{{- $bits = $bits | append . -}}{{- end -}}

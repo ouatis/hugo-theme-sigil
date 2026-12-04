@@ -738,6 +738,111 @@ for page, expected in EXPECTED.items():
 print("check: menu keeps four words in order, the search icon last, no dead links")
 PY
 
+# Dates and word counts in every demo language. Hugo's date tables only know
+# the bare zh/ja/ko locales, so the demo's zh-CN fell back to English and a
+# Chinese meta line read "January 14, 2026" while the archive spelled the same
+# day "1 月 14 日" by hand; the date tooltip printed Go's raw time. .WordCount
+# splits on whitespace, so the Chinese typography post claimed 55 字 for some
+# two hundred characters. Every form now comes from partials/sg-date.html and
+# every count from partials/cjk-word-count.html: assert one spelling per
+# language and form, an ISO tooltip, a CJK count no smaller than the Han and
+# kana in the body, and the same count in the meta line, the archive row and
+# the JSON-LD. Quote-agnostic patterns: --minify strips attribute quotes.
+"$SG_PY" - <<'PY'
+import html, os, re
+from html.parser import HTMLParser
+
+def fail(msg):
+    print(f"check: FAIL — {msg}")
+    raise SystemExit(1)
+
+def read(page):
+    path = os.path.join("public", page)
+    if not os.path.exists(path):
+        fail(f"missing page for the date and word-count audit: {page}")
+    return open(path, encoding="utf-8").read()
+
+def plain(fragment):
+    text = html.unescape(re.sub(r"<[^>]+>", " ", fragment)).replace("\xa0", " ")
+    return " ".join(text.split())
+
+class Body(HTMLParser):
+    # Text inside div.post-content. Only <div> is tracked for nesting: the
+    # minifier drops optional end tags such as </p> and </li>.
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth, self.parts = 0, []
+    def handle_starttag(self, tag, attrs):
+        if tag != "div":
+            return
+        if self.depth:
+            self.depth += 1
+        elif "post-content" in (dict(attrs).get("class") or "").split():
+            self.depth = 1
+    def handle_endtag(self, tag):
+        if tag == "div" and self.depth:
+            self.depth -= 1
+    def handle_data(self, data):
+        if self.depth:
+            self.parts.append(data)
+
+# Han and the kana letters: a strict subset of what cjk-text-stats.html counts
+CJK = re.compile("[\u3041-\u3096\u30a1-\u30fa\u3400-\u4dbf\u4e00-\u9fff]")
+FORMS = {   # prefix: (long date, month-day, word count)
+    "":       (r"[A-Z][a-z]+ \d{1,2}, \d{4}", r"[A-Z][a-z]{2} \d{1,2}", r"(\d+) words?\b"),
+    "zh-cn/": (r"\d{4}年\d{1,2}月\d{1,2}日", r"\d{1,2}月\d{1,2}日", r"(\d+) 字"),
+    "ja/":    (r"\d{4}年\d{1,2}月\d{1,2}日", r"\d{1,2}月\d{1,2}日", r"(\d+) 文字"),
+}
+POST = "posts/typography/"
+for lang, (long_rx, short_rx, words_rx) in FORMS.items():
+    where = lang or "en/"
+    raw = read(lang + POST + "index.html")
+    m = re.search(r"""<div class=["']?post-meta["']?>(.*?)(?:<ul class=["']?i18n_list|</div>)""", raw, re.S)
+    if not m:
+        fail(f"no post meta on {where}{POST}")
+    meta, shown = m.group(1), plain(m.group(1))
+    if not re.match(long_rx + r"(?: ·|$)", shown):
+        fail(f"{where}{POST} meta reads {shown!r}; the date should take the form {long_rx}")
+    tip = re.search(r"""title=["']?([^"'\s>]+)""", meta)
+    if not tip or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", tip.group(1)):
+        fail(f"{where}{POST} date tooltip is {tip.group(1) if tip else None!r}; expected YYYY-MM-DD")
+    wm = re.search(words_rx, shown)
+    if not wm:
+        fail(f"{where}{POST} meta shows no word count: {shown!r}")
+    words = int(wm.group(1))
+    body = Body()
+    body.feed(raw)
+    cjk = len(CJK.findall("".join(body.parts)))
+    if lang and words < cjk:
+        fail(f"{where}{POST} claims {words} but its body holds {cjk} Han and kana characters")
+    ld = re.findall(r'"wordCount"\s*:\s*(\d+)', raw)
+    if ld != [str(words)]:
+        fail(f"{where}{POST} JSON-LD wordCount {ld} disagrees with the meta line's {words}")
+
+    arch = read(lang + "archives/index.html")
+    rows = re.findall(r"""class=["']?archive-meta["']?>(.*?)</div>\s*<a class=["']?entry-link["']?[^>]*?href=["']?([^"'\s>]+)""", arch, re.S)
+    if not rows:
+        fail(f"no archive rows on {where}archives/")
+    for row, _ in rows:
+        if not re.match(short_rx + r"(?: ·|$)", plain(row)):
+            fail(f"{where}archives/ row reads {plain(row)!r}; the date should take the form {short_rx}")
+    mine = [plain(row) for row, href in rows if href.rstrip("/").endswith(POST.rstrip("/"))]
+    if len(mine) != 1:
+        fail(f"{where}archives/ lists {POST} {len(mine)} times")
+    am = re.search(words_rx, mine[0])
+    if not am or int(am.group(1)) != words:
+        fail(f"{where}archives/ row {mine[0]!r} disagrees with the post's own count of {words}")
+
+    home = read(lang + "index.html")
+    dates = re.findall(r"""<time class=["']?sg-entry__date["']? datetime=["']?([\d-]+)["']?>([^<]*)</time>""", home)
+    if not dates:
+        fail(f"no entry dates on the {where} homepage")
+    for iso, text in dates:
+        if text != iso.replace("-", "."):
+            fail(f"{where} homepage prints {text!r} for {iso}")
+print("check: dates and word counts — one spelling per language, CJK counted by character, the same count everywhere")
+PY
+
 # The external-link arrow is hand-written SVG in header.html. One dropped
 # character there does not fail the build — Hugo still emits HTML and the browser
 # paints no glyph — so nothing else here would notice. The demo has no external

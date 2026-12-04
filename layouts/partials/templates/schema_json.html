@@ -88,7 +88,7 @@
     {{- end }}
   ],
   "articleBody": {{ .Content | plainify | htmlUnescape | jsonify | safeJS }},
-  "wordCount" : {{ .WordCount }},
+  "wordCount" : {{ partial "cjk-word-count.html" . }},
   "inLanguage": {{ .Language.Lang | default "en-us" | jsonify | safeJS }},
   {{ if .Params.cover.image -}}
   "image":

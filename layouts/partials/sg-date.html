@@ -1,0 +1,38 @@
+{{- /*
+Every date the theme prints comes from here, so one site never spells the same
+day two ways. Call with a dict:
+  (dict "date" .Date "form" "long")      article meta; site.Params.DateFormat wins when set
+  (dict "date" .Date "form" "monthday")  archive rows, where the year is the group heading
+  (dict "date" .Date "form" "numeric")   homepage list and search index: 2006.01.02
+Chinese, Japanese and Korean are spelled out here. Hugo's date tables only know
+the bare zh / ja / ko locales: zh-CN or zh-TW falls back to the default
+language and prints "January 14, 2026" on a Chinese page, and "Jan 2" comes out
+as " 14" in Japanese and Korean. An i18n string cannot carry the layout either,
+because a missing key falls back to the default language too. Other languages
+get Hugo's localized :date_long, and :date_medium for the month-day form: it
+keeps their own day-month order at the cost of repeating the year.
+*/ -}}
+{{- $d := .date -}}
+{{- $form := .form | default "long" -}}
+{{- $loc := lower (site.Language.Locale | default site.Language.Lang) -}}
+{{- $cjk := or (strings.HasPrefix $loc "zh") (strings.HasPrefix $loc "ja") -}}
+{{- $ko := strings.HasPrefix $loc "ko" -}}
+{{- $out := "" -}}
+{{- if eq $form "numeric" -}}
+  {{- $out = $d.Format "2006.01.02" -}}
+{{- else if eq $form "monthday" -}}
+  {{- if $cjk -}}{{- $out = $d.Format "1月2日" -}}
+  {{- else if $ko -}}{{- $out = $d.Format "1월 2일" -}}
+  {{- else if strings.HasPrefix $loc "en" -}}{{- $out = time.Format "Jan 2" $d -}}
+  {{- else -}}{{- $out = time.Format ":date_medium" $d -}}
+  {{- end -}}
+{{- else -}}
+  {{- with site.Params.DateFormat -}}{{- $out = time.Format . $d -}}
+  {{- else -}}
+    {{- if $cjk -}}{{- $out = $d.Format "2006年1月2日" -}}
+    {{- else if $ko -}}{{- $out = $d.Format "2006년 1월 2일" -}}
+    {{- else -}}{{- $out = time.Format ":date_long" $d -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

@@ -1,0 +1,11 @@
+{{- /*
+Sum of cjk-word-count.html over a list of pages: the homepage's ShowTotalWords
+figure. The homepage renders once per paginator page, so the caller goes
+through partialCached keyed on the language and the sum is taken once per
+language instead of once per pager. Expects a page collection as context.
+*/ -}}
+{{- $total := 0 -}}
+{{- range . -}}
+  {{- $total = add $total (partial "cjk-word-count.html" .) -}}
+{{- end -}}
+{{- return $total -}}

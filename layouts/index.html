@@ -276,17 +276,22 @@
 
   {{- if gt (len $pages) 0 }}
   <section class="sg-writing" aria-labelledby="recent-writing">
-    {{- /* ShowTotalWords:计数旁标注列表文章总字数。中文按万进位;其余语言
-         走 i18n(sgWords/sgWordsK),缺失语言回落英文 */ -}}
-    {{- $totalWords := 0 }}{{ range $pages }}{{ $totalWords = add $totalWords .WordCount }}{{ end }}
+    {{- /* ShowTotalWords:计数旁标注列表文章总字数(cjk-word-total.html,汉字与假名
+         逐字计;按语言缓存,翻页不重算)。中文、日文一万以下写全数,以上按万进位,单位写死在这里,不走
+         i18n 回落;其余语言走 i18n(sgWords/sgWordsK),缺失语言回落英文 */ -}}
+    {{- $totalWords := 0 }}
+    {{- if site.Params.ShowTotalWords }}{{ $totalWords = partialCached "cjk-word-total.html" $pages "home" site.Language.Lang }}{{ end }}
     {{- $wordsLabel := "" }}
+    {{- $isJa := strings.HasPrefix site.Language.Lang "ja" }}
     {{- if and site.Params.ShowTotalWords (gt $totalWords 0) }}
-      {{- if strings.HasPrefix site.Language.Lang "zh" }}
+      {{- if or (strings.HasPrefix site.Language.Lang "zh") $isJa }}
         {{- $rounded := div (add $totalWords 500) 1000 }}
+        {{- $unit := cond $isJa "文字" " 字" }}
+        {{- $man := cond $isJa "万文字" " 万字" }}
         {{- if ge $totalWords 10000 }}
-          {{- if eq (mod $rounded 10) 0 }}{{ $wordsLabel = printf "%d 万字" (div $rounded 10) }}{{ else }}{{ $wordsLabel = printf "%d.%d 万字" (div $rounded 10) (mod $rounded 10) }}{{ end }}
+          {{- if eq (mod $rounded 10) 0 }}{{ $wordsLabel = printf "%d%s" (div $rounded 10) $man }}{{ else }}{{ $wordsLabel = printf "%d.%d%s" (div $rounded 10) (mod $rounded 10) $man }}{{ end }}
         {{- else }}
-          {{- $wordsLabel = printf "%d 字" $totalWords }}
+          {{- $wordsLabel = printf "%d%s" $totalWords $unit }}
         {{- end }}
       {{- else if ge $totalWords 1000 }}
         {{- $rounded := div (add $totalWords 500) 1000 }}
@@ -314,7 +319,7 @@
       <article class="sg-entry{{ if and (eq $paginator.PageNumber 1) (eq $index 0) }} is-latest{{ end }}">
         <a class="sg-entry__link" href="{{ .RelPermalink }}" aria-label="{{ $readPrefix }}{{ .Title }}"></a>
         <p class="sg-entry__number" aria-hidden="true">{{ printf "%02d" $number }}</p>
-        <time class="sg-entry__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <time class="sg-entry__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "sg-date.html" (dict "date" .Date "form" "numeric") }}</time>
         <div class="sg-entry__main">
           <h3>{{ .Title }}{{- partial "content-lang-badge.html" . -}}</h3>
             <div class="sg-entry__meta">
