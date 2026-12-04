@@ -420,6 +420,87 @@ then
 fi
 rm -rf public-fulltext-check hugo.fulltext-check.toml
 
+# Deprecated params: a site that sets one gets one build warning per param,
+# under an ID that ignoreLogs silences, and nothing else changes.
+# profileMode.* and disableSpecial1stPost only steer PaperMod's homepage branch
+# in _default/list.html. SIGIL's homepage is layouts/index.html, so with both set
+# every homepage must come out byte for byte as the demo builds it.
+"$SG_PY" - <<'PY'
+s = open("hugo.toml", encoding="utf-8").read()
+assert "\n[params]\n" in s, "demo config lost its [params] table"
+loud = s.replace("\n[params]\n", "\n[params]\n"
+                 "disableSpecial1stPost = true\n"
+                 'profileMode = { enabled = true, title = "never shown" }\n', 1)
+ids = ["sigil-deprecated-disablespecial1stpost", "sigil-deprecated-profilemode"]
+quiet = "ignoreLogs = [" + ", ".join("'%s'" % i for i in ids) + "]\n" + loud
+for name, text in (("hugo.deprecated-check.toml", loud), ("hugo.deprecated-quiet-check.toml", quiet)):
+    open(name, "w", encoding="utf-8", newline="").write(text)
+PY
+deprecated_cleanup() {
+    rm -rf public-deprecated-check public-deprecated-quiet-check \
+        hugo.deprecated-check.toml hugo.deprecated-quiet-check.toml
+}
+deprecated_build() {
+    hugo --logLevel info --themesDir ../.. --minify --baseURL "$CHECK_BASE_URL" \
+        --config "$1" --destination "$2" 2>&1
+}
+if ! loud_log="$(deprecated_build hugo.deprecated-check.toml public-deprecated-check)"; then
+    printf '%s\n' "$loud_log" >&2
+    deprecated_cleanup
+    fail "overlay build failed (deprecated params set)"
+fi
+if ! quiet_log="$(deprecated_build hugo.deprecated-quiet-check.toml public-deprecated-quiet-check)"; then
+    printf '%s\n' "$quiet_log" >&2
+    deprecated_cleanup
+    fail "overlay build failed (deprecated params set, their warnings in ignoreLogs)"
+fi
+if ! SG_LOUD_LOG="$loud_log" SG_QUIET_LOG="$quiet_log" "$SG_PY" - <<'PY'
+import os
+import re
+import sys
+
+
+def fail(why):
+    print(f"check: FAIL — {why}", file=sys.stderr)
+    sys.exit(1)
+
+
+expected = {
+    "sigil-deprecated-disablespecial1stpost": "disableSpecial1stPost",
+    "sigil-deprecated-profilemode": "profileMode",
+}
+NOISY = re.compile(r"(WARN|ERROR|INFO\s+deprecated:)")
+loud = os.environ["SG_LOUD_LOG"].splitlines()
+quiet = os.environ["SG_QUIET_LOG"].splitlines()
+warns = [line for line in loud if NOISY.match(line)]
+ids = re.findall(r"ignoreLogs = \['([^']+)'\]", "\n".join(loud))
+if sorted(ids) != sorted(expected):
+    fail(f"a site that sets the deprecated params should be warned once per param under "
+         f"{sorted(expected)}; the build printed {ids}")
+if len(warns) != len(expected):
+    fail("the build with deprecated params printed other warnings as well:\n  "
+         + "\n  ".join(warns))
+for line in warns:
+    if not any(f"] {name} " in line for name in expected.values()) or "1.0.0" not in line:
+        fail(f"a deprecation warning should name its param and the release that removes it: {line!r}")
+still = [line for line in quiet if NOISY.match(line)]
+if still:
+    fail("ignoreLogs did not silence the deprecation warnings:\n  " + "\n  ".join(still))
+for home in ("index.html", "zh-cn/index.html", "ja/index.html"):
+    with open(os.path.join("public", home), "rb") as a, \
+            open(os.path.join("public-deprecated-check", home), "rb") as b:
+        if a.read() != b.read():
+            fail(f"{home} changed with profileMode and disableSpecial1stPost set; "
+                 "docs/api.md says neither ever took effect")
+print(f"check: deprecated params — {len(expected)} warn once each under an ignoreLogs ID, "
+      "ignoreLogs silences them, the homepages do not change")
+PY
+then
+    deprecated_cleanup
+    fail "deprecated params contract violated"
+fi
+deprecated_cleanup
+
 # OG auto card: generated and referenced on a page without any cover
 # (patterns are quote-agnostic — --minify strips attribute quotes)
 grep -qE 'og:image[^>]*og/base_hu_' \

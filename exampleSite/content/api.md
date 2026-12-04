@@ -57,10 +57,10 @@ Anything **not** listed here is internal and may change without notice.
 `ShowBreadCrumbs`, `ShowCodeCopyButtons`, `ShowPostNavLinks`, `ShowShareButtons`,
 `ShareButtons`, `ShowCanonicalLink`, `CanonicalLinkText`, `ShowRssButtonInSectionTermList`,
 `ShowAllPagesInArchive`, `ShowPageNums`, `disableThemeToggle`, `disableLangToggle`,
-`disableScrollToTop`, `disableSpecial1stPost`, `disableAnchoredHeadings`,
+`disableScrollToTop`, `disableAnchoredHeadings`,
 `disableReadingProgress`, `hideFooter`, `hideMeta`, `hideSummary`, `hideAuthor`,
 `hideArticleMeta`, `mainSections`, `DateFormat`, `env`, `robotsNoIndex`,
-`label.*`, `assets.*`, `homeInfoParams.*`, `profileMode.*`, `cover.*`,
+`label.*`, `assets.*`, `homeInfoParams.*`, `cover.*`,
 `editPost.*`, `socialIcons`, `schema.*`, `analytics.*`, `footer.hideCopyright`,
 `comments`, `searchHidden`.
 
@@ -70,6 +70,16 @@ These behave as in upstream PaperMod, with four deviations:
 - `ShowReadingTime` and `ShowWordCount` count each Han or kana character as one, plus the words around them, so Chinese and Japanese posts are measured without the site setting `hasCJKLanguage`. A page with no Han or kana shows Hugo's own `.WordCount`. Reading time assumes 300 characters or 160 words a minute.
 - With `DateFormat` unset, Chinese and Japanese pages print dates as `2026年1月14日` and Korean pages as `2026년 1월 14일`; other languages get Hugo's `:date_long` for the site locale. Hovering the date shows `2026-01-14`.
 - With `[params.giscus]` configured, the `comments` switch renders the theme's built-in giscus block (off by default, zero requests otherwise); front matter `comments: false` opts a page out.
+
+### Deprecated
+
+These are accepted until 1.0.0, which removes them. A site that sets one gets a
+build warning naming it; putting the warning ID in `ignoreLogs` silences it.
+
+| Param | Deprecated in | Warning ID | Instead |
+| --- | --- | --- | --- |
+| `profileMode.*` | 0.15.0 | `sigil-deprecated-profilemode` | Never took effect: the homepage is `layouts/index.html`, which does not read it. `sgKicker`, `sgHomeTitle`, `sgSealImage` and `homeInfoParams.content` set the homepage |
+| `disableSpecial1stPost` | 0.15.0 | `sigil-deprecated-disablespecial1stpost` | Never took effect: the homepage does not set its first post apart. Nothing replaces it |
 
 ## Front-matter params
 
