@@ -501,11 +501,97 @@ then
 fi
 deprecated_cleanup
 
-# OG auto card: generated and referenced on a page without any cover
-# (patterns are quote-agnostic — --minify strips attribute quotes)
-grep -qE 'og:image[^>]*og/base_hu_' \
-    public/posts/what-can-change/index.html \
-    || fail "og:image auto card missing on what-can-change"
+# Share image: a page with no image of its own points og:image and
+# twitter:image at the site's images entry, under the demo's subpath, and the
+# demo build draws no per-page card (ogAutoCard is deprecated; the demo
+# dropped it). Patterns are quote-agnostic: --minify strips attribute quotes.
+"$SG_PY" - "$CHECK_BASE_URL" <<'PY'
+import glob
+import re
+import struct
+import sys
+
+want = sys.argv[1] + "og-card.png"
+
+
+def fail(why):
+    print(f"check: FAIL — {why}", file=sys.stderr)
+    sys.exit(1)
+
+
+try:
+    with open("public/og-card.png", "rb") as f:
+        head = f.read(24)
+except OSError:
+    head = b""
+if head[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", head[16:24]) != (1200, 630):
+    fail("public/og-card.png should be a 1200×630 PNG")
+pages = ("index.html", "posts/what-can-change/index.html",
+         "zh-cn/posts/what-can-change/index.html", "ja/posts/what-can-change/index.html")
+for page in pages:
+    html = open(f"public/{page}", encoding="utf-8").read()
+    for prop in ("og:image", "twitter:image"):
+        m = re.search(r'<meta (?:property|name)="?%s"? content="?([^" >]+)' % re.escape(prop), html)
+        got = m.group(1) if m else None
+        if got != want:
+            fail(f"{page} sets {prop} to {got!r}; a page without its own image should "
+                 f"get the site share image {want}")
+cards = [p for p in glob.glob("public/**/*base_hu_*", recursive=True)]
+if cards:
+    fail(f"the demo build still draws per-page OG cards: {cards[:3]}")
+print(f"check: share image — {len(pages)} pages without an image of their own "
+      f"point og:image and twitter:image at {want}")
+PY
+
+# The deprecated card still draws until 1.0.0: with ogAutoCard and ogCardFont
+# set and the share image taken out, a page without a cover gets its own card,
+# and the build warns once for each of the two params.
+"$SG_PY" - <<'PY'
+s = open("hugo.toml", encoding="utf-8").read()
+line = '  images = ["og-card.png"]\n'
+assert s.count(line) == 1, "demo config lost its share image line"
+s = s.replace(line, '  ogAutoCard = true\n  ogCardFont = "og/plex-serif-cjk-subset.ttf"\n', 1)
+open("hugo.ogcard-check.toml", "w", encoding="utf-8", newline="").write(s)
+PY
+ogcard_cleanup() { rm -rf public-ogcard-check hugo.ogcard-check.toml; }
+if ! og_log="$(hugo --logLevel info --themesDir ../.. --minify --baseURL "$CHECK_BASE_URL" \
+        --config hugo.ogcard-check.toml --destination public-ogcard-check 2>&1)"; then
+    printf '%s\n' "$og_log" >&2
+    ogcard_cleanup
+    fail "overlay build failed (ogAutoCard and ogCardFont set)"
+fi
+if ! SG_OG_LOG="$og_log" "$SG_PY" - <<'PY'
+import os
+import re
+import sys
+
+
+def fail(why):
+    print(f"check: FAIL — {why}", file=sys.stderr)
+    sys.exit(1)
+
+
+expected = {"sigil-deprecated-ogautocard": "ogAutoCard",
+            "sigil-deprecated-ogcardfont": "ogCardFont"}
+log = os.environ["SG_OG_LOG"]
+warns = [line for line in log.splitlines() if re.match(r"(WARN|ERROR|INFO\s+deprecated:)", line)]
+ids = re.findall(r"ignoreLogs = \['([^']+)'\]", log)
+if sorted(ids) != sorted(expected) or len(warns) != len(expected):
+    fail(f"with ogAutoCard and ogCardFont set the build should warn once for each under "
+         f"{sorted(expected)}; it printed {ids} and:\n  " + "\n  ".join(warns))
+for line in warns:
+    if not any(f"] {name} " in line for name in expected.values()) or "1.0.0" not in line:
+        fail(f"a deprecation warning should name its param and the release that removes it: {line!r}")
+html = open("public-ogcard-check/posts/what-can-change/index.html", encoding="utf-8").read()
+if not re.search(r"og:image[^>]*og/base_hu_", html):
+    fail("ogAutoCard stopped drawing the card before 1.0.0 (no og/base_hu_ og:image on what-can-change)")
+print("check: deprecated OG card — still drawn until 1.0.0, one warning each for ogAutoCard and ogCardFont")
+PY
+then
+    ogcard_cleanup
+    fail "deprecated OG card contract violated"
+fi
+ogcard_cleanup
 
 # door marker: the render hook tags external links only.
 # what-can-change carries the quote post and links out to Wikiquote; it is also

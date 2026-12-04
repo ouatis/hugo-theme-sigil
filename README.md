@@ -36,7 +36,6 @@ A restrained literary theme for [Hugo](https://gohugo.io/), based on
 - **Client-side search** (Fuse.js, vendored) with a JSON index — no external service
 - **47 interface languages, right-to-left aware** — RTL sites (ar/fa/he/ckb) mirror the full layout, sidenotes and floating TOC included, via logical properties and `direction = "rtl"`
 - **Opt-in per page**: KaTeX math (vendored), Mermaid diagrams (Pele engine, vendored), image lightbox (glightbox, vendored) — nothing loads on pages that don't ask
-- **Auto-generated OG card images** from post titles (`images.Text`, build-time only)
 - **External-link door markers** via a render hook — host-aware, no hardcoded domains
 - **`llms.txt` / `llms-full.txt`** — a machine-readable site index for AI agents
 - Maintainers and agents: see [AGENTS.md](AGENTS.md) for build/verify commands and pitfalls; `scripts/check.sh` is the one-shot verification

@@ -34,7 +34,6 @@
 - 47 门界面语言，右到左感知——RTL 站点（ar/fa/he/ckb）声明 `direction = "rtl"` 后整体镜像布局，含旁注与悬浮目录
 - 搜索、分类、标签、面包屑、目录、代码复制和多语言字符串
 - 页面级可选:KaTeX 数学(已同捆)、Mermaid 图表(Pele 引擎,已同捆)、图片灯箱(glightbox,已同捆)
-- 用文章标题自动生成 OG 卡片图(`images.Text`,仅构建期)
 - 外链门形记号由渲染钩子按主机名判定,不写死任何域名
 - `llms.txt`(可选 `llms-full.txt`)——面向 AI Agent 的机器可读站点索引
 - 维护者与 Agent 请读 [AGENTS.md](AGENTS.md):构建/验证命令与已知坑;`scripts/check.sh` 是一条命令的完整验证

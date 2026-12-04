@@ -56,7 +56,7 @@ lightbox = true  # 图片点击放大
 | RSS 只发摘要 | `ShowFullTextinRSS = false` | 站点 |
 | 关掉某项阅读辅助 | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` 设为 `false` | 单页或站点 |
 | 给 Agent 输出索引 | `[outputs] home` 中加入 `LLMSTXT`，可选 `LLMSFULL` | 站点 |
-| 为无封面的页面生成 OG 卡片 | `ogAutoCard`（中文站另配 `ogCardFont`） | 站点 |
+| 给没有配图的页面指定分享图 | `images = ["og-card.png"]` | 站点 |
 | 加数学公式、图表或灯箱 | `math` / `mermaid` / `lightbox` | 单页或站点 |
 | 让页面不进首页或搜索 | `hiddenInHomeList` / `searchHidden` | 单页 |
 | 关闭相关阅读或评论 | `showRelated: false` / `comments: false` | 单页 |
@@ -134,7 +134,5 @@ front matter 开关包括 `hiddenInHomeList`、`searchHidden`、`showRelated: fa
   字体子集以 artifact 形式送达你的 `static/fonts`。
 - **一个系列。** 把 `sgSeriesFrom` 指向一页目录稿，正文清单即阅读顺序；
   浮动面板随之出现在每篇成员文章上。
-- **CJK OG 卡。** 把 `ogCardFont` 指向能画出你标题的子集 TTF，开 `ogAutoCard`——
-  每个无封面的页面都会带一张纸卡。
 - **页面级自选。** `math`、`mermaid`、`lightbox`、`showRelated`、
   `hiddenInHomeList`——每页只加载它自己点名的。

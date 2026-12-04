@@ -19,7 +19,8 @@
   {{- end }}
 {{- end }}
 {{- /* OG 自动卡片:站点/页面开 ogAutoCard 且无任何图像来源时,
-     构建期排一张 1200×630 的文学卡片(标题+站名,纸底∴) */ -}}
+     构建期排一张 1200×630 的文学卡片(标题+站名,纸底∴)。
+     0.15.0 起弃用,1.0.0 连同 og_card.html 与 assets/og/ 一起删除 */ -}}
 {{- if and (not $imgParams) (not $imgs) (.Param "ogAutoCard") }}
   {{- with partial "og_card.html" . }}
     {{- $imgs = $imgs | append (dict

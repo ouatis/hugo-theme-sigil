@@ -43,8 +43,6 @@ Anything **not** listed here is internal and may change without notice.
 | `ShowContentLanguageNote` | i18n `posts_language_note` on non-default-language homes |
 | `ShowFullTextinRSS` | Full article content in RSS `<content:encoded>`. On by default; `false` keeps feeds to summaries |
 | `homePageSize` | Posts per homepage page |
-| `ogAutoCard` | Build-time 1200×630 OG card per page without a cover |
-| `ogCardFont` | Font used by `ogAutoCard` (SC subset TTF) |
 | `llmsTxtIntro` | Intro paragraph of the theme-generated `llms.txt` |
 | `lightbox` | Enable the GLightbox image lightbox (opt-in) |
 | `math` / `mermaid` | Enable KaTeX / Mermaid-syntax diagrams drawn by Pele (opt-in) |
@@ -60,7 +58,7 @@ Anything **not** listed here is internal and may change without notice.
 `disableScrollToTop`, `disableAnchoredHeadings`,
 `disableReadingProgress`, `hideFooter`, `hideMeta`, `hideSummary`, `hideAuthor`,
 `hideArticleMeta`, `mainSections`, `DateFormat`, `env`, `robotsNoIndex`,
-`label.*`, `assets.*`, `homeInfoParams.*`, `cover.*`,
+`label.*`, `assets.*`, `homeInfoParams.*`, `cover.*`, `images`,
 `editPost.*`, `socialIcons`, `schema.*`, `analytics.*`, `footer.hideCopyright`,
 `comments`, `searchHidden`.
 
@@ -80,6 +78,8 @@ build warning naming it; putting the warning ID in `ignoreLogs` silences it.
 | --- | --- | --- | --- |
 | `profileMode.*` | 0.15.0 | `sigil-deprecated-profilemode` | Never took effect: the homepage is `layouts/index.html`, which does not read it. `sgKicker`, `sgHomeTitle`, `sgSealImage` and `homeInfoParams.content` set the homepage |
 | `disableSpecial1stPost` | 0.15.0 | `sigil-deprecated-disablespecial1stpost` | Never took effect: the homepage does not set its first post apart. Nothing replaces it |
+| `ogAutoCard` | 0.15.0 | `sigil-deprecated-ogautocard` | Still draws a card per page until 1.0.0. Put one share image in `images`; a page sets its own with front matter `images` or `cover.image` |
+| `ogCardFont` | 0.15.0 | `sigil-deprecated-ogcardfont` | Only `ogAutoCard` reads it, so it goes with it |
 
 ## Front-matter params
 

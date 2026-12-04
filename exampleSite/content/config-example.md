@@ -86,19 +86,21 @@ The theme can advertise itself to machines as well as humans:
   llmsTxtIntro = "A slow blog about X and Y."
 ```
 
-## Per-page OG cards
+## Share image
 
-Pages without a cover get a build-time 1200×630 card (title + site name on a
-paper background). The font must cover your titles' script:
+A social preview shows the page's own image first: its `cover.image`, its
+`images`, or a bundled image named feature, cover or thumbnail. Every other
+page falls back to the first entry of the site's `images`; 1200×630 suits most
+platforms. Leave off the leading slash, so a site served from a subpath still
+links it:
 
 ```toml
 [params]
-  ogAutoCard = true
-  # Optional: point at a TTF that covers your titles' script. The theme
-  # ships a Latin IBM Plex Serif by default (assets/og/plex-serif-regular.ttf);
-  # CJK sites should subset their own and reference it here.
-  # ogCardFont = "fonts/og/my-serif.ttf"
+  images = ["og-card.png"]   # static/og-card.png
 ```
+
+`ogAutoCard` and `ogCardFont`, which drew a card per page at build time, are
+deprecated since 0.15.0 and go in 1.0.0.
 
 ## Series
 

@@ -66,7 +66,7 @@ cover the choices most sites make first.
 | Keep RSS to summaries | `ShowFullTextinRSS = false` | site |
 | Turn off a reading aid | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` set to `false` | page or site |
 | Add an index for agents | `LLMSTXT` and optionally `LLMSFULL` in `[outputs] home` | site |
-| Generate an OG card without a cover | `ogAutoCard` (+ `ogCardFont` for CJK) | site |
+| Set the share image for pages without their own | `images = ["og-card.png"]` | site |
 | Add maths, diagrams, or a lightbox | `math` / `mermaid` / `lightbox` | page or site |
 | Hide a page from the home list or search | `hiddenInHomeList` / `searchHidden` | page |
 | Turn off related posts or comments | `showRelated: false` / `comments: false` | page |
@@ -155,7 +155,5 @@ today, nothing to install:
   font subsets arrive as an artifact for your `static/fonts`.
 - **A series.** Point `sgSeriesFrom` at a curation page whose body list defines
   the reading order; the floating panel appears on every member post.
-- **CJK OG cards.** Set `ogCardFont` to a subset TTF that can draw your titles
-  and enable `ogAutoCard` — every coverless page ships with a paper card.
 - **Per-page opt-ins.** `math`, `mermaid`, `lightbox`, `showRelated`,
   `hiddenInHomeList` — each page loads only what it asks for.

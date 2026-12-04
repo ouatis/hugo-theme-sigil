@@ -118,10 +118,13 @@
 {{- /* 弃用参数:站点设了就警告一次,1.0.0 删除。用 warnidf 而不是 warnf,
        站点一时改不了可以把警告里给出的 ID 写进 ignoreLogs。
        profileMode 与 disableSpecial1stPost 只在 PaperMod 的首页分支
-       (_default/list.html)里读;SIGIL 的首页是 layouts/index.html,这两项从未生效 */ -}}
+       (_default/list.html)里读;SIGIL 的首页是 layouts/index.html,这两项从未生效。
+       ogAutoCard 与 ogCardFont 在 1.0.0 之前照常排卡片,只是多这一条提醒 */ -}}
 {{- range $d := slice
         (slice "profileMode" "首页由 layouts/index.html 排版,不读这一项,设了也从未生效")
-        (slice "disableSpecial1stPost" "SIGIL 的首页不单独排第一篇,设了也从未生效") -}}
+        (slice "disableSpecial1stPost" "SIGIL 的首页不单独排第一篇,设了也从未生效")
+        (slice "ogAutoCard" "在此之前照常排卡片;改用 params.images 指一张全站分享图,单页用 front matter 的 images 或 cover.image")
+        (slice "ogCardFont" "只给 ogAutoCard 排卡片标题,随它一起删除") -}}
     {{- $key := index $d 0 -}}
     {{- if isset site.Params (lower $key) -}}
         {{- warnidf (printf "sigil-deprecated-%s" (lower $key)) "[sigil] %s 自 0.15.0 起弃用,1.0.0 删除:%s" $key (index $d 1) -}}

@@ -111,11 +111,9 @@ defaultContentLanguage = "en"
   mainSections = ["posts"]
   # 目录、阅读时长、字数、面包屑、代码复制、上一篇/下一篇、首页总字数、RSS 全文
   # 都是主题默认,这里不必再写;要关哪项就写 false
-  ogAutoCard = true
-  # 内附字体只覆盖拉丁字母;不配的话中日文标题在 OG 卡片上是豆腐块
-  # ——分享到社交平台时读者第一眼就是那行空框。子集只含 demo 实际出现
-  # 的 42 个非拉丁字加拉丁基本集,57KB;来源 Noto Serif SC,OFL 1.1。
-  ogCardFont = "og/plex-serif-cjk-subset.ttf"
+  # 分享图:页面没有自己的 images 或封面时,社交平台显示这一张
+  # (static/og-card.png,1200×630)。不写开头的 /,子目录部署也能拼对
+  images = ["og-card.png"]
   # demo 托管在 ouatis.com 子目录下,不进搜索引擎索引
   robotsNoIndex = true
 

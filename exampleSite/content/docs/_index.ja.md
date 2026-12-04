@@ -62,7 +62,7 @@ lightbox = true  # 画像のクリック拡大
 | RSS を要約だけにする | `ShowFullTextinRSS = false` | サイト |
 | 読書補助を個別にオフにする | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` を `false` に | ページ／サイト |
 | エージェント向けの索引を出す | `[outputs] home` に `LLMSTXT`、必要なら `LLMSFULL` | サイト |
-| 表紙のないページに OG カードを作る | `ogAutoCard`（CJK は `ogCardFont` も） | サイト |
+| 画像のないページの共有画像を決める | `images = ["og-card.png"]` | サイト |
 | 数式・図・ライトボックスを有効にする | `math` / `mermaid` / `lightbox` | ページ／サイト |
 | ページをホームまたは検索から外す | `hiddenInHomeList` / `searchHidden` | ページ |
 | 関連記事またはコメントを消す | `showRelated: false` / `comments: false` | ページ |
@@ -144,7 +144,5 @@ CI の予算は 320 KB です。
   フォントサブセットが artifact として届き、`static/fonts` に入れます。
 - **シリーズ。** `sgSeriesFrom` を、本文リストで読書順を定めるキュレーション
   ページに向けると、メンバー各記事に浮动パネルが現れます。
-- **CJK の OG カード。** `ogCardFont` にタイトルを描けるサブセット TTF を指定し
-  `ogAutoCard` を有効にすると、表紙のないページに紙カードが付きます。
 - **ページ単位のオプトイン。** `math`・`mermaid`・`lightbox`・`showRelated`・
   `hiddenInHomeList`——各ページは自分が求めたものだけを読み込みます。

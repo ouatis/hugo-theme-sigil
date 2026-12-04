@@ -190,9 +190,9 @@ Front matter or site params the theme reads:
 | Param | Effect |
 | --- | --- |
 | `math` / `mermaid` / `lightbox` | opt-ins; nothing loads on pages that don't set them |
-| `ogAutoCard` | build-time OG card from title (needs `ogCardFont` on CJK sites) |
+| `images` | share image: a page's own first, else the site's first entry |
 | `showRelated` | related-posts block (default on) |
-| `cover.image` / `cover.relative` | cover image, supersedes the OG card |
+| `cover.image` / `cover.relative` | cover image; also the share image, ahead of `images` |
 | `searchHidden`, `placeholder` | search index exclusion / search input placeholder |
 | `hiddenInHomeList` | keep a post out of the homepage feed |
 | `sgSeriesFrom`, `sgSeriesTab` | series navigation (site-level) |

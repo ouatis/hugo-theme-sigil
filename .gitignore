@@ -21,6 +21,8 @@ exampleSite/static/*
 !exampleSite/static/favicon-32x32.png
 !exampleSite/static/apple-touch-icon.png
 !exampleSite/static/safari-pinned-tab.svg
+# 演示站分享图:没有自己配图的页面,社交平台显示这一张(hugo.toml 的 images)
+!exampleSite/static/og-card.png
 exampleSite/public-preview/
 
 # Throwaway output of check.sh's overlay builds; leftovers only survive an
