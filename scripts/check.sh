@@ -1072,6 +1072,76 @@ if fins < 3:
 print(f"check: text sits flush left, {refs} footnote numbers hold to their word, {fins} lone ∴ end their section, one meta separator")
 PY
 
+# Chinese and Japanese put no space between characters, but Hugo renders a line
+# break inside a paragraph as one. Goldmark's eastAsianLineBreaks option removes
+# most of those spaces, yet in Hugo 0.167.0 it also drops the break before a
+# link, bold, italic or inline code, in any language: on writing-desk "curates"
+# and the link after it became "curatesawesome-obsidian-zh". So the demo keeps
+# the option off and writes each Chinese or Japanese paragraph on one line.
+# This check fails on a line break between two Han or kana characters, or
+# beside fullwidth punctuation (、。，（ carry their own spacing), in any page
+# body. It reads through inline tags and footnote numbers, so a break before a
+# link counts too.
+"$SG_PY" - <<'PY'
+import html, os, re
+
+def fail(msg):
+    print(f"check: FAIL — {msg}")
+    raise SystemExit(1)
+
+config = open("hugo.toml", encoding="utf-8").read()
+if re.search(r"(?m)^\s*eastAsianLineBreaks\s*=\s*true", config):
+    fail("exampleSite/hugo.toml turns on eastAsianLineBreaks, which glues English words "
+         "before links and emphasis; write each Chinese or Japanese paragraph on one line instead")
+
+WIDE = "[\u2e80-\u2fff\u3000-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]"
+PUNCT = "[\u3001-\u3003\u3008-\u3011\u3014-\u301f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]"
+BREAK = r"[ \t]*\n\s*"
+soft = re.compile(f"({WIDE}){BREAK}({WIDE})|({PUNCT}){BREAK}([^\\s\\x00])|([^\\s\\x00]){BREAK}({PUNCT})")
+INLINE = ("a|abbr|b|bdi|bdo|cite|code|data|del|dfn|em|i|ins|kbd|mark|q|s|samp|small|"
+          "span|strong|sub|sup|time|u|var|wbr")
+
+def bodies(text):
+    for start in re.finditer(r'<div class="?(?:post-content|archive-intro)"?[ >]', text):
+        depth = 0
+        for tag in re.finditer(r"<(/?)div\b", text[start.start():]):
+            depth += -1 if tag.group(1) else 1
+            if depth == 0:
+                yield text[start.start(): start.start() + tag.end()]
+                break
+
+def visible(body):
+    body = re.sub(r"<(pre|script|style|textarea|svg|math)\b.*?</\1>", "\0", body, flags=re.S | re.I)
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+    body = re.sub(r"\u2060?<sup\b[^>]*\bid=\"?fnref[^>]*>.*?</sup>", "", body, flags=re.S)
+    body = re.sub(f"</?(?:{INLINE})\\b[^>]*>", "", body, flags=re.I)
+    body = re.sub(r"<[^>]+>", "\0", body)
+    return html.unescape(body)
+
+count = cjk_count = 0
+spaced = []
+for dirpath, _, files in os.walk("public"):
+    for name in sorted(files):
+        if not name.endswith(".html"):
+            continue
+        path = os.path.join(dirpath, name)
+        text = open(path, encoding="utf-8").read()
+        for body in bodies(text):
+            count += 1
+            rel = os.path.relpath(path, "public").replace(os.sep, "/")
+            cjk_count += rel.startswith(("zh-cn/", "ja/"))
+            for m in soft.finditer(visible(body)):
+                left, right = [g for g in m.groups() if g is not None]
+                spaced.append(f"public/{rel}: {left}⏎{right}")
+if cjk_count < 6:
+    fail(f"found only {cjk_count} zh-cn and ja page bodies in public/; the demo has more")
+if spaced:
+    fail(f"{len(spaced)} line breaks inside a paragraph show as a space beside Chinese or Japanese "
+         f"text; write the paragraph on one line in the Markdown. First: {spaced[0]}")
+print(f"check: CJK line breaks — none shows as a space beside Han, kana or fullwidth punctuation "
+      f"in {count} page bodies ({cjk_count} of them zh-cn or ja)")
+PY
+
 # The external-link arrow is hand-written SVG in header.html. One dropped
 # character there does not fail the build — Hugo still emits HTML and the browser
 # paints no glyph — so nothing else here would notice. The demo has no external
@@ -1464,6 +1534,70 @@ if missing:
     print(f"check: FAIL — the Hugo badge should read {min_version} in {', '.join(missing)} (missing {needle!r})")
     raise SystemExit(1)
 print(f"check: README badges match theme.toml (Hugo {min_version}, three READMEs)")
+PY
+
+# The demo describes the theme in its own words, and those words must match
+# the stylesheet. From the first commit the about page and the typography post
+# said "line-height 2.05, justified like a printed page" while sigil.css set
+# 1.82 and, later, flush left; the colour table listed dark values the palette
+# never had. exampleSite/content/api.md copies docs/api.md for the demo, and
+# the copy had already dropped two front-matter params.
+"$SG_PY" - <<'PY'
+import difflib, os, re
+from pathlib import Path
+
+def fail(msg):
+    print(f"check: FAIL — {msg}")
+    raise SystemExit(1)
+
+root = Path(os.environ["SG_THEME_ROOT"])
+css = (root / "assets/css/extended/sigil.css").read_text(encoding="utf-8")
+heights = [re.search(r"line-height:\s*([\d.]+)", m.group(1))
+           for m in re.finditer(r"\n\s*\.post-content \{([^}]*)\}", css)]
+heights = [h.group(1) for h in heights if h]
+if not heights:
+    fail("sigil.css sets no line-height on .post-content")
+body_lh = heights[0]
+
+pages = ["exampleSite/content/about/_index.md", "exampleSite/content/about/_index.zh-cn.md",
+         "exampleSite/content/about/_index.ja.md", "exampleSite/content/posts/typography/index.md"]
+for rel in pages:
+    text = (root / rel).read_text(encoding="utf-8")
+    said = re.findall(r"(?:line-height|行高|行送り)[\s:：]*(\d+(?:\.\d+)?)", text)
+    if body_lh not in said:
+        fail(f"{rel} should give the body line-height as {body_lh}, the value sigil.css sets; it says {said or 'nothing'}")
+    wrong = [n for n in said if n not in heights]
+    if wrong:
+        fail(f"{rel} gives the body line-height as {wrong[0]}; sigil.css sets {' and '.join(heights)}")
+    for word in ("justif", "两端对齐", "両端揃え"):
+        if word in text.lower():
+            fail(f"{rel} still calls the body {word!r}; the theme sets it flush left")
+
+def palette(selector):
+    block = re.search(re.escape(selector) + r" \{(.*?)\n\}", css, re.S)
+    if not block:
+        fail(f"sigil.css has no {selector} block")
+    return {k: v.lower() for k, v in re.findall(r"--(sg-red|sg-green):\s*(#[0-9a-fA-F]{6})", block.group(1))}
+light, dark = palette(":root"), palette(':root[data-theme="dark"]')
+typo = (root / "exampleSite/content/posts/typography/index.md").read_text(encoding="utf-8")
+for name, token in (("vermilion", "sg-red"), ("ink-green", "sg-green")):
+    listed = [h.lower() for h in re.findall(rf"{name} `(#[0-9a-fA-F]{{6}})`", typo)]
+    want = [light.get(token), dark.get(token)]
+    if listed != want:
+        fail(f"the typography post lists {name} as {listed}; the palette has {want} (light, dark)")
+
+anchor = "This document defines the **public contract** of the theme."
+canon = (root / "docs/api.md").read_text(encoding="utf-8")
+mirror = (root / "exampleSite/content/api.md").read_text(encoding="utf-8")
+if anchor not in canon or anchor not in mirror:
+    fail(f"docs/api.md and exampleSite/content/api.md should both contain {anchor!r}")
+a, b = canon[canon.index(anchor):], mirror[mirror.index(anchor):]
+if a != b:
+    diff = [line for line in difflib.unified_diff(a.splitlines(), b.splitlines(), "docs/api.md",
+            "exampleSite/content/api.md", lineterm="", n=0) if not line.startswith("@@")]
+    fail("exampleSite/content/api.md has drifted from docs/api.md:\n  " + "\n  ".join(diff[:8]))
+print(f"check: the demo's own words match the theme — line-height {body_lh}, flush left, "
+      f"the palette as sigil.css sets it, and api.md mirrored word for word")
 PY
 
 # WCAG 对比度审计:调色盘契约的一部分。node 或 bun 皆可,不许静默跳过。

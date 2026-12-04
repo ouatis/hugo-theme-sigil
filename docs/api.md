@@ -44,14 +44,14 @@ Anything **not** listed here is internal and may change without notice.
 
 `defaultTheme`, `ShowToc`, `TocOpen`, `ShowReadingTime`, `ShowWordCount`,
 `ShowBreadCrumbs`, `ShowCodeCopyButtons`, `ShowPostNavLinks`, `ShowShareButtons`,
-`ShareButtons`, `ShowCanonicalLink`, `CanonicalLinkText`, `ShowRssButtonInSectionTermList`,
+`ShareButtons`, `CanonicalLinkText`, `ShowRssButtonInSectionTermList`,
 `ShowAllPagesInArchive`, `ShowPageNums`, `disableThemeToggle`, `disableLangToggle`,
 `disableScrollToTop`, `disableAnchoredHeadings`,
-`disableReadingProgress`, `hideFooter`, `hideMeta`, `hideSummary`, `hideAuthor`,
+`hideFooter`, `hideMeta`, `hideSummary`, `hideAuthor`,
 `hideArticleMeta`, `mainSections`, `DateFormat`, `env`, `robotsNoIndex`,
 `label.*`, `assets.*`, `homeInfoParams.*`, `cover.*`, `images`,
 `editPost.*`, `socialIcons`, `schema.*`, `analytics.*`, `footer.hideCopyright`,
-`comments`, `searchHidden`.
+`comments`.
 
 These behave as in upstream PaperMod, with four deviations:
 
@@ -76,6 +76,8 @@ build warning naming it; putting the warning ID in `ignoreLogs` silences it.
 
 `hiddenInHomeList` (exclude a post from the homepage list),
 `searchHidden` (exclude from the search index),
+`ShowCanonicalLink` (with `canonicalURL` set, adds "Originally published at" and the source host to the post meta; `CanonicalLinkText` changes the words),
+`disableReadingProgress` (no reading progress bar on this page),
 `showRelated` (default true; set `false` to drop the related-posts block),
 `contentLang` (BCP-47 language code for a post or page written in a non-default language; sets `lang` on `<article>` and renders an `.sg-lang-badge` in lists, archives, and post meta when it differs from the site language),
 `altLangs` (list of `{lang, label, url}` maps for in-page language links and `hreflang` on single-language sites when `.IsTranslated` is false),

@@ -15,7 +15,7 @@ lightbox: true
 
 One page that exercises everything a theme has to carry, so you can judge the
 typesetting before you install. The body is set at 18px on a 720px measure,
-line-height 2.05, justified like a printed page.
+line-height 1.82, flush left; phones get 17px at 1.9.
 
 ## Text
 
@@ -52,9 +52,9 @@ def motto(n: int) -> str:
 
 ```css
 .post-content {
-    font-size: 18px;
-    line-height: 2.05;
-    text-align: justify;
+    width: min(100%, 720px);
+    font-size: var(--sg-step-0); /* 18px, 17px on phones */
+    line-height: 1.82;
 }
 ```
 
@@ -93,11 +93,11 @@ than one, arrows appear, and the caption under each figure travels with it.
 
 ## Table
 
-| Element | Light | Dark |
-| ------- | ------------------ | ------------------ |
-| Links   | vermilion `#ad3e32` | vermilion `#e07061` |
-| Meta    | ink-green `#2f6754` | ink-green `#648f77` |
-| Mark    | amber highlight     | softer amber       |
+| Element    | Light               | Dark                |
+| ---------- | ------------------- | ------------------- |
+| Links      | vermilion `#ad3e32` | vermilion `#cf796c` |
+| Navigation | ink-green `#2f6754` | ink-green `#6d977f` |
+| Mark       | amber highlight     | softer amber        |
 
 ## Details
 

@@ -130,6 +130,13 @@ Add the `[languages.xx]` block **before** adding `content/.xx.md` files: a
 translation file for a language that is not configured gets folded into the
 default language's own pages.
 
+Write each Chinese or Japanese paragraph on one line. Hugo renders a line
+break inside a paragraph as a space, which shows between two Han or kana
+characters. Goldmark's `eastAsianLineBreaks` option (under
+`[markup.goldmark.extensions.cjk]`) removes those spaces, but as of Hugo
+0.167.0 it also drops the line break before a link, bold, italic or inline
+code, gluing English words together, so this demo leaves it off.
+
 ## Comments (giscus)
 
 Off by default — zero requests until both switches are set. The `comments`

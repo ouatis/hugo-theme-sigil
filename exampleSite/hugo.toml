@@ -178,6 +178,8 @@ defaultContentLanguage = "en"
       [markup.goldmark.extensions.passthrough.delimiters]
         inline = [['\(', '\)']]
         block = [['$$', '$$'], ['\[', '\]']]
+    # 不开 cjk 扩展的 eastAsianLineBreaks:它会吞掉链接、粗体、斜体、行内代码前的换行,
+    # 英文词因此粘在一起(Hugo 0.167.0 实测)。中日文段落在源文件里写成一行,换行就不会变成空格。
   [markup.highlight]
     # 主题自带 Catppuccin Macchiato 的 chroma class 样式,走 class 模式
     noClasses = false

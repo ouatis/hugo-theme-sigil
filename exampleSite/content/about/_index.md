@@ -12,15 +12,18 @@ of site that grows into an archive rather than a feed.
 ## Why this exists
 
 Most themes are optimized for scanning. SIGIL is optimized for reading. The
-body sits at 18px on a 720px measure, line-height 2.05, justified like a
-printed page. Footnotes become Tufte-style sidenotes on wide screens and
-collapse to endnotes on narrow ones, so a citation never pulls your eye off
-the sentence.
+body sits at 18px on a 720px measure, line-height 1.82, set flush left so the
+gaps between words stay even. Footnotes become Tufte-style sidenotes on wide
+screens and collapse to endnotes on narrow ones, so a citation never pulls
+your eye off the sentence.
 
 The palette is paper and ink, with three accents and nothing else: vermilion
 for what responds, ink-green for what informs, amber for what glows. A single
-∴ marks the end of a section. There is no carousel, no hero banner, no
-"Get started" button standing between you and the first paragraph.
+∴ marks the end of a section. Articles open on their title, with no banner
+and no "Get started" button standing between you and the first paragraph.
+The only thing that keeps moving on its own is the status line under the
+homepage seal: it holds still under your pointer, its button pauses it, and
+it starts paused when your system asks for less motion.
 
 ## Who it's for
 

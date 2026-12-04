@@ -13,9 +13,7 @@ mermaid: true
 lightbox: true
 ---
 
-SIGIL はすべて三つ組：朱は応答、深緑は情報、琥珀は輝き、
-段落の終わりに ∴ を置く。中文・日本語・English は IBM Plex Sans を共用し、
-脚本ごとにサブセットして必要なときだけ読み込む。[^fonts]
+SIGIL はすべて三つ組：朱は応答、墨緑は情報、琥珀は輝き、節の終わりに ∴ を置く。中文・日本語・English は IBM Plex Sans を共用し、脚本ごとにサブセットして必要なときだけ読み込む。[^fonts]
 
 広い画面では脚注が Tufte 式の辺注になり[^sidenote]、狭い画面では文末に戻る。
 

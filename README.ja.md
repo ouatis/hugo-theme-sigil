@@ -11,15 +11,13 @@
   <img src="https://img.shields.io/github/v/tag/ouatis/hugo-theme-sigil?style=flat-square&label=version&color=ad3e32" alt="最新タグ">
 </p>
 
-[Hugo](https://gohugo.io/) 向けの控えめな文学系テーマです。
-[PaperMod](https://github.com/adityatelange/hugo-PaperMod) をベースにしています。
+[Hugo](https://gohugo.io/) 向けの控えめな文学系テーマです。[PaperMod](https://github.com/adityatelange/hugo-PaperMod) をベースにしています。
 
 デモ：<https://ouatis.com/hugo-theme-sigil/>
 
 ![SIGIL ライト／ダークモード](images/sigil-preview.jpg)
 
-**[Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0 が必要です**
-（OG カード生成に `images.Text` を使うため、extended ビルドが必須）。
+**[Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0 が必要です**（OG カード生成に `images.Text` を使うため、extended ビルドが必須）。
 
 > 上部のバージョンバッジは最新の**タグ**を反映します。各タグの内容はタグメッセージ自体に記録しています（`git tag -l -n20`）。
 
@@ -74,24 +72,20 @@ hugo server --themesDir ../..
 
 ## 設定
 
-[デモのドキュメント](https://ouatis.com/hugo-theme-sigil/docs/) がコピー＆ペースト用の
-ガイドです。ホーム設定、検索、機械可読出力、ページ機能、フォント、実測性能を説明します。
+[デモのドキュメント](https://ouatis.com/hugo-theme-sigil/docs/) がコピー＆ペースト用のガイドです。ホーム設定、検索、機械可読出力、ページ機能、フォント、実測性能を説明します。
 
-まず[設定例](https://ouatis.com/hugo-theme-sigil/config-example/)を確認し、完全なサイト
-パラメータ、front matter のスイッチ、CSS フック、拡張ポイントは
+まず[設定例](https://ouatis.com/hugo-theme-sigil/config-example/)を確認し、完全なサイトパラメータ、front matter のスイッチ、CSS フック、拡張ポイントは
 [API 契約](docs/api.md)で調べてください。動作する設定全体は
 [exampleSite/hugo.toml](exampleSite/hugo.toml)にもあります。
 
-読書補助は最初から有効です。目次、読了時間、文字数、パンくず、コードのコピーボタン、
-前後の記事へのリンク、ホームの総文字数、RSS の全文配信が含まれます。不要なものは
-`[params]` で `false` にすれば無効になります。重い機能は必要なときだけ有効になります。
-数式、Mermaid、ライトボックスを要求しないページは、それらのアセットを読み込みません。
+読書補助は最初から有効です。目次、読了時間、文字数、パンくず、コードのコピーボタン、前後の記事へのリンク、ホームの総文字数、RSS の全文配信が含まれます。不要なものは
+`[params]` で `false` にすれば無効になります。重い機能は必要なときだけ有効になります。数式、Mermaid、ライトボックスを要求しないページは、それらのアセットを読み込みません。
+
+中国語・日本語の段落は Markdown で一行に書いてください。Hugo は段落内の改行を空白として出力し、漢字や仮名のあいだではそれが目に見えます。Goldmark の `eastAsianLineBreaks` はこの空白を消しますが、Hugo 0.167.0 ではリンク・太字・斜体・インラインコードの前の改行まで消してしまい、英単語がくっつくため、デモでは有効にしていません。
 
 ## 安定性
 
-公開契約——パラメータ名、`sg-*` クラス名、出力フォーマット、データ構造、
-拡張 partial——は **凍結済み**：改名には非推奨期間を設け、削除はメジャー
-リリースまで待ちます。契約の全文と非推奨ポリシーは
+公開契約——パラメータ名、`sg-*` クラス名、出力フォーマット、データ構造、拡張 partial——は **凍結済み**：改名には非推奨期間を設け、削除はメジャーリリースまで待ちます。契約の全文と非推奨ポリシーは
 [docs/api.md](docs/api.md) を参照。両インストール方式（submodule と Hugo
 module）は CI で検証されています。
 
@@ -104,8 +98,7 @@ module）は CI で検証されています。
 MIT。詳細は [LICENSE](LICENSE) を参照してください。
 
 PaperMod ベース。フォントは IBM Plex（SIL OFL 1.1）、アイコンは Phosphor
-Icons（MIT）、検索は Fuse.js（Apache-2.0）、数式は KaTeX（MIT、同梱）、
-ライトボックスは glightbox（MIT、同梱）、図は Mermaid 記法を Pele で描画（MIT、同梱）。
+Icons（MIT）、検索は Fuse.js（Apache-2.0）、数式は KaTeX（MIT、同梱）、ライトボックスは glightbox（MIT、同梱）、図は Mermaid 記法を Pele で描画（MIT、同梱）。
 
 ## その他のプロジェクト
 

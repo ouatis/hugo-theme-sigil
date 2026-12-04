@@ -29,7 +29,7 @@ A restrained literary theme for [Hugo](https://gohugo.io/), based on
 - **Three-ink typesetting on old paper** — vermilion, ink-green and amber, each carrying a fixed role rather than decorating
 - **Circular-reveal dark mode** via the View Transitions API — the toggle expands as an ink blot from the button, not a whole-page fade
 - **Zero-config Tufte sidenotes** — at `>=1280px` footnotes are cloned into the right margin automatically; narrow screens fall back to endnotes. No shortcodes, no per-post flags
-- **Cinnabar seal and a three-state status bar** — the homepage `∴` seal sits beside a rotating Reading / Playing / Motto strip (plus Listening / Watching / Writing / Exploring, all optional)
+- **Cinnabar seal and a three-state status bar** — the homepage `∴` seal sits beside a rotating Reading / Playing / Motto strip (plus Listening / Watching / Writing / Exploring, all optional); it holds still under the pointer, has a pause button, and starts paused when the reader asks for less motion
 - **Ghost-year archives** — years as watermarked ghosts in the margin, numbered entries counted oldest-first
 - **IBM Plex built in**, with a CJK subsetting pipeline (`build-fonts`) that ships only the characters your corpus actually uses — reusable from CI as `ouatis/hugo-theme-sigil/.github/workflows/fonts.yml` (workflow_call, `mode` input)
 - **Full-text RSS** and JSON Feed 1.1 (`/feed.json`) generated at build
@@ -90,6 +90,13 @@ breadcrumbs, code copy buttons, previous/next links, the homepage word total,
 and full text in RSS. Set any of them to `false` in `[params]` to turn it off.
 Heavy features are opt-in: a page that does not request math, Mermaid, or the
 lightbox loads none of those assets.
+
+Write each Chinese or Japanese paragraph on one line of Markdown. Hugo renders
+a line break inside a paragraph as a space, and between two Han or kana
+characters that space shows. Goldmark's `eastAsianLineBreaks` option removes
+those spaces, but as of Hugo 0.167.0 it also drops the line break before a
+link, bold, italic or inline code, which glues English words together, so the
+demo leaves it off.
 
 ## Stability
 

@@ -18,8 +18,7 @@
 
 ![SIGIL 亮色与暗色模式](images/sigil-preview.jpg)
 
-**需要 [Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0**
-（主题用 `images.Text` 生成 OG 卡片，需要 extended 构建）。
+**需要 [Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0**（主题用 `images.Text` 生成 OG 卡片，需要 extended 构建）。
 
 > 上方版本徽标反映的是最新**标签**；每个 tag 的说明就写在 tag 信息里（`git tag -l -n20`）。
 
@@ -74,21 +73,18 @@ hugo server --themesDir ../..
 
 ## 配置
 
-[演示站文档](https://ouatis.com/hugo-theme-sigil/docs/) 是复制粘贴指南，涵盖首页设置、
-搜索、机器可读输出、页面级功能、字体和实测性能。
+[演示站文档](https://ouatis.com/hugo-theme-sigil/docs/) 是复制粘贴指南，涵盖首页设置、搜索、机器可读输出、页面级功能、字体和实测性能。
 
 先看[配置示例](https://ouatis.com/hugo-theme-sigil/config-example/)，再用
-[API 契约](docs/api.md) 查完整的站点参数、front matter 开关、CSS 钩子和扩展点。
-可运行的完整配置也在 [exampleSite/hugo.toml](exampleSite/hugo.toml) 中。
+[API 契约](docs/api.md) 查完整的站点参数、front matter 开关、CSS 钩子和扩展点。可运行的完整配置也在 [exampleSite/hugo.toml](exampleSite/hugo.toml) 中。
 
-阅读辅助默认开启：目录、阅读时长、字数、面包屑、代码复制按钮、上一篇/下一篇、
-首页总字数和 RSS 全文。在 `[params]` 里把任一项设为 `false` 即可关闭。
-重功能按需开启：页面没有请求数学公式、Mermaid 或灯箱时，不会加载这些资源。
+阅读辅助默认开启：目录、阅读时长、字数、面包屑、代码复制按钮、上一篇/下一篇、首页总字数和 RSS 全文。在 `[params]` 里把任一项设为 `false` 即可关闭。重功能按需开启：页面没有请求数学公式、Mermaid 或灯箱时，不会加载这些资源。
+
+中文、日文的段落请在 Markdown 里写成一行。Hugo 把段落内的换行渲染成空格，落在两个汉字或假名之间就看得见。Goldmark 的 `eastAsianLineBreaks` 能去掉这些空格，但在 Hugo 0.167.0 里它也会吞掉链接、粗体、斜体和行内代码前的换行，把英文词粘在一起，所以演示站没有开。
 
 ## 稳定性
 
-公开契约——参数名、`sg-*` 类名、输出格式、数据结构、扩展 partial——自
-**已冻结**：改名须留弃用窗口，移除等到大版本。完整契约与弃用政策见
+公开契约——参数名、`sg-*` 类名、输出格式、数据结构、扩展 partial——自**已冻结**：改名须留弃用窗口，移除等到大版本。完整契约与弃用政策见
 [docs/api.md](docs/api.md)。两种安装方式（submodule 与 Hugo module）均有 CI 覆盖。
 
 ## 翻译
@@ -100,8 +96,7 @@ hugo server --themesDir ../..
 MIT，详见 [LICENSE](LICENSE)。
 
 基于 PaperMod；字体使用 IBM Plex（SIL OFL 1.1），图标使用 Phosphor
-Icons（MIT），搜索使用 Fuse.js（Apache-2.0），数学排版使用 KaTeX（MIT，已同捆），
-灯箱使用 glightbox（MIT，已同捆），图表使用 Mermaid 语法、由 Pele 绘制（MIT，已同捆）。
+Icons（MIT），搜索使用 Fuse.js（Apache-2.0），数学排版使用 KaTeX（MIT，已同捆），灯箱使用 glightbox（MIT，已同捆），图表使用 Mermaid 语法、由 Pele 绘制（MIT，已同捆）。
 
 ## 更多项目
 

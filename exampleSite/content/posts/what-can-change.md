@@ -27,9 +27,9 @@ It is never answered outright — only lived through.
 The last line of the game is Li Shangyin's 無題 — a Tang-dynasty poem on
 parting, time, and the end of feeling.[^3]
 
-> It is difficult to meet as it is difficult to part,
-> The north wind has weakened; hundreds of flowers fade way,
-> When the Spring worms die, the silk shall never come again,
+> It is difficult to meet as it is difficult to part,\
+> The north wind has weakened; hundreds of flowers fade way,\
+> When the Spring worms die, the silk shall never come again,\
 > When the candle wax becomes ash, tears shall stop.
 
 ## Note
