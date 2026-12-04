@@ -19,6 +19,22 @@ This theme follows the **Desk over panel** (https://ouatis.com/2026/11/desk-over
 - **Respect the script and medium**: treat CJK/Latin typography, corpus-subset fonts, RTL mirroring, and zero-config Tufte sidenotes as first-class craft.
 - **Honest, bounded, opt-in craft**: heavy assets (math, Mermaid, lightbox, comments) load nothing on pages that do not ask for them, and the public contract in `docs/api.md` stays frozen and verifiable.
 
+## Design rules
+
+The principles above, made checkable. Each rule names the guard that holds it;
+change the rule here before you change its guard.
+
+| Rule | What it means | Guard |
+| --- | --- | --- |
+| Three inks, three roles | Vermilion (`--sg-red`) is for what answers the reader: links, buttons, hover and the chosen state. Ink-green (`--sg-green`) carries information and navigation, including every "you are here" mark: the current menu item, TOC section, page and series entry, the reading progress bar and the status-line icons. Amber (`--sg-amber-rgb`) is the light: ∴, the seal, `mark`; never a control. Figures and diagrams (`project-figures.css`, the bookshelf, Mermaid) keep their own colours. | `smoke.sh` ink roles |
+| Nine type steps | `--sg-step--2` … `--sg-step-6`: 12/14/18/22/28/36/46/72/132px, and 12/14/17/20/24/28/32/40/72px at ≤ 640px. Every `font-size` names a step; code, SVG text and print are exempt. `h3` is step 1 everywhere except archive rows, which are step 0. | `check.sh` and `smoke.sh` type scale |
+| Motion only on request | Entrance motion is written inside `@media (prefers-reduced-motion: no-preference)`. The homepage status line is the only thing that moves by itself: it pauses under the pointer, on focus and with its button, and starts paused under reduced motion. | `smoke.sh` reduced motion, status line pause |
+| Two named exceptions | The seal ripple on hover and the seal eye that follows the pointer stay: taste calls, kept on purpose. Under reduced motion the ripple appears without spreading and the eye holds still; the eye also waits for a fine pointer. | — |
+| Flush left | Body text is never justified. Each footnote number is held to its word with U+2060, and a paragraph holding only ∴ ends its section as the amber mark. | `check.sh` flush left |
+| CJK as written | Dates follow each language (`2026年1月14日`), Chinese and Japanese count characters, and table cells break between characters. A Chinese or Japanese paragraph is one line in the source (Pitfall 16). | `check.sh` dates, CJK line breaks; `smoke.sh` CJK tables |
+| Defaults decided | The reading aids are on by default from the theme's `hugo.toml`; a site writes `false` to drop one. `TocOpen` stays off. | zero-config job |
+| The demo tells the truth | The demo's copy states what the CSS does: line-height, alignment, palette. `exampleSite/content/api.md` mirrors `docs/api.md`. | `check.sh` demo copy |
+
 ## Build & verify
 
 ```bash
@@ -70,11 +86,16 @@ covers 17 routes — every language home, typography and docs page, plus the
 pages only reachable through links (archives, the tag list, a tag term, about,
 api, config-example, the 404 and a `?q=` search) — and proves what no static
 check can see: KaTeX actually rendered, sidenote markers exist, a search
-renders a visible hit from `index.json`, no page logs a console error, and
-axe-core finds **no** violations with either palette forced on `<html>`
-(34 audits per run). A route that answers 200 with an empty `<main>` still
-fails, because the page's selector is asserted to exist. Static output can be
-green while all of that is broken.
+renders a visible hit from `index.json`, no page logs a console error or
+throws an uncaught one (Pitfall 18), and axe-core finds **no** violations
+with either palette forced on `<html>` (34 audits per run). A route that
+answers 200 with an empty `<main>` still fails, because the page's selector
+is asserted to exist. It also checks the design rules a stylesheet cannot
+prove on its own: the status line pauses, nothing animates under reduced
+motion, the header's view transitions play (Pitfall 17), every rendered size
+is one of the nine steps, the inks keep their roles in both palettes, and
+Chinese and Japanese tables fit a 390px screen. Static output can be green
+while all of that is broken.
 
 axe is injected from the Python package (`python -m pip install
 axe-playwright-python`), not from a vendored 550 KB `axe.min.js`: the theme
@@ -110,6 +131,18 @@ hand-quoted fields disagree, and the same quote is emitted as `\"`, `\u0022`
 or `\u0026quot;` depending on the field. The output happened to parse; nothing
 guaranteed it would keep parsing. See Pitfall 9.
 
+The design rules have static halves in `check.sh` too: every `font-size` in
+`assets/css` names a step; no stylesheet justifies text; every footnote number
+carries U+2060 and every lone ∴ paragraph the end-mark class; the meta line
+uses one separator; a post's date and count read the same in its meta line,
+its JSON-LD and the archive; no line break between two Han or kana characters,
+or beside fullwidth punctuation, renders as a space; a page without an image of
+its own shares `og-card.png` under the demo's subpath; the demo's copy matches
+`sigil.css` and its `api.md` mirror matches `docs/api.md`; and each deprecated
+param warns once, under an ID that `ignoreLogs` silences, without changing the
+output. The negative suite breaks each of these on a copy and expects a
+failure.
+
 Environment: Hugo 0.166 is the floor (`theme.toml`'s `min_version`) and what
 `build` runs; `hugo-latest` resolves `"latest"` on every run so upstream Hugo
 deprecations (logged at `--logLevel info`) and breaks surface immediately.
@@ -137,7 +170,7 @@ Five workflows, each carrying a different half of "works":
 | `install-modes.yml` | submodule / module | main only | a clean install renders (they clone this repo by URL, so on a PR they would test main) |
 | `install-modes.yml` | resource-integrity | push main / PR | every committed CSS `@import` target exists in the checkout |
 | `compatibility.yml` | zero-config | push main / PR / dispatch | a fresh `hugo new site` with only `theme = "hugo-theme-sigil"` and one post renders; with a second post the reading aids show up as theme defaults, and `false` in the site's `[params]` turns each off |
-| `compatibility.yml` | api-contract | push main / PR / dispatch | no identifier frozen in `docs/api.md` disappeared since the committed baseline snapshot |
+| `compatibility.yml` | api-contract | push main / PR / dispatch | no identifier frozen in `docs/api.md` disappeared since the committed baseline snapshot; only the snapshot's `retirable` four may leave, in 1.0.0, with their code |
 | `workflow-lint.yml` | actionlint | push main / PR | the workflows themselves: event wiring, expressions, `run:` shell |
 
 `zero-config` exists because `exampleSite` cannot answer that question: it
@@ -333,6 +366,12 @@ never a silent pass. Regenerate it only to raise the frozen surface, never to
 absorb an identifier that just vanished; `--source git` remains for ad-hoc
 comparisons against another ref.
 
+The snapshot also records the one planned exception: `retirable` lists the
+four params deprecated in 0.15.0, which 1.0.0 removes. A retirable identifier
+stays in the `### Deprecated` section while it is documented, and may leave
+`docs/api.md` only together with every mention in `layouts/`, `assets/` and
+`hugo.toml`. Do not add a name to that list to make a red build green.
+
 ### 15. Hugo logs deprecations at `INFO` first, and parses every dot in a template name
 
 Hugo announces template and config deprecations at `INFO` level
@@ -350,6 +389,37 @@ partial with an internal dot such as `head.custom.html` — Hugo resolves the
 base name to `head` and can recurse infinitely; use hyphens or underscores
 instead.
 
+### 16. `eastAsianLineBreaks` glues English words together
+
+Goldmark's CJK extension with `eastAsianLineBreaks = true` keeps a soft line
+break only when the next inline node is plain text. Before a link, emphasis,
+inline code or raw HTML it drops the break in every language: a line ending in
+`also curates` followed by a line starting with a link rendered as
+`curatesawesome-obsidian-zh` (Hugo 0.167.0, goldmark's `renderText`; 53 glued
+word pairs on the demo). The demo leaves the option off and writes each Chinese
+or Japanese paragraph on one line, and `check.sh` fails on the option and on any
+break that still renders as a space beside Han, kana or fullwidth punctuation.
+A theme could not turn it on for a site anyway: Hugo does not merge a theme's
+`[markup]`.
+
+### 17. One `view-transition-name` on two elements cancels every transition
+
+`.logo a` matched the site name and, because the language links sit inside
+`.logo`, every language link as well. All of them got
+`view-transition-name: site-brand`. Chromium logs
+`Unexpected duplicate view-transition-name` and rejects the transition
+(`InvalidStateError: … Snapshot capture failed`), so the theme toggle's
+circular reveal and the page crossfade never ran, from the first commit on. Write such selectors for exactly one element (`.logo > a`); smoke
+asserts that no name repeats and that both transitions reach `ready`.
+
+### 18. Playwright reports uncaught exceptions as `pageerror`, not `console`
+
+The reading progress bar ran in `<head>`, before `<body>` existed, and threw
+`Cannot read properties of null (reading 'appendChild')` on every article page
+from the first commit until 0.15.0. Smoke listened only to `console` messages,
+so it passed. It now records `pageerror` too. A script in `<head>` that touches
+`document.body` waits for `DOMContentLoaded`.
+
 ## Conventions
 
 - i18n: strings go through `i18n "key" | default "English"`; fill
@@ -363,7 +433,9 @@ instead.
 - exampleSite keeps **exactly three posts**. Feature demos fold into
   `posts/typography/` (which enables math + mermaid + lightbox); do not add
   pages.
-- New features are opt-in per page or site, and load nothing when disabled.
+- Heavy features (math, Mermaid, lightbox, comments) are opt-in per page or
+  site and load nothing when off. Reading aids are decided defaults instead:
+  on in the theme's `hugo.toml`, off with `false`.
 
 ## Public contract
 
@@ -371,23 +443,32 @@ instead.
 formats, data shapes). Renames need a deprecation window;
 removals wait for a major. Check it before touching any param or class name.
 
-## v1.0.0 gate (defined 2026-10-24)
+## v1.0.0 gate (defined 2026-10-24, revised 2026-12-04)
 
-v1.0.0 is a stability statement, not a feature list. All three must hold:
+v1.0.0 is a stability statement, not a feature list. It also says the design
+holds: the principles above describe what ships, not only what the README
+promises. All four must hold:
 
-- [ ] **Two weeks without a regression**, counted from 2026-11-30
-      (→ 2026-12-14): Demo / Install modes / Compatibility stay green and no
+- [ ] **Two weeks without a regression**, counted from the day 0.15.0 is
+      released: Demo / Install modes / Compatibility stay green and no
       `fix:` commit lands on `main`. A regression resets the clock from its
-      fix — the last one, `832d422` (2026-11-30, `fix: remove hardcoded Chinese
-      strings and 2012 prefix from templates`), moved the clock from
-      2026-11-29. Pure additive releases (new opt-in params with docs +
-      check coverage) and maintenance commits (`ci:` / `docs:` / `test:`) do
-      **not** reset it.
+      fix. 0.15.0 carries six `fix:` commits (the status line, reduced
+      motion, dates and CJK counts, the header's view transitions, the
+      reading progress bar, CJK tables), so the clock that started on
+      2026-11-30 starts again on its release day. Pure additive releases
+      (new opt-in params with docs + check coverage) and maintenance commits
+      (`ci:` / `docs:` / `test:`) do **not** reset it.
 - [ ] **Gallery healthy**: no new red items from the hugoThemesSiteBuilder
       checker, and the themes.gohugo.io card reflects the current tag.
 - [ ] **Contract intact**: `scripts/ci/check-api-identifiers.py` passes — no
       identifier recorded in `scripts/ci/api-baseline.json` has disappeared
-      from `docs/api.md`; additions are fine (with a doc row each).
+      from `docs/api.md`; additions are fine (with a doc row each). The only
+      exception is the snapshot's `retirable` list (`ogAutoCard`,
+      `ogCardFont`, `profileMode.*`, `disableSpecial1stPost`, deprecated in
+      0.15.0): 1.0.0 removes them, each together with its code (Pitfall 14).
+- [ ] **Design holds**: every rule under "Design rules" is true of the build
+      and its guard passes, and no rule has an exception beyond the two it
+      names. A rule changes there, on purpose, before its guard does.
 
-When all three hold: annotated tag `v1.0.0`, release notes from the tag
-message.
+When all four hold: remove the four deprecated params, then tag `v1.0.0`
+(annotated), release notes from the tag message.
