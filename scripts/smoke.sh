@@ -102,6 +102,9 @@ with sync_playwright() as p:
         page = ctx.new_page()
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        # An uncaught exception is not a console message in Playwright; without this
+        # listener a script that throws on every page still passes.
+        page.on("pageerror", lambda exc: errors.append(f"uncaught {exc}"))
         resp = page.goto(base + path, wait_until="networkidle")
         page.wait_for_timeout(800)
         status = resp.status if resp else 0
@@ -111,7 +114,7 @@ with sync_playwright() as p:
         if status not in allowed_status:
             issues.append(f"HTTP {status}")
         if real_errors:
-            issues.append(f"{len(real_errors)} console error(s): {real_errors[0][:80]}")
+            issues.append(f"{len(real_errors)} script error(s): {real_errors[0][:80]}")
 
         # A 200 with no page body is a broken route, not a pass.
         try:
@@ -224,7 +227,7 @@ with sync_playwright() as p:
             elif "search" in name:
                 extra = f", {page.locator('#searchResults li.sg-entry').count()} hits"
             print(
-                f"ok    {name} (HTTP {status}, no console errors{extra}, "
+                f"ok    {name} (HTTP {status}, no console or script errors{extra}, "
                 f"axe clean light+dark)"
             )
         page.close()
