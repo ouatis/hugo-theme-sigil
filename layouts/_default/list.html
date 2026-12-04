@@ -32,9 +32,10 @@
 
 {{- if .Content }}
 <div class="post-content">
+  {{- $content := partial "sg-content-marks.html" .Content }}
   {{- if not (.Param "disableAnchoredHeadings") }}
-  {{- partial "anchored_headings.html" .Content -}}
-  {{- else }}{{ .Content }}{{ end }}
+  {{- partial "anchored_headings.html" $content -}}
+  {{- else }}{{ $content | safeHTML }}{{ end }}
 </div>
 {{- end }}
 

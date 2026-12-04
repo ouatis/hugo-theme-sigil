@@ -110,6 +110,7 @@ body {
 
 /* 暗色下的一点灯感:∴ 极弱琥珀光晕,亮色不加 */
 [data-theme="dark"] .tri-sep,
+[data-theme="dark"] .sg-fin,
 [data-theme="dark"] .sg-now__glyph {
     text-shadow: 0 0 8px rgba(var(--sg-amber-rgb), 0.4);
 }
@@ -175,14 +176,6 @@ html {
 body {
     font-family: var(--sg-text);
     letter-spacing: 0;
-}
-
-/* 中文长文左对齐，西文/法文引用段落 justify */
-.post-content p[lang="en"],
-.post-content p[lang="fr"],
-.post-content blockquote p {
-    text-align: justify;
-    text-justify: inter-ideograph;
 }
 
 .post-content p {
@@ -1087,7 +1080,6 @@ html[data-theme="dark"] .sg-seal img {
     font-size: var(--sg-step-0);
     line-height: 1.82;
     letter-spacing: 0.01em;
-    text-align: justify;
 }
 
 .post-content p {
@@ -1276,6 +1268,18 @@ html[data-theme="dark"] .sg-seal img {
     margin: 44px auto;
     background: repeating-linear-gradient(90deg, var(--border) 0 24px, transparent 24px 40px);
     border: 0;
+}
+
+/* 一节的结尾符:单独成段的 ∴(sg-content-marks.html 标出 sg-fin),居中、琥珀,读屏跳过。
+   取 2 级字号:正文字号下 Plex 的 ∴ 只有三粒尘,读不出是个记号;上下留白与分隔线 hr 相同 */
+.post-content .sg-fin,
+.archive-intro .sg-fin {
+    margin-block: 44px;
+    color: rgba(var(--sg-amber-rgb), 0.95);
+    font-size: var(--sg-step-2);
+    line-height: 1;
+    text-align: center;
+    letter-spacing: 0;
 }
 
 /* 脚注:长译注区 */

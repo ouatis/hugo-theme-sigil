@@ -845,6 +845,66 @@ for lang, (long_rx, short_rx, words_rx) in FORMS.items():
 print("check: dates and word counts — one spelling per language, CJK counted by character, the same count everywhere")
 PY
 
+# Body text settles flush left in every script, a footnote number holds to the
+# word it annotates, a lone ∴ ends a section, and the meta line keeps one
+# separator. Justified text stretched English word gaps to 3.42 times their
+# width on the demo. In Chinese and Japanese, where a line may break between
+# any two characters, a footnote number opened a line on its own in 40 of the
+# width and footnote pairs sampled from 320 to 1280px on four demo posts. The
+# about page said "a single ∴ marks the end of a section" while the theme set
+# it as plain text, and the meta line mixed "·" and "|".
+# partials/sg-content-marks.html puts U+2060 (word joiner) before each
+# footnote reference and class="sg-fin" on a lone ∴.
+"$SG_PY" - <<'PY'
+import os, re
+
+def fail(msg):
+    print(f"check: FAIL — {msg}")
+    raise SystemExit(1)
+
+ROOT = os.environ["SG_THEME_ROOT"].rstrip("/")
+justified = []
+for dirpath, _, files in os.walk(os.path.join(ROOT, "assets", "css")):
+    for name in sorted(files):
+        if not name.endswith(".css"):
+            continue
+        path = os.path.join(dirpath, name)
+        text = open(path, encoding="utf-8").read()
+        text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+        for n, line in enumerate(text.split("\n"), 1):
+            if re.search(r"text-align\s*:\s*justify|text-justify\s*:", line):
+                justified.append(f"{os.path.relpath(path, ROOT)}:{n}")
+if justified:
+    fail("body text should settle flush left; justified in " + ", ".join(justified))
+
+refs = fins = 0
+loose = []
+for dirpath, _, files in os.walk("public"):
+    for name in files:
+        if not name.endswith(".html"):
+            continue
+        path = os.path.join(dirpath, name)
+        text = open(path, encoding="utf-8").read()
+        for m in re.finditer(r"<sup id=\"?fnref", text):
+            refs += 1
+            if text[m.start() - 1] != "\u2060":
+                loose.append(path)
+        if re.search(r"<p>\s*∴\s*</p>", text):
+            fail(f"{path} still sets a lone ∴ as a plain paragraph")
+        fins += len(re.findall(r"<p class=\"?sg-fin\"? aria-hidden=\"?true\"?>∴</p>", text))
+        for m in re.finditer(r"<div class=\"?post-meta\"?[^>]*>(.*?)</div>", text, re.S):
+            shown = re.sub(r"<[^>]+>", "", m.group(1))
+            if "|" in shown:
+                fail(f"{path}: the meta line mixes separators: {' '.join(shown.split())[:80]!r}")
+if refs == 0:
+    fail("no footnote references in public/; the demo posts should carry some")
+if loose:
+    fail(f"{len(loose)} of {refs} footnote references can break from the word before them (no U+2060), e.g. {loose[0]}")
+if fins < 3:
+    fail(f"the three about pages should end on the ∴ mark; found {fins}")
+print(f"check: text sits flush left, {refs} footnote numbers hold to their word, {fins} lone ∴ end their section, one meta separator")
+PY
+
 # The external-link arrow is hand-written SVG in header.html. One dropped
 # character there does not fail the build — Hugo still emits HTML and the browser
 # paints no glyph — so nothing else here would notice. The demo has no external

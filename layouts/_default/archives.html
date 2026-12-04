@@ -32,7 +32,7 @@
        are unaffected; lets a site add taxonomy entries or an intro. */ -}}
 {{- with .Content }}
 <div class="archive-intro">
-    {{- . -}}
+    {{- partial "sg-content-marks.html" . | safeHTML -}}
 </div>
 {{- end }}
 
