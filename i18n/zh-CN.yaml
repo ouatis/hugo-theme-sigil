@@ -136,6 +136,8 @@
 
 - id: sgNowReading
   translation: "在读："
+- id: sgNowPause
+  translation: "暂停状态轮换"
 # Optional explanatory figures (English fallback for other locales).
 - id: sgShelfTitle
   translation: "卷目书架"

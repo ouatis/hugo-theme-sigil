@@ -78,7 +78,8 @@
           {{- end }}
         </div>
         {{- if or site.Params.sgReading site.Params.sgPlaying site.Params.sgListening site.Params.sgWatching site.Params.sgWriting site.Params.sgExploring $sgMotto site.Params.sgDaysInCage }}
-        <figcaption class="sg-now" data-rotate="true" aria-label="Current status" aria-live="polite">
+        <figcaption class="sg-now" data-rotate="true" aria-label="Current status">
+          <span class="sg-now__items">
           {{- with site.Params.sgReading }}
           <span class="sg-now__item sg-now__item--reading">{{ partial "sg-icon.html" (dict "name" "book-open" "size" 14) }}<span>{{ i18n "sgNowReading" | default "Reading:" }} {{ . }}</span></span>
           {{- end }}
@@ -103,6 +104,10 @@
           {{- if site.Params.sgDaysInCage }}
           <span class="sg-now__item sg-now__item--days">{{ partial "sg-icon.html" (dict "name" "hourglass" "size" 14) }}<span>Day {{ $cageDays }} in the Cage</span></span>
           {{- end }}
+          {{- /* 暂停键:脚本确认会轮换(两条以上)后才露出;无 JS 时一直 hidden。
+               标签不变,aria-pressed="true" 表示已停;图标显示按下去会发生什么。 */}}
+          <button type="button" class="sg-now__toggle" hidden aria-pressed="false" aria-label="{{ i18n "sgNowPause" | default "Pause the status line" }}">{{ partial "sg-icon.html" (dict "name" "pause" "size" 12) }}{{ partial "sg-icon.html" (dict "name" "play" "size" 12) }}</button>
+          </span>
         </figcaption>
         {{- end }}
       </figure>
@@ -114,14 +119,47 @@
       if (!strip) return;
       var items = Array.from(strip.querySelectorAll(".sg-now__item"));
       if (items.length < 2) return;
-      strip.classList.add("sg-now--rotating");
+      var toggle = strip.querySelector(".sg-now__toggle");
       var index = 0;
+      var timer = 0;
+      var hovered = false;
+      var focused = false;
+      // 开了「减少动态效果」就停在第一条,按下暂停键才开始转。
+      var stopped = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      strip.classList.add("sg-now--rotating");
       items.forEach(function (item, i) { item.classList.toggle("is-active", i === 0); });
-      window.setInterval(function () {
-          items[index].classList.remove("is-active");
-          index = (index + 1) % items.length;
-          items[index].classList.add("is-active");
-      }, 6000); // 6s = 3s 的两倍——万事皆三,连节拍也是
+      // 每次恢复都从头计 6 秒,刚移开指针的人不会马上看到它换掉。
+      function schedule() {
+          window.clearTimeout(timer);
+          if (stopped || hovered || focused || document.hidden) return;
+          timer = window.setTimeout(function () {
+              items[index].classList.remove("is-active");
+              index = (index + 1) % items.length;
+              items[index].classList.add("is-active");
+              schedule();
+          }, 6000); // 6s = 3s 的两倍——万事皆三,连节拍也是
+      }
+      if (toggle) {
+          toggle.setAttribute("aria-pressed", String(stopped));
+          toggle.hidden = false;
+          toggle.addEventListener("click", function () {
+              stopped = !stopped;
+              toggle.setAttribute("aria-pressed", String(stopped));
+              // 明确按了「继续」,就不再因为焦点停在键上而等着。
+              focused = false;
+              schedule();
+          });
+      }
+      // 指针停在上面、键盘焦点落在暂停键上、标签页转到后台,都先停下。
+      strip.addEventListener("pointerenter", function () { hovered = true; schedule(); });
+      strip.addEventListener("pointerleave", function () { hovered = false; schedule(); });
+      strip.addEventListener("focusin", function (event) {
+          focused = event.target.matches(":focus-visible");
+          schedule();
+      });
+      strip.addEventListener("focusout", function () { focused = false; schedule(); });
+      document.addEventListener("visibilitychange", schedule);
+      schedule();
   })();
   </script>
   {{- end }}

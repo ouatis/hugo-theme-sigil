@@ -136,6 +136,8 @@
 
 - id: sgNowReading
   translation: "読書中:"
+- id: sgNowPause
+  translation: "ステータスの切り替えを一時停止"
 # Optional explanatory figures (English fallback for other locales).
 - id: sgShelfTitle
   translation: "巻の本棚"

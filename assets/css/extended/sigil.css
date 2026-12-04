@@ -541,6 +541,56 @@ html[data-theme="dark"] .sg-seal img {
     letter-spacing: 0.08em;
 }
 
+/* 条目和暂停键共用一个定位框:暂停键挂在当前条目之后(RTL 下在左边),
+   不参与居中,状态文字仍对准印章中线。 */
+.sg-now__items {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 暂停键:会自己换内容的东西必须能停(WCAG 2.2.2)。指针停留、键盘聚焦、
+   标签页转到后台时也会自动停;按下则一直停,直到再按一次。 */
+.sg-now__toggle {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-block-start: -12px;
+    margin-inline-start: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* 焦点环贴着圆形按钮画,不压到前面的文字。 */
+.sg-now__toggle:focus-visible {
+    outline-offset: 0;
+}
+
+.sg-now__toggle[hidden],
+.sg-now__toggle[aria-pressed="true"] svg:first-child,
+.sg-now__toggle[aria-pressed="false"] svg:last-child {
+    display: none;
+}
+
+.sg-now__toggle:hover {
+    color: var(--sg-red);
+}
+
+/* 整行平时半透明;键盘聚焦到暂停键时恢复全不透明,焦点环才看得清。 */
+.sg-now:has(.sg-now__toggle:focus-visible) {
+    opacity: 1;
+}
+
 .sg-now:not(.sg-now--rotating) .sg-now__item:not(:first-child) {
     display: none;
 }
@@ -591,7 +641,7 @@ html[data-theme="dark"] .sg-seal img {
 
 /* 状态行轮换:淡出与升起同走 --sg-settle,交接处不戛然而止。
    非当前项加 visibility: hidden,避免 7 条同时暴露给文本复制、innerText 或读屏器;
-   reduced-motion 下仍保持单条轮换,仅去掉位移与渐变过渡。 */
+   reduced-motion 下脚本先停在第一条,按下暂停键才转,转时也不带位移与渐变过渡。 */
 .sg-now--rotating .sg-now__item {
     position: absolute;
     opacity: 0;

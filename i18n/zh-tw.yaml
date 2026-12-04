@@ -140,6 +140,8 @@
 
 - id: sgNowReading
   translation: "閱讀中："
+- id: sgNowPause
+  translation: "暫停狀態輪換"
 
 - id: sgWords
   translation:

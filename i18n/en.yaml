@@ -64,6 +64,8 @@
   translation: "Writing:"
 - id: sgNowExploring
   translation: "Exploring:"
+- id: sgNowPause
+  translation: "Pause the status line"
 
 # 分页(列表页)用「页」,区别于文章导航的 prev_page/next_page
 - id: pagination_prev

@@ -343,6 +343,98 @@ with sync_playwright() as p:
         )
     narrow.close()
 
+    # 首页状态条每 6 秒自己换一条,所以必须能停(WCAG 2.2.2):有暂停键,
+    # 不再用 aria-live 播报每一次轮换;指针停在上面、按下暂停键之后都不换;
+    # 开了「减少动态效果」时一开始就停着。用 page.clock 快进,不真等。
+    status_js = """() => {
+        const strip = document.querySelector('.sg-now');
+        if (!strip) return null;
+        const items = Array.from(strip.querySelectorAll('.sg-now__item'));
+        const toggle = strip.querySelector('.sg-now__toggle');
+        const active = items.find((el) => el.classList.contains('is-active'));
+        const box = toggle ? toggle.getBoundingClientRect() : null;
+        return {
+            total: items.length,
+            live: strip.getAttribute('aria-live'),
+            active: active ? (active.innerText || '').trim() : null,
+            toggle: toggle ? {
+                hidden: toggle.hidden,
+                label: (toggle.getAttribute('aria-label') || '').trim(),
+                pressed: toggle.getAttribute('aria-pressed'),
+                width: box.width, height: box.height,
+            } : null,
+        };
+    }"""
+    now_issues = []
+    for motion in ("no-preference", "reduce"):
+        rot = browser.new_context(
+            viewport={"width": 1440, "height": 900}, reduced_motion=motion
+        )
+        rp = rot.new_page()
+        rp.clock.install()
+        rp.goto(base + "/", wait_until="networkidle")
+        st = rp.evaluate(status_js)
+        if st is None or st["total"] < 2:
+            now_issues.append(f"[{motion}] homepage status line missing or has < 2 items")
+            rot.close()
+            continue
+        tog = st["toggle"]
+        if st["live"] is not None:
+            now_issues.append(f"[{motion}] .sg-now still has aria-live={st['live']!r}")
+        if tog is None or tog["hidden"] or not tog["label"]:
+            now_issues.append(f"[{motion}] pause button missing, hidden or unlabelled: {tog!r}")
+            rot.close()
+            continue
+        if tog["width"] < 24 or tog["height"] < 24:
+            now_issues.append(f"[{motion}] pause button is {tog['width']:.0f}×{tog['height']:.0f}px (< 24×24)")
+        strip_box = rp.locator(".sg-now").bounding_box()
+        if motion == "reduce":
+            if tog["pressed"] != "true":
+                now_issues.append("[reduce] status line should start paused (aria-pressed='true')")
+            first = st["active"]
+            rp.clock.run_for(13000)
+            if rp.evaluate(status_js)["active"] != first:
+                now_issues.append("[reduce] status line rotated by itself")
+            rot.close()
+            continue
+        if tog["pressed"] != "false":
+            now_issues.append(f"[no-preference] status line should start running, aria-pressed={tog['pressed']!r}")
+        first = st["active"]
+        rp.clock.run_for(6100)
+        second = rp.evaluate(status_js)["active"]
+        if second == first:
+            now_issues.append("[no-preference] status line did not rotate after 6 s")
+        rp.mouse.move(
+            strip_box["x"] + strip_box["width"] / 2, strip_box["y"] + strip_box["height"] / 2
+        )
+        rp.clock.run_for(13000)
+        if rp.evaluate(status_js)["active"] != second:
+            now_issues.append("[no-preference] status line rotated under the pointer")
+        rp.locator(".sg-now__toggle").click()
+        rp.mouse.move(0, 0)
+        held = rp.evaluate(status_js)
+        rp.clock.run_for(13000)
+        after = rp.evaluate(status_js)
+        if held["toggle"]["pressed"] != "true" or after["active"] != held["active"]:
+            now_issues.append("[no-preference] pause button did not stop the rotation")
+        rp.locator(".sg-now__toggle").click()
+        rp.mouse.move(0, 0)
+        rp.clock.run_for(6100)
+        resumed = rp.evaluate(status_js)
+        if resumed["toggle"]["pressed"] != "false" or resumed["active"] == after["active"]:
+            now_issues.append("[no-preference] pressing the button again did not resume the rotation")
+        rot.close()
+    if now_issues:
+        failures += 1
+        print("FAIL  status line pause (WCAG 2.2.2)")
+        for issue in now_issues:
+            print(f"  {issue}")
+    else:
+        print(
+            "ok    status line pause (no aria-live; button stops it, pointer holds it, "
+            "reduced motion starts paused)"
+        )
+
     ctx.close()
     browser.close()
 
