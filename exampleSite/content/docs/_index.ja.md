@@ -59,7 +59,8 @@ lightbox = true  # 画像のクリック拡大
 | ホームタイトルまたは印章を変える | `sgHomeTitle` / `sgSealImage` | サイト |
 | ステータス行を切り替える | `sgReading` / `sgListening` / `sgWatching` / `sgPlaying` / `sgWriting` / `sgExploring` / `sgMotto` の任意 | サイト |
 | ホーム件数を制限またはシリーズパネルを付ける | `homePageSize` / `sgSeriesFrom` | サイト |
-| RSS に全文を含める | `ShowFullTextinRSS` | サイト |
+| RSS を要約だけにする | `ShowFullTextinRSS = false` | サイト |
+| 読書補助を個別にオフにする | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` を `false` に | ページ／サイト |
 | エージェント向けの索引を出す | `[outputs] home` に `LLMSTXT`、必要なら `LLMSFULL` | サイト |
 | 表紙のないページに OG カードを作る | `ogAutoCard`（CJK は `ogCardFont` も） | サイト |
 | 数式・図・ライトボックスを有効にする | `math` / `mermaid` / `lightbox` | ページ／サイト |

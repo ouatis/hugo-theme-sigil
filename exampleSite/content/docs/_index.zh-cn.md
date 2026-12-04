@@ -53,7 +53,8 @@ lightbox = true  # 图片点击放大
 | 修改首页标题或印章 | `sgHomeTitle` / `sgSealImage` | 站点 |
 | 轮播状态条 | `sgReading` / `sgListening` / `sgWatching` / `sgPlaying` / `sgWriting` / `sgExploring` / `sgMotto` 任一 | 站点 |
 | 限制首页篇数或增加系列浮窗 | `homePageSize` / `sgSeriesFrom` | 站点 |
-| 在 RSS 中发布全文 | `ShowFullTextinRSS` | 站点 |
+| RSS 只发摘要 | `ShowFullTextinRSS = false` | 站点 |
+| 关掉某项阅读辅助 | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` 设为 `false` | 单页或站点 |
 | 给 Agent 输出索引 | `[outputs] home` 中加入 `LLMSTXT`，可选 `LLMSFULL` | 站点 |
 | 为无封面的页面生成 OG 卡片 | `ogAutoCard`（中文站另配 `ogCardFont`） | 站点 |
 | 加数学公式、图表或灯箱 | `math` / `mermaid` / `lightbox` | 单页或站点 |

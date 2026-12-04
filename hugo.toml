@@ -4,6 +4,19 @@
     extended = true
     min = "0.166.0"
 
+# 阅读辅助默认开启:站点不设就有,在自己的 [params] 里写 false 即关掉任一项。
+# TocOpen 不在其列:窄屏的内联目录默认收起,点开才展开。
+[params]
+  ShowBreadCrumbs = true
+  ShowReadingTime = true
+  ShowWordCount = true
+  ShowTotalWords = true
+  hideSummary = true
+  ShowToc = true
+  ShowCodeCopyButtons = true
+  ShowPostNavLinks = true
+  ShowFullTextinRSS = true
+
 # JSON Feed 1.1:站点在 outputs 的 home 里加 "JSONFeed" 即启用(与 RSS 并存)
 [mediaTypes."application/feed+json"]
   suffixes = ["json"]

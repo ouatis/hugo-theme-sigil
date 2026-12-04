@@ -40,14 +40,21 @@ status (Reading / Playing / a motto). Omit what you don't want:
 
 ## List and reading experience
 
+The reading aids are on by default: table of contents, reading time, word
+count, breadcrumbs, code copy buttons, previous/next links, the homepage word
+total, and full text in RSS. Section lists show titles without summaries, and
+the narrow-screen contents box starts closed. Each commented line below flips
+one of those defaults:
+
 ```toml
 [params]
   homePageSize = 9          # posts per homepage page
-  ShowTotalWords = true     # "46 posts · 218K words" next to the count
-  ShowToc = true
-  TocOpen = false
-  ShowCodeCopyButtons = true
   defaultTheme = "auto"
+  # ShowToc = false         # no table of contents
+  # TocOpen = true          # open the narrow-screen contents box by default
+  # ShowTotalWords = false  # drop "46 posts · 218K words" next to the count
+  # ShowFullTextinRSS = false  # feeds carry summaries only
+  # hideSummary = false     # show summaries in section lists
 ```
 
 ## Search

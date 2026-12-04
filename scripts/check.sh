@@ -333,9 +333,11 @@ for index, entry in enumerate(entries):
 print(f"check: feeds — {len(feeds)} RSS ({items} items) and JSON Feed 1.1: dates and required elements")
 PY
 
-# Full-text RSS overlay: theme.toml advertises full-text RSS and docs/api.md
-# documents ShowFullTextinRSS, but the demo never enables it, so no other check
-# ever builds the branch that emits <content:encoded>. That branch was broken:
+# Full-text RSS overlay: theme.toml advertises full-text RSS and the theme's
+# hugo.toml turns ShowFullTextinRSS on by default, so the demo takes this
+# branch too; the overlay pins the flag on so the check still builds the
+# branch that emits <content:encoded> if the demo ever opts out. That branch
+# was broken while the flag was opt-in and the demo never set it:
 # home.rss.xml declared only xmlns:atom while emitting a content:-prefixed
 # element, and one undeclared prefix makes EVERY feed on the site unparseable
 # ("unbound prefix") the moment the flag is on. The feeding of the gate and the

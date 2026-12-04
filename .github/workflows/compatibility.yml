@@ -24,7 +24,8 @@ jobs:
   # hugo.toml. exampleSite has its own config, fonts, and extra content, so it
   # can stay green while that path is broken. This job builds the checkout as
   # a linked theme in a fresh site with exactly one post and no theme config
-  # beyond `theme = "hugo-theme-sigil"`.
+  # beyond `theme = "hugo-theme-sigil"`, then adds a second post to check that
+  # the reading aids arrive as theme defaults and that `false` turns each off.
   zero-config:
     name: zero-config install
     runs-on: ubuntu-latest

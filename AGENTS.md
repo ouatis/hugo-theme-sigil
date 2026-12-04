@@ -136,7 +136,7 @@ Five workflows, each carrying a different half of "works":
 | `demo.yml` | `hugo-latest` | push main / PR / dispatch | the same suite on the newest Hugo release |
 | `install-modes.yml` | submodule / module | main only | a clean install renders (they clone this repo by URL, so on a PR they would test main) |
 | `install-modes.yml` | resource-integrity | push main / PR | every committed CSS `@import` target exists in the checkout |
-| `compatibility.yml` | zero-config | push main / PR / dispatch | a fresh `hugo new site` with only `theme = "hugo-theme-sigil"` and one post renders |
+| `compatibility.yml` | zero-config | push main / PR / dispatch | a fresh `hugo new site` with only `theme = "hugo-theme-sigil"` and one post renders; with a second post the reading aids show up as theme defaults, and `false` in the site's `[params]` turns each off |
 | `compatibility.yml` | api-contract | push main / PR / dispatch | no identifier frozen in `docs/api.md` disappeared since the committed baseline snapshot |
 | `workflow-lint.yml` | actionlint | push main / PR | the workflows themselves: event wiring, expressions, `run:` shell |
 

@@ -29,10 +29,10 @@ Anything **not** listed here is internal and may change without notice.
 | `sgSeriesTab` | Tab label of the floating series panel |
 | `sgSearchEmpty` | Custom empty-state text for search |
 | `sgPrerender` | Speculation Rules: prefetch + prerender same-origin pages on hover (site-level opt-in, default off; Chromium) |
-| `ShowTotalWords` | Total word count next to the homepage post count |
+| `ShowTotalWords` | Total word count next to the homepage post count. On by default |
 | `ShowDefaultLanguageContent` | Non-default-language homes/archives/RSS/search list the default language's content |
 | `ShowContentLanguageNote` | i18n `posts_language_note` on non-default-language homes |
-| `ShowFullTextinRSS` | Full article content in RSS `<content:encoded>` |
+| `ShowFullTextinRSS` | Full article content in RSS `<content:encoded>`. On by default; `false` keeps feeds to summaries |
 | `homePageSize` | Posts per homepage page |
 | `ogAutoCard` | Build-time 1200×630 OG card per page without a cover |
 | `ogCardFont` | Font used by `ogAutoCard` (SC subset TTF) |
@@ -55,8 +55,9 @@ Anything **not** listed here is internal and may change without notice.
 `editPost.*`, `socialIcons`, `schema.*`, `analytics.*`, `footer.hideCopyright`,
 `comments`, `searchHidden`.
 
-These behave as in upstream PaperMod, with three deviations:
+These behave as in upstream PaperMod, with four deviations:
 
+- `ShowToc`, `ShowReadingTime`, `ShowWordCount`, `ShowBreadCrumbs`, `ShowCodeCopyButtons`, `ShowPostNavLinks` and `hideSummary` are on by default: the theme's own `hugo.toml` sets them, so a site with no `[params]` gets the reading aids. Set one to `false` to turn it off. `TocOpen` stays off.
 - `ShowReadingTime` and `ShowWordCount` count each Han or kana character as one, plus the words around them, so Chinese and Japanese posts are measured without the site setting `hasCJKLanguage`. A page with no Han or kana shows Hugo's own `.WordCount`. Reading time assumes 300 characters or 160 words a minute.
 - With `DateFormat` unset, Chinese and Japanese pages print dates as `2026年1月14日` and Korean pages as `2026년 1월 14일`; other languages get Hugo's `:date_long` for the site locale. Hovering the date shows `2026-01-14`.
 - With `[params.giscus]` configured, the `comments` switch renders the theme's built-in giscus block (off by default, zero requests otherwise); front matter `comments: false` opts a page out.

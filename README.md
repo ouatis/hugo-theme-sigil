@@ -86,8 +86,11 @@ then use the [API contract](docs/api.md) for the complete list of site
 parameters, front-matter switches, CSS hooks, and extension points. The working
 configuration is also in [exampleSite/hugo.toml](exampleSite/hugo.toml).
 
-Every optional feature is opt-in. A page that does not request math, Mermaid, or
-the lightbox loads none of those assets.
+Reading aids are on by default: table of contents, reading time, word count,
+breadcrumbs, code copy buttons, previous/next links, the homepage word total,
+and full text in RSS. Set any of them to `false` in `[params]` to turn it off.
+Heavy features are opt-in: a page that does not request math, Mermaid, or the
+lightbox loads none of those assets.
 
 ## Stability
 

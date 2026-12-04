@@ -109,16 +109,8 @@ defaultContentLanguage = "en"
 
 [params]
   mainSections = ["posts"]
-  # ===== 阅读体验开关:每一项都可以删掉,删掉即回到 PaperMod 默认 =====
-  ShowBreadCrumbs = true     # 面包屑导航
-  ShowReadingTime = true     # 预计阅读时长
-  ShowWordCount = true       # 单篇字数
-  ShowTotalWords = true      # 首页总字数
-  hideSummary = true         # 首页列表不显示摘要,只留标题
-  ShowToc = true             # 文章内目录
-  TocOpen = true             # 目录默认展开
-  ShowCodeCopyButtons = true # 代码块一键复制
-  ShowPostNavLinks = true    # 上一篇/下一篇
+  # 目录、阅读时长、字数、面包屑、代码复制、上一篇/下一篇、首页总字数、RSS 全文
+  # 都是主题默认,这里不必再写;要关哪项就写 false
   ogAutoCard = true
   # 内附字体只覆盖拉丁字母;不配的话中日文标题在 OG 卡片上是豆腐块
   # ——分享到社交平台时读者第一眼就是那行空框。子集只含 demo 实际出现

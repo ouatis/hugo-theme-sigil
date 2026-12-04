@@ -82,7 +82,9 @@ hugo server --themesDir ../..
 [API 契约](docs/api.md) 查完整的站点参数、front matter 开关、CSS 钩子和扩展点。
 可运行的完整配置也在 [exampleSite/hugo.toml](exampleSite/hugo.toml) 中。
 
-所有可选功能都按需开启。页面没有请求数学公式、Mermaid 或灯箱时，不会加载这些资源。
+阅读辅助默认开启：目录、阅读时长、字数、面包屑、代码复制按钮、上一篇/下一篇、
+首页总字数和 RSS 全文。在 `[params]` 里把任一项设为 `false` 即可关闭。
+重功能按需开启：页面没有请求数学公式、Mermaid 或灯箱时，不会加载这些资源。
 
 ## 稳定性
 

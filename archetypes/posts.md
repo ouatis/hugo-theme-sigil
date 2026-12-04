@@ -15,6 +15,7 @@ categories: []
 # math: true          # KaTeX for $...$ and \(...\)
 # mermaid: true       # diagrams from ```mermaid blocks
 # lightbox: true      # click-to-enlarge images
-# ShowToc: true       # floating table of contents
+# Per-page opt-outs:
+# ShowToc: false      # no table of contents on this page
 # searchHidden: true  # keep this page out of the search index
 ---

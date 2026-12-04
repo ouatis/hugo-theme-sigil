@@ -63,7 +63,8 @@ cover the choices most sites make first.
 | Change the homepage title or seal | `sgHomeTitle` / `sgSealImage` | site |
 | Rotate a status line | any `sgReading` / `sgListening` / `sgWatching` / `sgPlaying` / `sgWriting` / `sgExploring` / `sgMotto` | site |
 | Limit the homepage or add a series panel | `homePageSize` / `sgSeriesFrom` | site |
-| Publish full articles in RSS | `ShowFullTextinRSS` | site |
+| Keep RSS to summaries | `ShowFullTextinRSS = false` | site |
+| Turn off a reading aid | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` set to `false` | page or site |
 | Add an index for agents | `LLMSTXT` and optionally `LLMSFULL` in `[outputs] home` | site |
 | Generate an OG card without a cover | `ogAutoCard` (+ `ogCardFont` for CJK) | site |
 | Add maths, diagrams, or a lightbox | `math` / `mermaid` / `lightbox` | page or site |
