@@ -289,8 +289,9 @@ button#theme-toggle:focus-visible {
     color: var(--primary);
 }
 
+/* 当前项是「你在哪里」,属传递信息的,用墨绿;朱砂留给悬停与焦点 */
 #menu .active {
-    border-bottom-color: var(--sg-red);
+    border-bottom-color: var(--sg-green);
 }
 
 .logo-switches {
@@ -612,28 +613,9 @@ html[data-theme="dark"] .sg-seal img {
     flex: 0 0 auto;
 }
 
-.sg-now__item--reading svg {
+/* 状态条的图标都在传递信息,一律墨绿;类别靠图形和文字区分,不靠轮换三色 */
+.sg-now__item svg {
     color: var(--sg-green);
-}
-
-.sg-now__item--listening svg {
-    color: rgb(var(--sg-amber-rgb));
-}
-
-.sg-now__item--watching svg {
-    color: var(--sg-green);
-}
-
-.sg-now__item--playing svg {
-    color: var(--sg-red);
-}
-
-.sg-now__item--writing svg {
-    color: var(--sg-green);
-}
-
-.sg-now__item--exploring svg {
-    color: var(--sg-red);
 }
 
 .sg-now__item--motto,
@@ -759,7 +741,7 @@ html[data-theme="dark"] .sg-seal img {
     inset-block: 20px;
     inset-inline-start: -8px;
     width: 2px;
-    background: var(--sg-red);
+    background: var(--sg-green);
     content: "";
 }
 
@@ -958,8 +940,8 @@ html[data-theme="dark"] .sg-seal img {
 }
 
 .sg-pagination__pages a.is-current {
-    color: var(--sg-red);
-    border-color: var(--sg-red);
+    color: var(--sg-green);
+    border-color: var(--sg-green);
 }
 
 .sg-pagination__gap {
@@ -989,7 +971,7 @@ html[data-theme="dark"] .sg-seal img {
     inset-inline-start: 0;
     width: 48px;
     height: 1px;
-    background: var(--sg-red);
+    background: var(--primary);
     content: "";
 }
 
@@ -1520,8 +1502,8 @@ h6:hover .anchor {
 }
 
 .sg-toc #TableOfContents a.is-active {
-    color: var(--sg-red);
-    border-inline-start-color: var(--sg-red);
+    color: var(--sg-green);
+    border-inline-start-color: var(--sg-green);
 }
 
 .post-tags a {
@@ -1617,11 +1599,11 @@ h6:hover .anchor {
     inset-inline-start: 0;
     width: 72px;
     height: 2px;
-    background: var(--sg-red);
+    background: var(--primary);
     content: "";
 }
 
-/* flat 变体(归档页):保留墨色细线,撤掉朱红短线——
+/* flat 变体(归档页):保留墨色细线,撤掉页头短线——
    页头下直接跟一句正文入口,不再需要第二层强调 */
 .page-header-flat::after {
     content: none;
@@ -2635,7 +2617,7 @@ h6:hover .anchor {
         transform: scaleX(1);
     }
 
-    /* 文章页标题下的朱砂短线:从左绘出,同一条落定曲线;无 JS 保持静态 */
+    /* 文章页标题下的短线:从左绘出,同一条落定曲线;无 JS 保持静态 */
     .sg-js .post-header::after {
         transform: scaleX(0);
         transform-origin: left center;
@@ -2725,8 +2707,8 @@ html .header {
         line-height: 1.7;
     }
 
+    /* 编号静止时随边注文字色;引注被指向时才转朱砂(见下方悬停联动) */
     .sidenote .sidenote-number {
-        color: var(--sg-red);
         font-family: var(--sg-text);
         font-weight: 700;
     }
@@ -2803,7 +2785,7 @@ html .header {
 }
 
 .sg-series__item.is-current {
-    color: var(--sg-red);
+    color: var(--sg-green);
     font-weight: 700;
 }
 
@@ -2894,13 +2876,13 @@ details[open]::details-content {
     .sg-series__vol-caret { transition: transform 0.15s ease; }
 }
 .sg-series__volume[open] .sg-series__vol-caret { transform: rotate(90deg); }
-.sg-series__volume.is-current-vol .sg-series__vol-caret { color: var(--sg-red); }
+.sg-series__volume.is-current-vol .sg-series__vol-caret { color: var(--sg-green); }
 .sg-series__volume[open] summary::before { transform: rotate(90deg); }
 .sg-series__volume.is-current-vol > summary {
     color: var(--content);
     font-weight: 600;
 }
-.sg-series__volume.is-current-vol > summary::before { color: var(--sg-red); }
+.sg-series__volume.is-current-vol > summary::before { color: var(--sg-green); }
 .sg-series__volume .sg-series__list { padding: 0 0 6px; padding-inline-start: 10px; }
 
 /* ===== 任务清单:薄框小盒,完成落一枚墨绿勾——任务日志的气质,不是游戏 UI =====

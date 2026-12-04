@@ -1,5 +1,5 @@
 {{- partial "figures/assets.html" . -}}
-{{- /* 阅读进度条：仅在文章页显示，细线样式，颜色跟随主题变量 */}}
+{{- /* 阅读进度条：仅在文章页显示，细线样式；读到哪里是信息，用墨绿 */}}
 {{- if (and .IsPage (not .Params.disableReadingProgress)) }}
 <style>
     #sg-progress {
@@ -9,7 +9,7 @@
         z-index: 100;
         width: 0%;
         height: 2px;
-        background: var(--sg-red);
+        background: var(--sg-green);
         opacity: 0;
         transition: opacity 200ms ease;
         pointer-events: none;

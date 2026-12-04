@@ -657,6 +657,118 @@ with sync_playwright() as p:
             "one of the nine steps)"
         )
 
+    # 三色墨各守一职:朱砂给会回应的,墨绿给传递信息的(导航也算),琥珀给发光的。
+    # 静止时(无悬停、无焦点)逐页查三条:朱砂只落在导航以外的可交互元素、读者
+    # 亲手选中的状态(.is-selected / .is-pointed / aria-pressed)或插图里;琥珀
+    # 不落在任何可交互元素上;可交互元素上的墨绿只出现在导航里(脚注回链算页内
+    # 导航)。滚过 700px 再查,阅读进度条与目录当前节都在场。
+    ink_js = r"""() => {
+        const probe = document.createElement('span');
+        document.body.appendChild(probe);
+        const rgb = (v) => { probe.style.color = v; return getComputedStyle(probe).color; };
+        const triple = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number).join(',');
+        const inks = {
+            vermilion: triple(rgb('var(--sg-red)')),
+            green: triple(rgb('var(--sg-green)')),
+            amber: getComputedStyle(document.documentElement).getPropertyValue('--sg-amber-rgb').replace(/\s/g, ''),
+        };
+        probe.remove();
+        const carries = (value, ink) => {
+            for (const m of (value || '').matchAll(/rgba?\(([^)]*)\)/g)) {
+                const parts = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+                if (parts.slice(0, 3).join(',') === inks[ink] && (parts.length < 4 || parts[3] > 0)) return true;
+            }
+            return false;
+        };
+        const INTERACTIVE = 'a[href], button, summary, input, select, textarea, label, '
+            + '[tabindex]:not([tabindex="-1"]), [role="button"], [role="link"], [role="tab"]';
+        const NAV = 'nav, [role="navigation"], #menu, .lang-switch, .toc, .sg-toc, .paginav, .post-tags, '
+            + '.sg-pagination, .pagination, .terms-tags, .sg-series, .footnote-backref';
+        const CHOSEN = '.is-selected, .is-pointed, [aria-pressed="true"]';
+        const FIGURE = '.sg-figure, .sg-index--illustrated, .sg-bookshelf, .sg-mermaid';
+        const label = (e) => e.tagName.toLowerCase()
+            + (e.classList && e.classList.length ? '.' + Array.from(e.classList).join('.') : '');
+        const SHAPES = new Set(['path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'text', 'use']);
+        const found = new Set();
+        const judge = (el, pseudo, prop, ink) => {
+            const active = !!el.closest(INTERACTIVE);
+            const nav = !!el.closest(NAV);
+            let wrong = '';
+            if (ink === 'vermilion' && !((active && !nav) || el.closest(CHOSEN) || el.closest(FIGURE))) {
+                wrong = nav ? 'vermilion at rest in navigation' : 'vermilion on something that does not respond';
+            } else if (ink === 'amber' && active) {
+                wrong = 'amber on something interactive';
+            } else if (ink === 'green' && active && !nav) {
+                wrong = 'ink-green on an interactive element outside navigation';
+            }
+            if (wrong) {
+                const where = (el.parentElement ? label(el.parentElement) + '>' : '') + label(el) + pseudo;
+                found.add(`${wrong}: ${where} (${prop})`);
+            }
+        };
+        const scan = (el, cs, pseudo, text, shape) => {
+            for (const ink of Object.keys(inks)) {
+                if (text && carries(cs.color, ink)) judge(el, pseudo, 'color', ink);
+                if (carries(cs.backgroundColor, ink) || carries(cs.backgroundImage, ink)) judge(el, pseudo, 'background', ink);
+                for (const side of ['top', 'right', 'bottom', 'left']) {
+                    const style = cs.getPropertyValue(`border-${side}-style`);
+                    if (style !== 'none' && style !== 'hidden'
+                        && parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0
+                        && carries(cs.getPropertyValue(`border-${side}-color`), ink)) judge(el, pseudo, `border-${side}`, ink);
+                }
+                if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && carries(cs.outlineColor, ink)) judge(el, pseudo, 'outline', ink);
+                if (text && cs.textDecorationLine !== 'none' && carries(cs.textDecorationColor, ink)) judge(el, pseudo, 'underline', ink);
+                if (shape && carries(cs.fill, ink)) judge(el, pseudo, 'fill', ink);
+                if (shape && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && carries(cs.stroke, ink)) judge(el, pseudo, 'stroke', ink);
+            }
+        };
+        for (const el of document.body.querySelectorAll('*')) {
+            if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true, checkVisibilityCSS: true })) continue;
+            const box = el.getBoundingClientRect();
+            if (box.width === 0 && box.height === 0) continue;
+            const cs = getComputedStyle(el);
+            const shape = SHAPES.has(el.tagName.toLowerCase());
+            const text = shape || Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
+            scan(el, cs, '', text, shape);
+            for (const pseudo of ['::before', '::after']) {
+                const ps = getComputedStyle(el, pseudo);
+                if (ps.display === 'none' || ps.content === 'none' || ps.content === 'normal') continue;
+                if (ps.opacity === '0' || ps.visibility === 'hidden') continue;
+                scan(el, ps, pseudo, /[^\s"']/.test(ps.content), false);
+            }
+            if (cs.display === 'list-item' && cs.listStyleType !== 'none') {
+                const marker = getComputedStyle(el, '::marker');
+                for (const ink of Object.keys(inks)) if (carries(marker.color, ink)) judge(el, '::marker', 'color', ink);
+            }
+        }
+        return Array.from(found);
+    }"""
+    ink_issues = []
+    for width in (1440, 390):
+        ic = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+        for name, path, selector, allowed_status in PAGES:
+            pg = ic.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            pg.evaluate("window.scrollTo(0, 700)")
+            pg.wait_for_timeout(300)
+            for theme in THEMES:
+                pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+                pg.wait_for_timeout(100)
+                for issue in pg.evaluate(ink_js):
+                    ink_issues.append(f"[{width}px {theme}] {path or '/'}: {issue}")
+            pg.close()
+        ic.close()
+    if ink_issues:
+        failures += 1
+        print("FAIL  ink roles")
+        for issue in sorted(set(ink_issues))[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            f"ok    ink roles ({len(PAGES)} pages × 2 widths × {len(THEMES)} palettes: vermilion "
+            "only where something responds, ink-green on navigation, amber never on a control)"
+        )
+
     ctx.close()
     browser.close()
 
