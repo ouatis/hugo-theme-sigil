@@ -435,6 +435,82 @@ with sync_playwright() as p:
             "reduced motion starts paused)"
         )
 
+    # 「减少动态效果」下:载入后没有任何动画在跑,也没有元素(含 ::before/::after)
+    # 带着位移类过渡。不减少时入场动画必须还在,免得整段删掉也算通过。
+    # 动效要写在 no-preference 里,不靠 reduce 下再抵消:抵消规则排在动画规则
+    # 前面时会静默失效,body 淡入就这样在 reduce 下一直播着。
+    motion_js = r"""() => {
+        const MOTION = /^(all|transform|translate|scale|rotate|top|right|bottom|left|inset(-[a-z-]+)?|margin(-[a-z-]+)?|padding(-[a-z-]+)?|width|height|max-height|grid-template-rows|offset-distance)$/;
+        const secs = (s) => s.split(',').map((x) => {
+            x = x.trim();
+            return x.endsWith('ms') ? parseFloat(x) / 1000 : parseFloat(x);
+        });
+        const name = (el) => el.tagName.toLowerCase()
+            + (el.id ? '#' + el.id : '')
+            + (el.classList.length ? '.' + Array.from(el.classList).slice(0, 2).join('.') : '');
+        const found = [];
+        for (const el of document.querySelectorAll('*')) {
+            for (const pseudo of [null, '::before', '::after']) {
+                const cs = getComputedStyle(el, pseudo);
+                if (pseudo && (cs.content === 'none' || cs.content === 'normal')) continue;
+                const durs = secs(cs.transitionDuration);
+                cs.transitionProperty.split(',').forEach((prop, i) => {
+                    prop = prop.trim();
+                    if (durs[i % durs.length] > 0 && MOTION.test(prop)) {
+                        found.push(name(el) + (pseudo || '') + ' transitions ' + prop);
+                    }
+                });
+                if (cs.animationName && cs.animationName !== 'none') {
+                    found.push(name(el) + (pseudo || '') + ' animates ' + cs.animationName);
+                }
+            }
+        }
+        const running = document.getAnimations().map((a) =>
+            (a.animationName || a.transitionProperty || 'animation') + ' on '
+            + (a.effect && a.effect.target ? name(a.effect.target) : '?'));
+        return { found: Array.from(new Set(found)), running };
+    }"""
+    rm_issues = []
+    rm_pages = ("/", "/posts/typography/", "/docs/", "/zh-cn/", "/404.html")
+    for width in (1440, 390):
+        rmc = browser.new_context(
+            viewport={"width": width, "height": 900}, reduced_motion="reduce"
+        )
+        for path in rm_pages:
+            pg = rmc.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            pg.wait_for_timeout(150)
+            got = pg.evaluate(motion_js)
+            for line in got["running"] + got["found"]:
+                rm_issues.append(f"[reduce {width}px] {path}: {line}")
+            pg.close()
+        rmc.close()
+    npc = browser.new_context(
+        viewport={"width": 1440, "height": 900}, reduced_motion="no-preference"
+    )
+    pg = npc.new_page()
+    pg.goto(base + "/", wait_until="networkidle")
+    names = pg.evaluate(
+        """() => {
+            const entry = document.querySelector('.sg-entry');
+            return [getComputedStyle(document.body).animationName,
+                    entry ? getComputedStyle(entry).animationName : 'missing'];
+        }"""
+    )
+    if names != ["sg-fade-in", "sg-rise"]:
+        rm_issues.append(f"[no-preference] entrance animations missing: body/entry = {names}")
+    npc.close()
+    if rm_issues:
+        failures += 1
+        print("FAIL  reduced motion")
+        for issue in rm_issues[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            f"ok    reduced motion ({len(rm_pages)} pages × 2 widths: nothing animates "
+            "or slides; entrance animations still on without the preference)"
+        )
+
     ctx.close()
     browser.close()
 

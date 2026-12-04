@@ -2062,16 +2062,6 @@ h6:hover .anchor {
     animation: none;
 }
 
-/* Keep link hover animation */
-.site-404__link::after {
-    transition: transform 180ms ease;
-}
-
-.site-404__link:hover::after,
-.site-404__link:focus-visible::after {
-    transform: scaleX(1.45);
-}
-
 /* Breadcrumbs */
 .breadcrumbs {
     font-family: var(--sg-text);
@@ -2437,10 +2427,6 @@ h6:hover .anchor {
         scroll-behavior: auto;
     }
 
-    body {
-        animation: none;
-    }
-
     .sg-entry h3 a,
     .sg-entry__arrow,
     .related-posts li a,
@@ -2449,7 +2435,9 @@ h6:hover .anchor {
     }
 }
 
-/* ===== 页面淡入：0.3s 克制入场 ===== */
+/* ===== 页面淡入：0.3s 克制入场 =====
+   动效只在 no-preference 下写进来,不靠 reduce 下再去抵消:
+   抵消规则一旦排在动画规则前面就会失效(这里曾经就是这样)。 */
 @keyframes sg-fade-in {
     from {
         opacity: 0;
@@ -2459,8 +2447,10 @@ h6:hover .anchor {
     }
 }
 
-body {
-    animation: sg-fade-in 0.3s ease both;
+@media (prefers-reduced-motion: no-preference) {
+    body {
+        animation: sg-fade-in 0.3s ease both;
+    }
 }
 
 /* ===== 打印样式：纸感站落纸 ===== */
@@ -2626,65 +2616,69 @@ body {
     }
 }
 
-/* hero 首屏渐次入场:扉页翻开,总时长 ~0.8s */
-.sg-hero .sg-kicker {
-    animation: sg-rise 460ms ease-out both;
-}
-
-.sg-hero h1 {
-    animation: sg-rise 460ms ease-out 90ms both;
-}
-
-.sg-hero__intro {
-    animation: sg-rise 460ms ease-out 180ms both;
-}
-
-.sg-hero__social {
-    animation: sg-rise 460ms ease-out 270ms both;
-}
-
-.sg-hero .sg-seal {
-    animation: sg-rise 460ms ease-out 360ms both;
-}
-
-/* 标题下的栏线:JS 存在时改由伪元素从左绘出;无 JS 保持原 border */
 .sg-section-head {
     position: relative;
 }
 
-.sg-js .sg-section-head::after {
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 500ms var(--sg-settle);
-}
+/* 以下入场效果只在 no-preference 下存在;reduce 下什么都不用抵消,
+   线和条目从一开始就在原位。 */
+@media (prefers-reduced-motion: no-preference) {
+    /* hero 首屏渐次入场:扉页翻开,总时长 ~0.8s */
+    .sg-hero .sg-kicker {
+        animation: sg-rise 460ms ease-out both;
+    }
 
-.sg-js .sg-section-head.is-inview::after {
-    transform: scaleX(1);
-}
+    .sg-hero h1 {
+        animation: sg-rise 460ms ease-out 90ms both;
+    }
 
-/* 文章页标题下的朱砂短线:从左绘出,同一条落定曲线;无 JS 保持静态 */
-.sg-js .post-header::after {
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 500ms var(--sg-settle) 120ms;
-}
+    .sg-hero__intro {
+        animation: sg-rise 460ms ease-out 180ms both;
+    }
 
-.sg-js .post-header.is-inview::after {
-    transform: scaleX(1);
-}
+    .sg-hero__social {
+        animation: sg-rise 460ms ease-out 270ms both;
+    }
 
-/* 首页列表行入场:纯 CSS,前 8 行逐行错开;不依赖 IO,永不因环境失灵而隐藏内容 */
-.sg-entry {
-    animation: sg-rise 420ms ease-out both;
-}
+    .sg-hero .sg-seal {
+        animation: sg-rise 460ms ease-out 360ms both;
+    }
 
-.sg-entry:nth-child(2) { animation-delay: 70ms; }
-.sg-entry:nth-child(3) { animation-delay: 140ms; }
-.sg-entry:nth-child(4) { animation-delay: 210ms; }
-.sg-entry:nth-child(5) { animation-delay: 280ms; }
-.sg-entry:nth-child(6) { animation-delay: 350ms; }
-.sg-entry:nth-child(7) { animation-delay: 420ms; }
-.sg-entry:nth-child(8) { animation-delay: 490ms; }
+    /* 标题下的栏线:JS 存在时改由伪元素从左绘出;无 JS 保持原 border */
+    .sg-js .sg-section-head::after {
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 500ms var(--sg-settle);
+    }
+
+    .sg-js .sg-section-head.is-inview::after {
+        transform: scaleX(1);
+    }
+
+    /* 文章页标题下的朱砂短线:从左绘出,同一条落定曲线;无 JS 保持静态 */
+    .sg-js .post-header::after {
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 500ms var(--sg-settle) 120ms;
+    }
+
+    .sg-js .post-header.is-inview::after {
+        transform: scaleX(1);
+    }
+
+    /* 首页列表行入场:纯 CSS,前 8 行逐行错开;不依赖 IO,永不因环境失灵而隐藏内容 */
+    .sg-entry {
+        animation: sg-rise 420ms ease-out both;
+    }
+
+    .sg-entry:nth-child(2) { animation-delay: 70ms; }
+    .sg-entry:nth-child(3) { animation-delay: 140ms; }
+    .sg-entry:nth-child(4) { animation-delay: 210ms; }
+    .sg-entry:nth-child(5) { animation-delay: 280ms; }
+    .sg-entry:nth-child(6) { animation-delay: 350ms; }
+    .sg-entry:nth-child(7) { animation-delay: 420ms; }
+    .sg-entry:nth-child(8) { animation-delay: 490ms; }
+}
 
 /* 主题切换柔和过渡:仅点击切换后 ~0.4s 内启用,避免全局常驻 transition 的副作用 */
 .sg-theme-anim,
@@ -2707,28 +2701,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sg-hero .sg-kicker,
-    .sg-hero h1,
-    .sg-hero__intro,
-    .sg-hero__social,
-    .sg-hero .sg-seal {
-        animation: none;
-    }
-
-    .sg-js .sg-entry {
-        animation: none;
-    }
-
-    .sg-js .sg-section-head::after {
-        transform: none;
-        transition: none;
-    }
-
-    .sg-js .post-header::after {
-        transform: none;
-        transition: none;
-    }
-
     .sg-seal__frame::after {
         transition: none;
     }
@@ -2937,7 +2909,9 @@ details[open]::details-content {
 .sg-series__vol-caret {
     display: inline-flex;
     color: var(--tertiary);
-    transition: transform 0.15s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sg-series__vol-caret { transition: transform 0.15s ease; }
 }
 .sg-series__volume[open] .sg-series__vol-caret { transform: rotate(90deg); }
 .sg-series__volume.is-current-vol .sg-series__vol-caret { color: var(--sg-red); }
