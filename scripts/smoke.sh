@@ -769,6 +769,45 @@ with sync_playwright() as p:
             "only where something responds, ink-green on navigation, amber never on a control)"
         )
 
+    # 中日文表格按字断行。PaperMod 的 reset 给 table 设了 word-break: keep-all,
+    # 中日文没有空格,单元格只能在标点处断:文档页的任务表在手机上宽到 598px,
+    # 日文版在桌面上也溢出 720px 的正文栏。390px 下,zh-cn 与 ja 页面里的每张表
+    # 都要算出 word-break: normal,文档页的任务表要放得进正文栏。
+    cjk_issues = []
+    cjc = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    cjk_tables = 0
+    for name, path, selector, allowed_status in PAGES:
+        if not path.startswith(("/zh-cn/", "/ja/")):
+            continue
+        pg = cjc.new_page()
+        pg.goto(base + path, wait_until="networkidle")
+        tables = pg.evaluate(
+            """() => [...document.querySelectorAll('.post-content table')].map((t, i) => ({
+                i, wb: getComputedStyle(t).wordBreak, scroll: t.scrollWidth, client: t.clientWidth }))"""
+        )
+        cjk_tables += len(tables)
+        for t in tables:
+            if t["wb"] != "normal":
+                cjk_issues.append(f"{path}: table #{t['i']} has word-break: {t['wb']}")
+            if path.endswith("/docs/") and t["scroll"] > t["client"]:
+                cjk_issues.append(
+                    f"{path}: table #{t['i']} is {t['scroll']}px wide in a {t['client']}px column"
+                )
+        pg.close()
+    cjc.close()
+    if cjk_tables == 0:
+        cjk_issues.append("no table found on the zh-cn and ja pages; the check measured nothing")
+    if cjk_issues:
+        failures += 1
+        print("FAIL  CJK tables")
+        for issue in cjk_issues[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            f"ok    CJK tables ({cjk_tables} tables on zh-cn and ja pages break between characters; "
+            "the docs tables fit a 390px screen)"
+        )
+
     ctx.close()
     browser.close()
 

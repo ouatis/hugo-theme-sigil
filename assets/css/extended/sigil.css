@@ -140,6 +140,12 @@ body {
 /* 表格：纸感细线，表头墨绿底线 */
 .post-content table {
     font-size: var(--sg-step-0);
+    /* PaperMod 的 reset 给表格设了 keep-all：中日文没有空格，只能在标点处断，
+       一格字挤成一行，手机上整张表只好横向滚动。中日文按字断行；韩文按词断，仍用 keep-all */
+    word-break: normal;
+}
+.post-content table:lang(ko) {
+    word-break: keep-all;
 }
 .post-content th,
 .post-content td {
@@ -147,6 +153,8 @@ body {
     padding: 6px 12px;
     text-align: start;
     vertical-align: top;
+    /* 与正文段落一样，不让一个字单独落到末行 */
+    text-wrap: pretty;
 }
 .post-content thead th {
     border-bottom: 2px solid var(--sg-green);
