@@ -3,7 +3,11 @@
 
 Extracts each heredoc block from scripts/check.sh, runs it against a pristine
 copy of exampleSite/public (must pass), then against mutated copies (must fail).
+Blocks that read the theme's sources get a copy of assets/css, docs and
+exampleSite/content to break instead; the deprecation blocks get real overlay
+builds, made the way check.sh makes them.
 """
+import contextlib
 import glob as glob_mod
 import io
 import os
@@ -12,11 +16,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urljoin
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECK = os.path.join(REPO, "scripts", "check.sh")
 PUBLIC = os.path.join(REPO, "exampleSite", "public")
 PY = sys.executable
+# check.sh builds public/ under this base URL unless CHECK_BASE_URL says otherwise.
+BASE_URL = os.environ.get("CHECK_BASE_URL", "https://ouatis.com/hugo-theme-sigil/")
 
 # check.sh emits UTF-8; mirror that so failure excerpts are readable here too.
 if hasattr(sys.stdout, "reconfigure"):
@@ -40,13 +47,13 @@ def blocks():
     return out
 
 
-def run(code, workdir, env_extra=None):
+def run(code, workdir, env_extra=None, args=()):
     env = dict(os.environ)
     env["SG_THEME_ROOT"] = REPO
     env["PYTHONIOENCODING"] = "utf-8"  # same as check.sh: readable failure text
     if env_extra:
         env.update(env_extra)
-    return subprocess.run([PY, "-c", code], cwd=workdir, env=env,
+    return subprocess.run([PY, "-c", code, *args], cwd=workdir, env=env,
                           capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 
@@ -55,6 +62,200 @@ def mutate_read(path, old, new):
     text = io.open(path, encoding="utf-8").read()
     assert old in text, "mutation target missing in %s" % path
     io.open(path, "w", encoding="utf-8", newline="").write(text.replace(old, new, 1))
+
+
+@contextlib.contextmanager
+def mutated(path, change):
+    """Write change(original text) to path for the duration of a case."""
+    orig = io.open(path, encoding="utf-8", newline="").read()
+    new = change(orig)
+    assert new != orig, "mutation changed nothing in %s" % path
+    io.open(path, "w", encoding="utf-8", newline="").write(new)
+    try:
+        yield
+    finally:
+        io.open(path, "w", encoding="utf-8", newline="").write(orig)
+
+
+def overlay_build(config, dest):
+    """Build the demo with an overlay config the way check.sh does; return the log."""
+    r = subprocess.run(
+        ["hugo", "--logLevel", "info", "--themesDir", "../..", "--minify",
+         "--baseURL", BASE_URL, "--config", config, "--destination", dest],
+        cwd=os.path.join(REPO, "exampleSite"), stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, "overlay build failed: " + r.stdout[-400:]
+    return r.stdout
+
+
+def last_error(r):
+    lines = r.stderr.strip().splitlines()
+    return lines[-1][:110] if lines else ""
+
+
+def design_contracts(code, expect):
+    """The 0.15.0 blocks: dates, type scale, marks, CJK breaks, share image, copy, deprecations."""
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(PUBLIC, os.path.join(tmp, "public"))
+        shutil.copy2(os.path.join(REPO, "exampleSite", "hugo.toml"), os.path.join(tmp, "hugo.toml"))
+        # Blocks that read the theme through SG_THEME_ROOT get a copy they may break.
+        theme = os.path.join(tmp, "theme")
+        for part in (os.path.join("assets", "css"), "docs", os.path.join("exampleSite", "content")):
+            shutil.copytree(os.path.join(REPO, part), os.path.join(theme, part))
+        on_copy = {"SG_THEME_ROOT": theme}
+
+        def pub(*parts):
+            return os.path.join(tmp, "public", *parts)
+
+        def src(*parts):
+            return os.path.join(theme, *parts)
+
+        def append(text):
+            return lambda s: s + text
+
+        def fails(name, block, *, env=None, args=()):
+            r = run(code[block], tmp, env, args)
+            expect(name, r.returncode != 0, last_error(r))
+
+        def passes(block, *, env=None, args=()):
+            r = run(code[block], tmp, env, args)
+            expect("clean build passes", r.returncode == 0,
+                   (r.stdout.strip() or last_error(r))[-90:])
+
+        print("dates and word counts block")
+        passes("dates")
+        # 31. a Chinese post spells its date the English way again
+        with mutated(pub("zh-cn", "posts", "typography", "index.html"),
+                     lambda s: re.sub(r"\d{4}年\d{1,2}月\d{1,2}日", "January 14, 2026", s, count=1)):
+            fails("English date on a zh-cn post fails", "dates")
+        # 32. the meta line undercounts the characters (the .WordCount bug)
+        with mutated(pub("zh-cn", "posts", "typography", "index.html"),
+                     lambda s: re.sub(r"\d+(\s|&nbsp;)字", r"1\1字", s, count=1)):
+            fails("CJK count below the characters on the page fails", "dates")
+
+        print("type scale block")
+        passes("scale")
+        # 33. a literal size outside the nine steps
+        with mutated(src("assets", "css", "extended", "sigil.css"),
+                     append("\n.sg-negative-test { font-size: 13px; }\n")):
+            fails("a font-size off the scale fails", "scale", env=on_copy)
+
+        print("flush-left, footnote and end-mark block")
+        passes("marks")
+        # 34. justified text comes back
+        with mutated(src("assets", "css", "extended", "sigil.css"),
+                     append("\n.sg-negative-test { text-align: justify; }\n")):
+            fails("text-align: justify fails", "marks", env=on_copy)
+        # 35. a footnote number loses the word joiner that holds it to its word
+        with mutated(pub("zh-cn", "posts", "typography", "index.html"),
+                     lambda s: s.replace("\u2060<sup id", "<sup id", 1)):
+            fails("footnote number without U+2060 fails", "marks")
+        # 36. a lone ∴ goes back to being a plain paragraph
+        with mutated(pub("about", "index.html"),
+                     lambda s: re.sub(r'<p class="?sg-fin"? aria-hidden="?true"?>∴</p>',
+                                      "<p>∴</p>", s, count=1)):
+            fails("lone ∴ set as a plain paragraph fails", "marks")
+        # 37. the meta line mixes separators again
+        with mutated(pub("posts", "typography", "index.html"),
+                     lambda s: re.sub(r'(<div class="?post-meta"?[^>]*>)', r"\1x | ", s, count=1)):
+            fails("| in the meta line fails", "marks")
+
+        print("CJK line-break block")
+        passes("cjk")
+
+        def wrap_two_han(s):
+            start = re.search(r'<div class="?post-content', s).end()
+            m = re.compile("[\u4e00-\u9fff]{2}").search(s, start)
+            return s[:m.start() + 1] + "\n" + s[m.start() + 1:]
+
+        # 38. a hard-wrapped line between two Han characters renders as a space
+        with mutated(pub("zh-cn", "posts", "typography", "index.html"), wrap_two_han):
+            fails("line break between two Han characters fails", "cjk")
+        # 39. the demo turns on the Goldmark option that glues English words
+        with mutated(os.path.join(tmp, "hugo.toml"),
+                     append("\n[markup.goldmark.extensions.cjk]\n  enable = true\n"
+                            "  eastAsianLineBreaks = true\n")):
+            fails("eastAsianLineBreaks on fails", "cjk")
+
+        print("share image block")
+        passes("share", args=(BASE_URL,))
+        # 40. the image URL loses the subpath (a leading slash in params.images)
+        with mutated(pub("index.html"),
+                     lambda s: s.replace(BASE_URL + "og-card.png",
+                                         urljoin(BASE_URL, "/og-card.png"), 1)):
+            fails("og:image without the subpath fails", "share", args=(BASE_URL,))
+        # 41. the image itself is missing
+        card = pub("og-card.png")
+        os.rename(card, card + ".off")
+        try:
+            fails("missing og-card.png fails", "share", args=(BASE_URL,))
+        finally:
+            os.rename(card + ".off", card)
+        # 42. the build draws a per-page card again
+        stray = pub("og", "base_hu_negative.png")
+        os.makedirs(os.path.dirname(stray), exist_ok=True)
+        open(stray, "wb").close()
+        try:
+            fails("a per-page card in the demo build fails", "share", args=(BASE_URL,))
+        finally:
+            os.remove(stray)
+
+        print("demo copy block")
+        passes("copy")
+        # 43. the about page gives the old line-height
+        with mutated(src("exampleSite", "content", "about", "_index.md"),
+                     lambda s: s.replace("1.82", "2.05", 1)):
+            fails("about page line-height 2.05 fails", "copy", env=on_copy)
+        # 44. the palette table lists a dark colour the theme does not have
+        with mutated(src("exampleSite", "content", "posts", "typography", "index.md"),
+                     lambda s: s.replace("#cf796c", "#e07061", 1)):
+            fails("wrong dark vermilion in the table fails", "copy", env=on_copy)
+        # 45. the demo's copy of docs/api.md drifts
+        with mutated(src("exampleSite", "content", "api.md"),
+                     lambda s: s.replace("`searchHidden`", "`searchHide`", 1)):
+            fails("api.md mirror drift fails", "copy", env=on_copy)
+
+        print("deprecated params block")
+        r = run(code["deprecated-config"], tmp)
+        assert r.returncode == 0, "overlay config writer failed: " + r.stderr[-300:]
+        loud = overlay_build(os.path.join(tmp, "hugo.deprecated-check.toml"),
+                             os.path.join(tmp, "public-deprecated-check"))
+        quiet = overlay_build(os.path.join(tmp, "hugo.deprecated-quiet-check.toml"),
+                              os.path.join(tmp, "public-deprecated-quiet-check"))
+        passes("deprecated", env={"SG_LOUD_LOG": loud, "SG_QUIET_LOG": quiet})
+        no_warn = "\n".join(line for line in loud.splitlines()
+                            if not re.match(r"WARN|ignoreLogs", line))
+        first_warn = next(line for line in loud.splitlines() if line.startswith("WARN"))
+        # 46. the params stop warning
+        fails("deprecated params without warnings fail", "deprecated",
+              env={"SG_LOUD_LOG": no_warn, "SG_QUIET_LOG": quiet})
+        # 47. something else warns as well
+        fails("an unrelated warning fails", "deprecated",
+              env={"SG_LOUD_LOG": loud + "\nWARN  something else", "SG_QUIET_LOG": quiet})
+        # 48. ignoreLogs no longer silences them
+        fails("warnings that ignoreLogs cannot silence fail", "deprecated",
+              env={"SG_LOUD_LOG": loud, "SG_QUIET_LOG": quiet + "\n" + first_warn})
+        # 49. a deprecated param starts changing the homepage
+        with mutated(os.path.join(tmp, "public-deprecated-check", "index.html"),
+                     lambda s: s.replace("<title>", "<title>x", 1)):
+            fails("homepage changed by a deprecated param fails", "deprecated",
+                  env={"SG_LOUD_LOG": loud, "SG_QUIET_LOG": quiet})
+
+        print("deprecated OG card block")
+        r = run(code["ogcard-config"], tmp)
+        assert r.returncode == 0, "overlay config writer failed: " + r.stderr[-300:]
+        og_log = overlay_build(os.path.join(tmp, "hugo.ogcard-check.toml"),
+                               os.path.join(tmp, "public-ogcard-check"))
+        passes("ogcard", env={"SG_OG_LOG": og_log})
+        # 50. the card params stop warning
+        fails("OG card params without warnings fail", "ogcard",
+              env={"SG_OG_LOG": "\n".join(line for line in og_log.splitlines()
+                                          if not re.match(r"WARN|ignoreLogs", line))})
+        # 51. the card stops being drawn before 1.0.0
+        with mutated(os.path.join(tmp, "public-ogcard-check", "posts", "what-can-change",
+                                  "index.html"),
+                     lambda s: s.replace("og/base_hu_", "og/static_")):
+            fails("card no longer drawn fails", "ogcard", env={"SG_OG_LOG": og_log})
 
 
 def main():
@@ -84,6 +285,24 @@ def main():
         f"llms={bool(llms_code)} assets={bool(assets_code)} "
         f"fulltext={bool(fulltext_code)} search={bool(search_code)}"
     )
+    markers = {
+        "dates": "check: dates and word counts",
+        "scale": "font-size declarations in assets/css",
+        "marks": "footnote numbers hold to their word",
+        "cjk": "check: CJK line breaks",
+        "share": "check: share image",
+        "copy": "the demo's own words match the theme",
+        "deprecated-config": "hugo.deprecated-quiet-check.toml",
+        "deprecated": "check: deprecated params",
+        "ogcard-config": "hugo.ogcard-check.toml",
+        "ogcard": "check: deprecated OG card",
+    }
+    design_code = {}
+    for name, marker in markers.items():
+        found = [code for _, code in blocks() if marker in code]
+        assert len(found) == 1, (
+            f"expected one check.sh block containing {marker!r}, found {len(found)}")
+        design_code[name] = found[0]
 
     failures = []
 
@@ -442,6 +661,8 @@ def main():
         # 30. a truncated hash
         r = run_font(font_build, font_manifest.replace(first[0:64], first[0:63], 1))
         expect("truncated hash fails", r.returncode != 0)
+
+    design_contracts(design_code, expect)
 
     print()
     if failures:
