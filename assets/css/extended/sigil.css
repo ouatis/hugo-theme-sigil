@@ -17,30 +17,30 @@
     --sg-green: #2f6754;
     --sg-amber-rgb: 208, 168, 92; /* 万事皆三:朱砂·墨绿·琥珀,三色足矣 */
     --sg-surface: #fbfcfa;
-    --sg-serif: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif;
+    --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif; /* 正文字族,现值与 --sg-sans 相同 */
     --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif;
     color-scheme: light;
 }
 
 /* IBM Plex CJK:语言页面优先对应区域字形,避免日文汉字采用简体字形 */
 html:lang(zh) {
-    --sg-serif: "IBM Plex Sans SC", "IBM Plex Sans", sans-serif;
+    --sg-text: "IBM Plex Sans SC", "IBM Plex Sans", sans-serif;
     --sg-sans: "IBM Plex Sans SC", "IBM Plex Sans", sans-serif;
 }
 
 html:lang(ja) {
-    --sg-serif: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
+    --sg-text: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
     --sg-sans: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
 }
 
 /* 单语基底站点下的外语文章/页面:按内容语种切回对应字形栈 */
 .post-single:lang(en) {
-    --sg-serif: "IBM Plex Sans", "IBM Plex Sans SC", sans-serif;
+    --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", sans-serif;
     --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", sans-serif;
 }
 
 .post-single:lang(ja) {
-    --sg-serif: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
+    --sg-text: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
     --sg-sans: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
 }
 
@@ -113,7 +113,7 @@ body {
     background: var(--entry);
     border: 1px solid var(--border);
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 13px;
     text-decoration: none;
     transform: translateY(-300%);
@@ -162,7 +162,7 @@ html {
 }
 
 body {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     letter-spacing: 0;
 }
 
@@ -219,7 +219,7 @@ button:focus-visible {
 .logo a {
     align-items: center;
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 20px;
     font-weight: 700;
     view-transition-name: site-brand;
@@ -399,7 +399,7 @@ a[hreflang="ja"] {
     text-box: trim-both cap alphabetic;
     margin: 24px 0 20px;
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     /* 扉页逻辑:字让一点位,印长一点个,空多一分——贵在空 */
     font-size: 72px;
     font-weight: 600;
@@ -646,7 +646,7 @@ html[data-theme="dark"] .sg-seal img {
 .sg-section-head h2 {
     margin-top: 0;
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 38px;
     line-height: 1.2;
 }
@@ -654,7 +654,7 @@ html[data-theme="dark"] .sg-seal img {
 .sg-section-head__en {
     margin-inline-start: 14px;
     color: var(--secondary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-style: italic;
     font-size: 15px;
     font-weight: 400;
@@ -731,7 +731,7 @@ html[data-theme="dark"] .sg-seal img {
     transform: translateY(-50%);
     z-index: 0;
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 40px;
     line-height: 1;
     letter-spacing: 0.02em;
@@ -742,7 +742,7 @@ html[data-theme="dark"] .sg-seal img {
 
 .sg-entry__date {
     color: var(--secondary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-feature-settings: "onum" 1;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
@@ -755,7 +755,7 @@ html[data-theme="dark"] .sg-seal img {
 
 .sg-entry h3 {
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 24px;
     font-weight: 700;
     line-height: 1.35;
@@ -942,7 +942,7 @@ html[data-theme="dark"] .sg-seal img {
 
 .post-title,
 .page-header h1 {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 46px;
     line-height: 1.28;
     text-wrap: balance;
@@ -1048,7 +1048,7 @@ html[data-theme="dark"] .sg-seal img {
 .post-content {
     width: min(100%, 720px);
     margin-inline: auto;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 18px;
     line-height: 1.82;
     letter-spacing: 0.01em;
@@ -1064,7 +1064,7 @@ html[data-theme="dark"] .sg-seal img {
 .post-content h4,
 .post-content h5,
 .post-content h6 {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     text-align: start;
     text-wrap: balance;
     text-box: trim-both cap alphabetic;
@@ -1153,7 +1153,7 @@ html[data-theme="dark"] .sg-seal img {
     --pele-accent: var(--sg-green);
     --pele-critical: var(--sg-red);
     --pele-error: var(--sg-red);
-    --pele-font: var(--sg-serif);
+    --pele-font: var(--sg-text);
     --pele-radius: 2px;
 }
 
@@ -1188,7 +1188,7 @@ html[data-theme="dark"] .sg-seal img {
     /* 长引文舒适度:比 secondary 提亮一档(primary 85% 混底,实测 9.2:1),
        墨绿竖线/衬线/0.94em 仍是引文的辨识度 */
     color: color-mix(in srgb, var(--primary) 85%, var(--theme));
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 0.94em;
     line-height: 1.9;
 }
@@ -1318,7 +1318,7 @@ h6:hover .anchor {
     border: 1px solid var(--border);
     border-radius: 4px;
     background: transparent;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 .toc a {
@@ -1360,7 +1360,7 @@ h6:hover .anchor {
         position: fixed;
         top: calc(var(--header-height) + 48px);
         inset-inline-start: calc((100vw - var(--main-width)) / 2 - 309px);
-        font-family: var(--sg-serif);
+        font-family: var(--sg-text);
     }
 
     /* 断点统一 1360:任何宽度下两个目录只出现一个 */
@@ -1573,7 +1573,7 @@ h6:hover .anchor {
     align-items: baseline;
     gap: 10px;
     margin: 0;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 42px;
     line-height: 1.2;
     text-wrap: balance;
@@ -1597,7 +1597,7 @@ h6:hover .anchor {
     position: relative;
     z-index: 1;
     padding-top: calc(var(--year-size) * 0.42);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     border-top: 1px solid var(--border);
 }
 
@@ -1669,7 +1669,7 @@ h6:hover .anchor {
 
 .archive-entry-title {
     margin: 0;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 17px;
     line-height: 1.5;
     font-weight: 700;
@@ -1717,7 +1717,7 @@ h6:hover .anchor {
     border: 1px solid var(--border);
     border-radius: 50%;
     color: var(--secondary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     transition: color 0.18s ease, border-color 0.18s ease;
 }
 
@@ -1728,11 +1728,11 @@ h6:hover .anchor {
 
 /* Terms (categories/tags) */
 .terms-tags {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 .terms-tags a {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     background: transparent;
     border: 1px solid var(--border);
     border-radius: 2px;
@@ -1819,13 +1819,13 @@ h6:hover .anchor {
     /* 标签与上下篇之间也靠留白分隔,横线全部退场 */
     border-radius: 0;
     line-height: 24px;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 .paginav a {
     border-radius: 0;
     padding: 18px 4px;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 .paginav a:hover {
@@ -1864,12 +1864,12 @@ h6:hover .anchor {
 .related-posts {
     /* 结尾栈靠留白呼吸:上边距 44px 即分隔,无需线 */
     margin-top: 44px;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 .related-posts-title {
     margin: 0 0 6px;
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -1898,7 +1898,7 @@ h6:hover .anchor {
     gap: 16px;
     padding: 15px 2px;
     color: var(--primary);
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
     font-size: 17px;
     line-height: 1.5;
     text-decoration: none;
@@ -1991,11 +1991,11 @@ h6:hover .anchor {
 
 /* 404 page */
 .site-404 {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 .site-404 h1 {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 /* Reduce 404 animation for consistency */
@@ -2024,7 +2024,7 @@ h6:hover .anchor {
 
 /* Breadcrumbs */
 .breadcrumbs {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 /* Code blocks keep sans for readability */
@@ -2040,7 +2040,7 @@ h6:hover .anchor {
 
 /* i18n language list */
 .i18n_list {
-    font-family: var(--sg-serif);
+    font-family: var(--sg-text);
 }
 
 @media screen and (max-width: 820px) {
@@ -2725,7 +2725,7 @@ html .header {
 
     .sidenote .sidenote-number {
         color: var(--sg-red);
-        font-family: var(--sg-serif);
+        font-family: var(--sg-text);
         font-weight: 700;
     }
 
