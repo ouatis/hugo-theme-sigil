@@ -17,7 +17,7 @@
 
 ![SIGIL ライト／ダークモード](images/sigil-preview.jpg)
 
-**[Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0 が必要です**（OG カード生成に `images.Text` を使うため、extended ビルドが必須）。
+**[Hugo](https://gohugo.io/installation/) ≥ 0.166.0 が必要です**。標準版でも extended 版でも動きます（Hugo 0.170.0 以降は一種類のみ）。
 
 > 上部のバージョンバッジは最新の**タグ**を反映します。各タグの内容はタグメッセージ自体に記録しています（`git tag -l -n20`）。
 

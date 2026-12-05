@@ -13,7 +13,7 @@ slug: docs
 
 ## 开始使用
 
-SIGIL 基于 Hugo ≥ 0.166 extended，无需构建步骤。设好 `baseURL`，从示例里挑一段
+SIGIL 基于 Hugo ≥ 0.166（标准版、extended 版都可以），无需构建步骤。设好 `baseURL`，从示例里挑一段
 `[params]`，用 Markdown 写文章即可。开箱即有拉丁排版、旁注、搜索和深色模式；中文需要可选的字体子集（`bash scripts/build-fonts.sh corpus`）才会用真正的 Plex
 渲染，否则回退到系统字体。
 

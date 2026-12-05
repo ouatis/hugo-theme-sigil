@@ -18,8 +18,8 @@ A restrained literary theme for [Hugo](https://gohugo.io/), based on
 
 ![SIGIL screenshot](https://raw.githubusercontent.com/ouatis/hugo-theme-sigil/main/images/screenshot.png)
 
-**Requires [Hugo Extended](https://gohugo.io/installation/) ≥ 0.166.0**
-(the theme uses `images.Text` for OG cards, which needs the extended build).
+**Requires [Hugo](https://gohugo.io/installation/) ≥ 0.166.0.** Either edition
+works; since 0.170.0 Hugo ships only one.
 
 > The version badge above reflects the latest **tag**; each tag
 > message carries its own notes (`git tag -l -n20`).

@@ -17,7 +17,7 @@ installation are in the
 
 ## Getting Started
 
-SIGIL runs on Hugo ≥ 0.166 extended with no build step. Set your
+SIGIL runs on Hugo ≥ 0.166, either edition, with no build step. Set your
 `baseURL`, pick a `[params]` block from the examples, and write posts in
 Markdown. Out of the box you get Latin typography, sidenotes, search, and
 dark mode; CJK needs the optional font subset

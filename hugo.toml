@@ -1,7 +1,7 @@
-# Gallery/builder metadata: supported Hugo versions for this theme.
+# Gallery/builder metadata: supported Hugo versions for this theme. Either
+# edition works: the theme uses nothing that needs extended.
 [module]
   [module.hugoVersion]
-    extended = true
     min = "0.166.0"
 
 # 阅读辅助默认开启:站点不设就有,在自己的 [params] 里写 false 即关掉任一项。

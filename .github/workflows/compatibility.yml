@@ -26,17 +26,19 @@ jobs:
   # a linked theme in a fresh site with exactly one post and no theme config
   # beyond `theme = "hugo-theme-sigil"`, then adds a second post to check that
   # the reading aids arrive as theme defaults and that `false` turns each off.
+  # It runs the standard edition at the version floor: the theme needs nothing
+  # from extended, and Hugo 0.170.0 stopped shipping that edition.
   zero-config:
     name: zero-config install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup Hugo (floor)
+      - name: Setup Hugo (floor, standard edition)
         uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: "0.166.0"
-          extended: true
+          extended: false
 
       - name: Build a fresh site with only the theme and one post
         env:
