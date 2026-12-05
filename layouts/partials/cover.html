@@ -14,10 +14,9 @@
     {{- /* If we have the image in pageBundle or globalResources we can process the image */}}
 
     {{- $sizes := (slice "360" "480" "720" "1080" "1500") }}
-    {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif") -}}
-    {{- if hugo.IsExtended -}}
-        {{- $processableFormats = $processableFormats | append "webp" -}}
-    {{- end -}}
+    {{- /* Hugo 0.153.0 起每个版本都能编码 WebP,主题要求 ≥ 0.166.0,所以 WebP 一律处理。
+           不再问 hugo.IsExtended:它在 0.170 恒为 false,0.171 起恒为 true 并记弃用(AGENTS.md Pitfall 19) */}}
+    {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif" "webp") -}}
 
     {{- $imgdl := (.Params.cover.image) | absURL }}
     {{- if $cover -}}

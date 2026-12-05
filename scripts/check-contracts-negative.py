@@ -4,8 +4,8 @@
 Extracts each heredoc block from scripts/check.sh, runs it against a pristine
 copy of exampleSite/public (must pass), then against mutated copies (must fail).
 Blocks that read the theme's sources get a copy of assets/css, docs and
-exampleSite/content to break instead; the deprecation blocks get real overlay
-builds, made the way check.sh makes them.
+exampleSite/content to break instead; the WebP block builds its own fixture
+site, so it gets a copy of the whole theme.
 """
 import contextlib
 import glob as glob_mod
@@ -223,6 +223,36 @@ def design_contracts(code, expect):
         with mutated(src("exampleSite", "content", "api.md"),
                      lambda s: s.replace("`searchHidden`", "`searchHide`", 1)):
             fails("api.md mirror drift fails", "copy", env=on_copy)
+
+
+def webp_contract(code, expect):
+    """The WebP block builds a fixture site from SG_THEME_ROOT: break a theme copy."""
+    with tempfile.TemporaryDirectory() as tmp:
+        theme = os.path.join(tmp, "hugo-theme-sigil")
+        shutil.copytree(REPO, theme, ignore=shutil.ignore_patterns(
+            ".git", ".cache", "exampleSite", "resources"))
+        env = {"SG_THEME_ROOT": theme}
+        cover = os.path.join(theme, "layouts", "partials", "cover.html")
+        header = os.path.join(theme, "layouts", "partials", "header.html")
+
+        def fails(name):
+            r = run(code, tmp, env)
+            expect(name, r.returncode != 0, last_error(r))
+
+        print("WebP fixture block")
+        r = run(code, tmp, env)
+        expect("clean theme passes", r.returncode == 0,
+               (r.stdout.strip() or last_error(r))[-90:])
+        # 59. the cover stops resizing WebP, as hugo.IsExtended made it on 0.170
+        with mutated(cover, lambda s: s.replace('"gif" "webp")', '"gif")', 1)):
+            fails("a WebP cover without its srcset fails")
+        # 60. the label icon ships at full size
+        with mutated(header, lambda s: s.replace('"gif" "webp")', '"gif")', 1)):
+            fails("an unresized WebP label icon fails")
+        # 61. a template on the fixture's path logs a warning
+        with mutated(cover, lambda s: s.replace(
+                "{{- if $cover -}}", '{{- warnf "[sigil] fixture" -}}{{- if $cover -}}', 1)):
+            fails("a warning on the cover's path fails")
 
 
 def main():
@@ -626,6 +656,10 @@ def main():
         expect("truncated hash fails", r.returncode != 0)
 
     design_contracts(design_code, expect)
+    webp_code = [code for _, code in blocks() if "check: WebP images" in code]
+    assert len(webp_code) == 1, (
+        f"expected one check.sh block containing 'check: WebP images', found {len(webp_code)}")
+    webp_contract(webp_code[0], expect)
 
     print()
     if failures:

@@ -145,7 +145,10 @@ breaks each of these on a copy and expects a failure.
 Environment: Hugo 0.166 is the floor (`theme.toml`'s `min_version`) and what
 `build` runs; `hugo-latest` resolves `"latest"` on every run so upstream Hugo
 deprecations (logged at `--logLevel info`) and breaks surface immediately.
-When a template change is involved, run both.
+When a template change is involved, run both. A deprecation only surfaces on
+a template path some build takes, and the demo has no cover and no label
+icon, so `check.sh` also builds a fixture site with a WebP cover and a WebP
+label icon (Pitfall 19).
 
 Font tooling needs a real python3 with
 fonttools + brotli. On Windows `python3` is often the Microsoft Store stub:
@@ -424,6 +427,23 @@ from the first commit until 0.15.0. Smoke listened only to `console` messages,
 so it passed. It now records `pageerror` too. A script in `<head>` that touches
 `document.body` waits for `DOMContentLoaded`.
 
+### 19. A deprecation only shows up on a template path that some build takes
+
+`cover.html` and `header.html` came from PaperMod asking `hugo.IsExtended`
+before they added `webp` to the formats they resize. Hugo 0.153.0 encodes WebP
+in every edition; 0.170.0 made `hugo.IsExtended` return `false` for every
+build, and 0.171.0 made it return `true` and log
+`INFO  deprecated: hugo.IsExtended was deprecated in Hugo v0.171.0`. So on the
+standard edition before 0.170 and on every 0.170 build, a WebP cover lost its
+srcset and a WebP label icon shipped at full size; from 0.171 every page with
+either logs a deprecation that a later Hugo turns into an error. `hugo-latest`
+stayed green throughout: the demo has neither a cover nor a label icon, so no
+build ever ran those lines. The templates now list `webp` unconditionally, and
+`check.sh` builds a fixture site with one of each and fails on a missing
+srcset, an unresized icon, or any warning or deprecation. When a template
+branch depends on the Hugo version, or on site config the demo does not set,
+give it a fixture build.
+
 ## Conventions
 
 - i18n: strings go through `i18n "key" | default "English"`; fill
@@ -460,7 +480,9 @@ promises. All four must hold:
       motion, dates and CJK counts, the header's view transitions, the
       reading progress bar, CJK table cells, og:image size and alt,
       tables on a phone), so the clock that started on 2026-11-30 starts
-      again on its release day. Pure additive releases
+      again on its release day, 2026-12-05. A ninth `fix:` landed that
+      same day (WebP covers and label icons, Pitfall 19), so the earliest
+      1.0.0 date stays 2026-12-19. Pure additive releases
       (new opt-in params with docs + check coverage) and maintenance commits
       (`ci:` / `docs:` / `test:`) do **not** reset it.
 - [ ] **Gallery healthy**: no new red items from the hugoThemesSiteBuilder

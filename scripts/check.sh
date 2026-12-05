@@ -1322,6 +1322,97 @@ then
 fi
 rm -rf "$SG_MONO_TMP"
 
+# WebP images: every Hugo the theme supports encodes WebP (0.153.0 moved the
+# encoder into every edition), so a WebP cover gets a srcset and a WebP label
+# icon is resized. The templates used to ask hugo.IsExtended first, which Hugo
+# 0.170 answers false and 0.171 deprecates, and no build noticed: the demo has
+# neither a cover nor a label icon. This block builds a site that has both and
+# fails on a missing srcset, an unresized icon, or any warning or deprecation
+# the build logs (AGENTS.md Pitfall 19).
+"$SG_PY" - <<'PY'
+import base64, os, pathlib, re, shutil, subprocess, sys, tempfile
+from urllib.parse import urlparse
+
+def fail(why):
+    print(f"check: FAIL — {why}", file=sys.stderr)
+    sys.exit(1)
+
+theme = pathlib.Path(os.environ["SG_THEME_ROOT"]).resolve()
+hugo = shutil.which("hugo") or fail("hugo is not on PATH")
+# A 1600x1000 lossless WebP of one flat colour, 132 bytes.
+webp = base64.b64decode(
+    "UklGRnwAAABXRUJQVlA4THAAAAAvP8b5AA9wKfb3wh9KfP7jAQraNnLu+YN+AHs7ov8TEPzP"
+    "//zP//zP//zP//zP//zP//zP//zP//y/lHOBif/4j//4j//4j//4j//4j//4j//47wuM//mf"
+    "//mf//mf//mf//mf//mf//mf//mf/1sL")
+version = subprocess.run([hugo, "version"], capture_output=True, text=True).stdout.split()
+version = re.sub(r"-[0-9a-f]{40}", "", version[1]) if len(version) > 1 else "hugo"
+
+with tempfile.TemporaryDirectory() as tmp:
+    site = pathlib.Path(tmp)
+    bundle = site / "content" / "posts" / "webp-cover"
+    bundle.mkdir(parents=True)
+    (site / "assets").mkdir()
+    (site / "assets" / "fixture.webp").write_bytes(webp)
+    (bundle / "cover.webp").write_bytes(webp)
+    (site / "hugo.toml").write_text(
+        'baseURL = "https://example.org/"\n'
+        'title = "WebP Check"\n'
+        f'theme = "{theme.name}"\n\n'
+        '[params]\nmainSections = ["posts"]\n\n'
+        '[params.label]\nicon = "fixture.webp"\niconHeight = 30\n', "utf-8")
+    (bundle / "index.md").write_text(
+        '---\ntitle: "WebP Cover"\ndate: 2026-12-05\n'
+        'cover:\n  image: "cover.webp"\n  alt: "A plain test image"\n---\n\n'
+        "A post whose cover is a WebP file in its page bundle.\n", "utf-8")
+    pub = site / "public"
+    r = subprocess.run([hugo, "--logLevel", "info", "--source", str(site),
+                        "--themesDir", str(theme.parent), "--minify",
+                        "--destination", str(pub)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    log = (r.stdout + r.stderr).splitlines()
+    if r.returncode != 0:
+        print("\n".join(log[-20:]), file=sys.stderr)
+        fail("the WebP fixture site did not build")
+    noisy = [l for l in log if re.match(r"(WARN|ERROR|INFO\s+deprecated:)", l)]
+    if noisy:
+        print("\n".join(noisy[:5]), file=sys.stderr)
+        fail(f"the WebP fixture build logged {len(noisy)} warning or deprecation line(s)")
+
+    def on_disk(url):
+        return (pub / urlparse(url).path.lstrip("/")).is_file()
+
+    post = (pub / "posts" / "webp-cover" / "index.html").read_text("utf-8")
+    fig = re.search(r'<figure class="?entry-cover"?>(.*?)</figure>', post, re.S)
+    img = re.search(r"<img\b[^>]*>", fig.group(1)) if fig else None
+    if not img:
+        fail("the WebP fixture post has no cover image")
+    srcset = re.search(r"""\bsrcset=(["'])(.*?)\1""", img.group(0), re.S)
+    if not srcset:
+        fail(f"a WebP cover ships without a srcset: {img.group(0)[:140]}")
+    pairs = [c.split() for c in srcset.group(2).split(",") if c.strip()]
+    widths = [p[-1] for p in pairs]
+    # The fixture is 1600px wide: every theme size fits, then the original.
+    if widths != ["360w", "480w", "720w", "1080w", "1500w", "1600w"]:
+        fail(f"the WebP cover's srcset lists {widths}")
+    for url, _ in pairs[:-1]:
+        if "_hu_" not in url or not url.endswith(".webp") or not on_disk(url):
+            fail(f"a srcset entry is not a resized WebP in the build: {url}")
+
+    logo = re.search(r'accesskey="?h"?[^>]*>\s*(<img\b[^>]*>)', post)
+    if not logo:
+        fail("the WebP fixture page has no label icon")
+    icon = logo.group(1)
+    src = re.search(r'\bsrc="?([^"\s>]+)', icon)
+    width = re.search(r'\bwidth="?(\d+)', icon)
+    if not src or "_hu_" not in src.group(1) or not on_disk(src.group(1)):
+        fail(f"a WebP label icon ships unresized: {icon}")
+    if not width or width.group(1) != "48":
+        fail(f"the resized label icon should be 48px wide at height 30: {icon}")
+
+print(f"check: WebP images — on {version} a WebP cover gets its srcset (360–1500px), "
+      "a WebP label icon is resized to 48×30, and the build logs no warning or deprecation")
+PY
+
 # Font budget: measure what ONE language's page actually loads, and hold the
 # budget to the worst language. The demo is multilingual (en/zh/ja); the SC
 # and JP corpus subsets are scanned from their own language's pages, so a
