@@ -31,7 +31,7 @@ change the rule here before you change its guard.
 | Motion only on request | Entrance motion is written inside `@media (prefers-reduced-motion: no-preference)`. The homepage status line is the only thing that moves by itself: it pauses under the pointer, on focus and with its button, and starts paused under reduced motion. | `smoke.sh` reduced motion, status line pause |
 | Two named exceptions | The seal ripple on hover and the seal eye that follows the pointer stay: taste calls, kept on purpose. Under reduced motion the ripple appears without spreading and the eye holds still; the eye also waits for a fine pointer. | — |
 | Flush left | Body text is never justified. Each footnote number is held to its word with U+2060, and a paragraph holding only ∴ ends its section as the amber mark. | `check.sh` flush left |
-| CJK as written | Dates follow each language (`2026年1月14日`), Chinese and Japanese count characters, and table cells break between characters. A Chinese or Japanese paragraph is one line in the source (Pitfall 16). | `check.sh` dates, CJK line breaks; `smoke.sh` CJK tables |
+| CJK as written | Dates follow each language (`2026年1月14日`), Chinese and Japanese count characters, and table cells break between characters. A Chinese or Japanese paragraph is one line in the source (Pitfall 16). | `check.sh` dates, CJK line breaks; `smoke.sh` tables |
 | Defaults decided | The reading aids are on by default from the theme's `hugo.toml`; a site writes `false` to drop one. `TocOpen` stays off. | zero-config job |
 | The demo tells the truth | The demo's copy states what the CSS does: line-height, alignment, palette. `exampleSite/content/api.md` mirrors `docs/api.md`. | `check.sh` demo copy |
 
@@ -93,8 +93,9 @@ answers 200 with an empty `<main>` still fails, because the page's selector
 is asserted to exist. It also checks the design rules a stylesheet cannot
 prove on its own: the status line pauses, nothing animates under reduced
 motion, the header's view transitions play (Pitfall 17), every rendered size
-is one of the nine steps, the inks keep their roles in both palettes, and
-Chinese and Japanese tables fit a 390px screen. Static output can be green
+is one of the nine steps, the inks keep their roles in both palettes,
+Chinese and Japanese table cells break between characters, and every table
+but the API reference's fits a 390px screen. Static output can be green
 while all of that is broken.
 
 axe is injected from the Python package (`python -m pip install

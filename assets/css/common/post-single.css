@@ -141,9 +141,10 @@
     margin-bottom: var(--content-gap);
 }
 
+/* 单元格不设最小宽度:PaperMod 的 min-width: 80px 让每列至少 80px,
+   列宽本该随内容走;文档页的任务表因此在 390px 的手机上宽出正文栏 7px */
 .post-content table th,
 .post-content table:not(.highlighttable, .highlight table, .gist .highlight) td {
-    min-width: 80px;
     padding: 8px 5px;
     line-height: 1.5;
     border-bottom: 1px solid var(--border);
@@ -153,7 +154,9 @@
     text-align: start;
 }
 
-.post-content table:not(.highlighttable) td code:only-child {
+/* 表格里的行内代码不留左右外边距:单元格已有内边距,
+   4px 外边距只会把一列长标识符再撑宽 8px */
+.post-content table:not(.highlighttable, .highlight table, .gist .highlight) td code {
     margin: auto 0;
 }
 
