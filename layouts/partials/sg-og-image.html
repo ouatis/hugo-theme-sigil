@@ -1,0 +1,34 @@
+{{- /* og:image 的尺寸与替代文本(入参 dict:image 图片资源、path 站内静态路径、alt 替代文本,都可以空)。
+     templates/opengraph.html 在每条 og:image 之后紧接着调用:OGP 把 width/height/alt
+     记到它前面最近的那条 og:image 上,写在别处就不属于任何一张图。
+     尺寸只写读得到的:位图资源取 .Width/.Height,站点 static/ 下的位图用 images.Config 读文件头。
+     外链、SVG,以及主题或模块挂进 static 的文件读不到,就不写,平台抓图时会自己量;写错比不写更糟。
+     替代文本只写主题知道画面内容的:封面的 cover.alt,或自动卡片上排的标题与站名。 */ -}}
+{{- $w := 0 }}
+{{- $h := 0 }}
+{{- with .image }}
+  {{- if in (slice "jpeg" "png" "gif" "webp") .MediaType.SubType }}
+    {{- $w = .Width }}
+    {{- $h = .Height }}
+  {{- end }}
+{{- else }}
+  {{- with .path }}
+    {{- $u := urls.Parse . }}
+    {{- $file := path.Join "static" $u.Path }}
+    {{- if and (not $u.Scheme) (in (slice ".jpg" ".jpeg" ".png" ".gif" ".webp") (lower (path.Ext $file))) (os.FileExists $file) }}
+      {{- with images.Config $file }}
+        {{- $w = .Width }}
+        {{- $h = .Height }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if and $w $h }}
+<meta property="og:image:width" content="{{ $w }}">
+<meta property="og:image:height" content="{{ $h }}">
+{{- end }}
+{{- with .alt }}
+  {{- with plainify . }}
+<meta property="og:image:alt" content="{{ . }}">
+  {{- end }}
+{{- end }}

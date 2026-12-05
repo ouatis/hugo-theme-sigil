@@ -35,16 +35,20 @@
   <meta property="og:type" content="website">
 {{- end }}
 
+{{- /* 每条 og:image 之后紧跟它自己的尺寸与替代文本,见 sg-og-image.html */ -}}
 {{- if .Params.cover.image -}}
   {{- if (ne .Params.cover.relative true) }}
     <meta property="og:image" content="{{ .Params.cover.image | absURL }}">
+    {{- partial "sg-og-image.html" (dict "path" .Params.cover.image "alt" .Params.cover.alt) }}
   {{- else}}
     <meta property="og:image" content="{{ (path.Join .RelPermalink .Params.cover.image ) | absURL }}">
+    {{- partial "sg-og-image.html" (dict "image" (.Resources.GetMatch .Params.cover.image) "alt" .Params.cover.alt) }}
   {{- end}}
 {{- else }}
   {{- with partial "templates/_funcs/get-page-images" . }}
     {{- range . | first 6 }}
       <meta property="og:image" content="{{ .Permalink }}">
+      {{- partial "sg-og-image.html" (dict "image" .Image "path" .Path "alt" .Alt) }}
     {{- end }}
   {{- end }}
 {{- end }}

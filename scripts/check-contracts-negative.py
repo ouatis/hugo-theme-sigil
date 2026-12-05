@@ -199,6 +199,34 @@ def design_contracts(code, expect):
             fails("a per-page card in the demo build fails", "share", args=(BASE_URL,))
         finally:
             os.remove(stray)
+        size_meta = r'<meta property="?og:image:(?:width|height)"? content="?\d+"?>\s*'
+
+        # 52. the size printed ahead of the image, as 0.14 did
+        def size_first(s):
+            s, n = re.subn(size_meta, "", s)
+            assert n == 2, "expected one og:image width and height on the homepage"
+            return s.replace("<title>", '<meta property="og:image:width" content="1200">'
+                             '<meta property="og:image:height" content="630"><title>', 1)
+        with mutated(pub("index.html"), size_first):
+            fails("a size ahead of its og:image fails", "share", args=(BASE_URL,))
+        # 53. a size that is not the file's
+        with mutated(pub("index.html"),
+                     lambda s: re.sub(r'(og:image:width"? content="?)1200', r"\g<1>1201", s, count=1)):
+            fails("og:image:width that is not the file's fails", "share", args=(BASE_URL,))
+
+        def with_alt(alt):
+            return lambda s: re.sub(r'<meta property="?og:image:height"? content="?630"?>',
+                                    lambda m: m.group(0) + '<meta property="og:image:alt" '
+                                    'content="%s">' % alt, s, count=1)
+        # 54. the old alt, built from a description the demo never sets
+        with mutated(pub("index.html"), with_alt("SIGIL — ")):
+            fails("og:image:alt with an empty part fails", "share", args=(BASE_URL,))
+        # 55. any alt on the site share image: the config never says what it shows
+        with mutated(pub("index.html"), with_alt("The SIGIL share card")):
+            fails("alt on the site share image fails", "share", args=(BASE_URL,))
+        # 56. the size left out although the file is in the build
+        with mutated(pub("index.html"), lambda s: re.sub(size_meta, "", s)):
+            fails("og:image without its size fails", "share", args=(BASE_URL,))
 
         print("demo copy block")
         passes("copy")
@@ -256,6 +284,18 @@ def design_contracts(code, expect):
                                   "index.html"),
                      lambda s: s.replace("og/base_hu_", "og/static_")):
             fails("card no longer drawn fails", "ogcard", env={"SG_OG_LOG": og_log})
+        card_page = os.path.join(tmp, "public-ogcard-check", "posts", "what-can-change",
+                                 "index.html")
+        # 57. the card's alt no longer reads the words drawn on it
+        with mutated(card_page,
+                     lambda s: re.sub(r'(og:image:alt"? content=)(?:"[^"]*"|[^\s>]+)',
+                                      lambda m: m.group(1) + '"SIGIL — "', s, count=1)):
+            fails("card alt that is not the card's words fails", "ogcard",
+                  env={"SG_OG_LOG": og_log})
+        # 58. the card claims a size it does not have
+        with mutated(card_page,
+                     lambda s: re.sub(r'(og:image:width"? content="?)1200', r"\g<1>1201", s, count=1)):
+            fails("card size that is not the card's fails", "ogcard", env={"SG_OG_LOG": og_log})
 
 
 def main():

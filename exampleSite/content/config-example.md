@@ -99,6 +99,11 @@ links it:
   images = ["og-card.png"]   # static/og-card.png
 ```
 
+After each image the theme writes its pixel size when it can read the file (a
+bundled image, or one in the site's `static/`) and an alt text only from
+`cover.alt`. The site's share image gets no alt, since nothing in the config
+says what it shows.
+
 `ogAutoCard` and `ogCardFont`, which drew a card per page at build time, are
 deprecated since 0.15.0 and go in 1.0.0.
 

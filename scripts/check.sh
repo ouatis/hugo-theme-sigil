@@ -505,8 +505,14 @@ deprecated_cleanup
 # twitter:image at the site's images entry, under the demo's subpath, and the
 # demo build draws no per-page card (ogAutoCard is deprecated; the demo
 # dropped it). Patterns are quote-agnostic: --minify strips attribute quotes.
+# OGP files og:image:width, :height and :alt under the og:image before them,
+# so each must follow its own image. Until 0.15.0 extend_head.html printed
+# all three ahead of every og:image, as 1200×630 with the alt "SIGIL — ",
+# whatever the page shared. A size is now the file's own pixel size, and the
+# site share image carries no alt: nothing in the config says what it shows.
 "$SG_PY" - "$CHECK_BASE_URL" <<'PY'
 import glob
+import os
 import re
 import struct
 import sys
@@ -539,13 +545,81 @@ for page in pages:
 cards = [p for p in glob.glob("public/**/*base_hu_*", recursive=True)]
 if cards:
     fail(f"the demo build still draws per-page OG cards: {cards[:3]}")
+META = re.compile(r'<meta property="?(og:image(?::\w+)?)"? content=(?:"([^"]*)"|([^\s>]+))')
+
+
+def pixel_size(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", data[16:24])
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return struct.unpack("<HH", data[6:10])
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data) and data[i] == 0xFF:
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                return w, h
+            i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+    return None
+
+
+tags = 0
+for page in sorted(glob.glob("public/**/*.html", recursive=True)):
+    html = open(page, encoding="utf-8").read()
+    images = []
+    for m in META.finditer(html):
+        prop = m.group(1)
+        value = m.group(2) if m.group(2) is not None else m.group(3)
+        if prop == "og:image":
+            images.append({"url": value})
+            continue
+        if not images:
+            fail(f"{page}: {prop} comes before any og:image, so it describes no image")
+        key = prop.split(":", 2)[2]
+        if key in images[-1]:
+            fail(f"{page}: one og:image carries two {prop}")
+        images[-1][key] = value
+    for img in images:
+        tags += 1
+        url = img["url"]
+        alt = img.get("alt")
+        if alt is not None and (not alt.strip() or alt.strip()[0] == "—" or alt.strip()[-1] == "—"):
+            fail(f"{page}: og:image:alt {alt!r} has an empty part")
+        if url == want and alt is not None:
+            fail(f"{page}: the site share image carries the alt {alt!r}, but the config "
+                 "never says what the image shows")
+        if ("width" in img) != ("height" in img):
+            fail(f"{page}: og:image {url} has a width or a height, not both")
+        local = os.path.join("public", url[len(sys.argv[1]):]) if url.startswith(sys.argv[1]) else ""
+        if not (local and os.path.isfile(local)):
+            if "width" in img:
+                fail(f"{page}: og:image {url} claims {img['width']}×{img['height']}, "
+                     "but the build holds no such file to measure")
+            continue
+        size = pixel_size(local)
+        if size is None:
+            continue  # SVG or WebP: a format this check does not measure
+        if "width" not in img:
+            fail(f"{page}: og:image {url} gives no size, though the build holds the "
+                 f"file ({size[0]}×{size[1]})")
+        if (int(img["width"]), int(img["height"])) != tuple(size):
+            fail(f"{page}: og:image {url} claims {img['width']}×{img['height']}; "
+                 f"the file is {size[0]}×{size[1]}")
+if tags < len(pages):
+    fail(f"only {tags} og:image tags in the build; the check measured too little")
 print(f"check: share image — {len(pages)} pages without an image of their own "
-      f"point og:image and twitter:image at {want}")
+      f"point og:image and twitter:image at {want}; {tags} og:image tags each carry "
+      "their file's true size right after them, and the site image claims no alt")
 PY
 
 # The deprecated card still draws until 1.0.0: with ogAutoCard and ogCardFont
 # set and the share image taken out, a page without a cover gets its own card,
-# and the build warns once for each of the two params.
+# and the build warns once for each of the two params. The card's og:image is
+# followed by its pixel size and an alt that reads what the card shows: the
+# title and the site name, or the site name alone on the homepage.
 "$SG_PY" - <<'PY'
 s = open("hugo.toml", encoding="utf-8").read()
 line = '  images = ["og-card.png"]\n'
@@ -563,6 +637,7 @@ fi
 if ! SG_OG_LOG="$og_log" "$SG_PY" - <<'PY'
 import os
 import re
+import struct
 import sys
 
 
@@ -585,7 +660,31 @@ for line in warns:
 html = open("public-ogcard-check/posts/what-can-change/index.html", encoding="utf-8").read()
 if not re.search(r"og:image[^>]*og/base_hu_", html):
     fail("ogAutoCard stopped drawing the card before 1.0.0 (no og/base_hu_ og:image on what-can-change)")
-print("check: deprecated OG card — still drawn until 1.0.0, one warning each for ogAutoCard and ogCardFont")
+from html import unescape
+
+META = re.compile(r'<meta property="?(og:[a-z_]+(?::\w+)?)"? content=(?:"([^"]*)"|([^\s>]+))')
+for page in ("index.html", "posts/what-can-change/index.html", "zh-cn/posts/what-can-change/index.html"):
+    text = open(os.path.join("public-ogcard-check", page), encoding="utf-8").read()
+    metas = [(m.group(1), unescape(m.group(2) if m.group(2) is not None else m.group(3)))
+             for m in META.finditer(text)]
+    found = dict(metas)
+    images = [i for i, (prop, _) in enumerate(metas) if prop == "og:image"]
+    if len(images) != 1:
+        fail(f"{page} should share exactly one card, found {len(images)} og:image tags")
+    after = metas[images[0] + 1:images[0] + 4]
+    card = re.search(r"(og/base_hu_[^/]+\.png)$", metas[images[0]][1])
+    if not card:
+        fail(f"{page} shares {metas[images[0]][1]}, not a drawn card")
+    with open(os.path.join("public-ogcard-check", card.group(1)), "rb") as f:
+        head = f.read(24)
+    size = tuple(str(n) for n in struct.unpack(">II", head[16:24]))
+    title, site = found.get("og:title", ""), found.get("og:site_name", "")
+    alt = site if title == site else f"{title} — {site}"
+    want = [("og:image:width", size[0]), ("og:image:height", size[1]), ("og:image:alt", alt)]
+    if after != want:
+        fail(f"{page}: the card should be followed by {want}; found {after}")
+print("check: deprecated OG card — still drawn until 1.0.0, one warning each for ogAutoCard and "
+      "ogCardFont; each card carries its size and the words drawn on it as alt")
 PY
 then
     ogcard_cleanup

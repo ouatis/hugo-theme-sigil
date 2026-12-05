@@ -23,10 +23,15 @@
      0.15.0 起弃用,1.0.0 连同 og_card.html 与 assets/og/ 一起删除 */ -}}
 {{- if and (not $imgParams) (not $imgs) (.Param "ogAutoCard") }}
   {{- with partial "og_card.html" . }}
+    {{- /* 替代文本就是卡片上排的字:标题与站名(首页标题即站名,只写一次) */ -}}
+    {{- $siteName := site.Title | plainify | htmlUnescape }}
+    {{- $alt := $.Title | plainify | htmlUnescape }}
+    {{- if ne $alt $siteName }}{{ $alt = printf "%s — %s" $alt $siteName }}{{ end }}
     {{- $imgs = $imgs | append (dict
       "Image" .
       "RelPermalink" .RelPermalink
-      "Permalink" .Permalink) }}
+      "Permalink" .Permalink
+      "Alt" $alt) }}
   {{- end }}
 {{- end }}
 {{/* Parse page's images parameter. */}}
@@ -42,9 +47,11 @@
         "RelPermalink" .RelPermalink
         "Permalink" .Permalink) }}
     {{- else }}
+      {{- /* Path:站内静态文件的原路径,sg-og-image.html 凭它读图片尺寸 */ -}}
       {{- $imgs = $imgs | append (dict
         "RelPermalink" (relURL $img)
         "Permalink" (absURL $img)
+        "Path" $img
       ) }}
     {{- end }}
   {{- else }}

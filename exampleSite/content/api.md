@@ -62,11 +62,12 @@ Anything **not** listed here is internal and may change without notice.
 `editPost.*`, `socialIcons`, `schema.*`, `analytics.*`, `footer.hideCopyright`,
 `comments`.
 
-These behave as in upstream PaperMod, with four deviations:
+These behave as in upstream PaperMod, with five deviations:
 
 - `ShowToc`, `ShowReadingTime`, `ShowWordCount`, `ShowBreadCrumbs`, `ShowCodeCopyButtons`, `ShowPostNavLinks` and `hideSummary` are on by default: the theme's own `hugo.toml` sets them, so a site with no `[params]` gets the reading aids. Set one to `false` to turn it off. `TocOpen` stays off.
 - `ShowReadingTime` and `ShowWordCount` count each Han or kana character as one, plus the words around them, so Chinese and Japanese posts are measured without the site setting `hasCJKLanguage`. A page with no Han or kana shows Hugo's own `.WordCount`. Reading time assumes 300 characters or 160 words a minute.
 - With `DateFormat` unset, Chinese and Japanese pages print dates as `2026年1月14日` and Korean pages as `2026년 1월 14일`; other languages get Hugo's `:date_long` for the site locale. Hovering the date shows `2026-01-14`.
+- `cover.alt` is also the alt text of the page's `og:image`, and every `og:image` is followed by the image's pixel size when the theme can read the file (a bundled image, or one in the site's `static/`). The site's `images` entry gets its size but no alt, since nothing says what it shows.
 - With `[params.giscus]` configured, the `comments` switch renders the theme's built-in giscus block (off by default, zero requests otherwise); front matter `comments: false` opts a page out.
 
 ### Deprecated
