@@ -453,10 +453,11 @@ promises. All four must hold:
 - [ ] **Two weeks without a regression**, counted from the day 0.15.0 is
       released: Demo / Install modes / Compatibility stay green and no
       `fix:` commit lands on `main`. A regression resets the clock from its
-      fix. 0.15.0 carries six `fix:` commits (the status line, reduced
+      fix. 0.15.0 carries eight `fix:` commits (the status line, reduced
       motion, dates and CJK counts, the header's view transitions, the
-      reading progress bar, CJK tables), so the clock that started on
-      2026-11-30 starts again on its release day. Pure additive releases
+      reading progress bar, CJK table cells, og:image size and alt,
+      tables on a phone), so the clock that started on 2026-11-30 starts
+      again on its release day. Pure additive releases
       (new opt-in params with docs + check coverage) and maintenance commits
       (`ci:` / `docs:` / `test:`) do **not** reset it.
 - [ ] **Gallery healthy**: no new red items from the hugoThemesSiteBuilder
