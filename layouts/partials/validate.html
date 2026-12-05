@@ -62,22 +62,8 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* ogCardFont:卡片字体文件存在性;CJK 站点缺配时标题会成豆腐块,
-       这是最容易踩的静默陷阱(内附字体只覆盖拉丁字母) */ -}}
-{{- with site.Params.ogCardFont -}}
-    {{- $ok := false -}}
-    {{- with resources.Get . -}}{{- $ok = true -}}{{- end -}}
-    {{- if not $ok -}}{{- with index $staticFiles (path.Base .) -}}{{- $ok = true -}}{{- end -}}{{- end -}}
-    {{- if not $ok -}}
-        {{- warnf (printf "[sigil] ogCardFont 指向的文件不存在: %s —— 卡片标题将回落内附拉丁字体" .) -}}
-    {{- end -}}
-{{- end -}}
-{{- if and site.Params.ogAutoCard (not site.Params.ogCardFont) (or (strings.HasPrefix site.Language.Lang "zh") (eq site.Language.Lang "ja")) -}}
-    {{- warnf "[sigil] ogAutoCard 已启用但未配 ogCardFont —— 内附卡片字体仅覆盖拉丁字母,中日文标题会渲染成豆腐块" -}}
-{{- end -}}
-
 {{- /* 布尔参数:字符串 "false" 也是真值,写错类型会被静默当成开启 */ -}}
-{{- range slice "math" "mermaid" "lightbox" "ogAutoCard" -}}
+{{- range slice "math" "mermaid" "lightbox" -}}
     {{- $key := . -}}
     {{- with index site.Params $key -}}
         {{- if ne (printf "%T" .) "bool" -}}
@@ -112,21 +98,5 @@
         {{- if eq $engines 0 -}}
             {{- warnf "[sigil] analytics 已配置但未含任何可识别的引擎(plausible/umami/goatcounter/fathom/google)" -}}
         {{- end -}}
-    {{- end -}}
-{{- end -}}
-
-{{- /* 弃用参数:站点设了就警告一次,1.0.0 删除。用 warnidf 而不是 warnf,
-       站点一时改不了可以把警告里给出的 ID 写进 ignoreLogs。
-       profileMode 与 disableSpecial1stPost 只在 PaperMod 的首页分支
-       (_default/list.html)里读;SIGIL 的首页是 layouts/index.html,这两项从未生效。
-       ogAutoCard 与 ogCardFont 在 1.0.0 之前照常排卡片,只是多这一条提醒 */ -}}
-{{- range $d := slice
-        (slice "profileMode" "首页由 layouts/index.html 排版,不读这一项,设了也从未生效")
-        (slice "disableSpecial1stPost" "SIGIL 的首页不单独排第一篇,设了也从未生效")
-        (slice "ogAutoCard" "在此之前照常排卡片;改用 params.images 指一张全站分享图,单页用 front matter 的 images 或 cover.image")
-        (slice "ogCardFont" "只给 ogAutoCard 排卡片标题,随它一起删除") -}}
-    {{- $key := index $d 0 -}}
-    {{- if isset site.Params (lower $key) -}}
-        {{- warnidf (printf "sigil-deprecated-%s" (lower $key)) "[sigil] %s 自 0.15.0 起弃用,1.0.0 删除:%s" $key (index $d 1) -}}
     {{- end -}}
 {{- end -}}

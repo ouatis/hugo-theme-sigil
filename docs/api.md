@@ -61,18 +61,6 @@ These behave as in upstream PaperMod, with five deviations:
 - `cover.alt` is also the alt text of the page's `og:image`, and every `og:image` is followed by the image's pixel size when the theme can read the file (a bundled image, or one in the site's `static/`). The site's `images` entry gets its size but no alt, since nothing says what it shows.
 - With `[params.giscus]` configured, the `comments` switch renders the theme's built-in giscus block (off by default, zero requests otherwise); front matter `comments: false` opts a page out.
 
-### Deprecated
-
-These are accepted until 1.0.0, which removes them. A site that sets one gets a
-build warning naming it; putting the warning ID in `ignoreLogs` silences it.
-
-| Param | Deprecated in | Warning ID | Instead |
-| --- | --- | --- | --- |
-| `profileMode.*` | 0.15.0 | `sigil-deprecated-profilemode` | Never took effect: the homepage is `layouts/index.html`, which does not read it. `sgKicker`, `sgHomeTitle`, `sgSealImage` and `homeInfoParams.content` set the homepage |
-| `disableSpecial1stPost` | 0.15.0 | `sigil-deprecated-disablespecial1stpost` | Never took effect: the homepage does not set its first post apart. Nothing replaces it |
-| `ogAutoCard` | 0.15.0 | `sigil-deprecated-ogautocard` | Still draws a card per page until 1.0.0. Put one share image in `images`; a page sets its own with front matter `images` or `cover.image` |
-| `ogCardFont` | 0.15.0 | `sigil-deprecated-ogcardfont` | Only `ogAutoCard` reads it, so it goes with it |
-
 ## Front-matter params
 
 `hiddenInHomeList` (exclude a post from the homepage list),

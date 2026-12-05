@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # One-shot verification for agents and CI: clear caches, build exampleSite
 # with --minify, then assert the artifacts that matter. Clean exit = green.
-# resources/ goes first: Hugo's processed-image cache does not key on
-# images.Text font bytes, so a stale cache produces lying green builds.
+# resources/ goes first, so no image comes from an earlier run's cache
+# (AGENTS.md Pitfall 1 is why that matters).
 set -euo pipefail
 
 # Remember the theme root before cd'ing away: assertions below read theme
@@ -420,91 +420,9 @@ then
 fi
 rm -rf public-fulltext-check hugo.fulltext-check.toml
 
-# Deprecated params: a site that sets one gets one build warning per param,
-# under an ID that ignoreLogs silences, and nothing else changes.
-# profileMode.* and disableSpecial1stPost only steer PaperMod's homepage branch
-# in _default/list.html. SIGIL's homepage is layouts/index.html, so with both set
-# every homepage must come out byte for byte as the demo builds it.
-"$SG_PY" - <<'PY'
-s = open("hugo.toml", encoding="utf-8").read()
-assert "\n[params]\n" in s, "demo config lost its [params] table"
-loud = s.replace("\n[params]\n", "\n[params]\n"
-                 "disableSpecial1stPost = true\n"
-                 'profileMode = { enabled = true, title = "never shown" }\n', 1)
-ids = ["sigil-deprecated-disablespecial1stpost", "sigil-deprecated-profilemode"]
-quiet = "ignoreLogs = [" + ", ".join("'%s'" % i for i in ids) + "]\n" + loud
-for name, text in (("hugo.deprecated-check.toml", loud), ("hugo.deprecated-quiet-check.toml", quiet)):
-    open(name, "w", encoding="utf-8", newline="").write(text)
-PY
-deprecated_cleanup() {
-    rm -rf public-deprecated-check public-deprecated-quiet-check \
-        hugo.deprecated-check.toml hugo.deprecated-quiet-check.toml
-}
-deprecated_build() {
-    hugo --logLevel info --themesDir ../.. --minify --baseURL "$CHECK_BASE_URL" \
-        --config "$1" --destination "$2" 2>&1
-}
-if ! loud_log="$(deprecated_build hugo.deprecated-check.toml public-deprecated-check)"; then
-    printf '%s\n' "$loud_log" >&2
-    deprecated_cleanup
-    fail "overlay build failed (deprecated params set)"
-fi
-if ! quiet_log="$(deprecated_build hugo.deprecated-quiet-check.toml public-deprecated-quiet-check)"; then
-    printf '%s\n' "$quiet_log" >&2
-    deprecated_cleanup
-    fail "overlay build failed (deprecated params set, their warnings in ignoreLogs)"
-fi
-if ! SG_LOUD_LOG="$loud_log" SG_QUIET_LOG="$quiet_log" "$SG_PY" - <<'PY'
-import os
-import re
-import sys
-
-
-def fail(why):
-    print(f"check: FAIL — {why}", file=sys.stderr)
-    sys.exit(1)
-
-
-expected = {
-    "sigil-deprecated-disablespecial1stpost": "disableSpecial1stPost",
-    "sigil-deprecated-profilemode": "profileMode",
-}
-NOISY = re.compile(r"(WARN|ERROR|INFO\s+deprecated:)")
-loud = os.environ["SG_LOUD_LOG"].splitlines()
-quiet = os.environ["SG_QUIET_LOG"].splitlines()
-warns = [line for line in loud if NOISY.match(line)]
-ids = re.findall(r"ignoreLogs = \['([^']+)'\]", "\n".join(loud))
-if sorted(ids) != sorted(expected):
-    fail(f"a site that sets the deprecated params should be warned once per param under "
-         f"{sorted(expected)}; the build printed {ids}")
-if len(warns) != len(expected):
-    fail("the build with deprecated params printed other warnings as well:\n  "
-         + "\n  ".join(warns))
-for line in warns:
-    if not any(f"] {name} " in line for name in expected.values()) or "1.0.0" not in line:
-        fail(f"a deprecation warning should name its param and the release that removes it: {line!r}")
-still = [line for line in quiet if NOISY.match(line)]
-if still:
-    fail("ignoreLogs did not silence the deprecation warnings:\n  " + "\n  ".join(still))
-for home in ("index.html", "zh-cn/index.html", "ja/index.html"):
-    with open(os.path.join("public", home), "rb") as a, \
-            open(os.path.join("public-deprecated-check", home), "rb") as b:
-        if a.read() != b.read():
-            fail(f"{home} changed with profileMode and disableSpecial1stPost set; "
-                 "docs/api.md says neither ever took effect")
-print(f"check: deprecated params — {len(expected)} warn once each under an ignoreLogs ID, "
-      "ignoreLogs silences them, the homepages do not change")
-PY
-then
-    deprecated_cleanup
-    fail "deprecated params contract violated"
-fi
-deprecated_cleanup
-
 # Share image: a page with no image of its own points og:image and
-# twitter:image at the site's images entry, under the demo's subpath, and the
-# demo build draws no per-page card (ogAutoCard is deprecated; the demo
-# dropped it). Patterns are quote-agnostic: --minify strips attribute quotes.
+# twitter:image at the site's images entry, under the demo's subpath.
+# Patterns are quote-agnostic: --minify strips attribute quotes.
 # OGP files og:image:width, :height and :alt under the og:image before them,
 # so each must follow its own image. Until 0.15.0 extend_head.html printed
 # all three ahead of every og:image, as 1200×630 with the alt "SIGIL — ",
@@ -542,9 +460,6 @@ for page in pages:
         if got != want:
             fail(f"{page} sets {prop} to {got!r}; a page without its own image should "
                  f"get the site share image {want}")
-cards = [p for p in glob.glob("public/**/*base_hu_*", recursive=True)]
-if cards:
-    fail(f"the demo build still draws per-page OG cards: {cards[:3]}")
 META = re.compile(r'<meta property="?(og:image(?::\w+)?)"? content=(?:"([^"]*)"|([^\s>]+))')
 
 
@@ -614,83 +529,6 @@ print(f"check: share image — {len(pages)} pages without an image of their own 
       f"point og:image and twitter:image at {want}; {tags} og:image tags each carry "
       "their file's true size right after them, and the site image claims no alt")
 PY
-
-# The deprecated card still draws until 1.0.0: with ogAutoCard and ogCardFont
-# set and the share image taken out, a page without a cover gets its own card,
-# and the build warns once for each of the two params. The card's og:image is
-# followed by its pixel size and an alt that reads what the card shows: the
-# title and the site name, or the site name alone on the homepage.
-"$SG_PY" - <<'PY'
-s = open("hugo.toml", encoding="utf-8").read()
-line = '  images = ["og-card.png"]\n'
-assert s.count(line) == 1, "demo config lost its share image line"
-s = s.replace(line, '  ogAutoCard = true\n  ogCardFont = "og/plex-serif-cjk-subset.ttf"\n', 1)
-open("hugo.ogcard-check.toml", "w", encoding="utf-8", newline="").write(s)
-PY
-ogcard_cleanup() { rm -rf public-ogcard-check hugo.ogcard-check.toml; }
-if ! og_log="$(hugo --logLevel info --themesDir ../.. --minify --baseURL "$CHECK_BASE_URL" \
-        --config hugo.ogcard-check.toml --destination public-ogcard-check 2>&1)"; then
-    printf '%s\n' "$og_log" >&2
-    ogcard_cleanup
-    fail "overlay build failed (ogAutoCard and ogCardFont set)"
-fi
-if ! SG_OG_LOG="$og_log" "$SG_PY" - <<'PY'
-import os
-import re
-import struct
-import sys
-
-
-def fail(why):
-    print(f"check: FAIL — {why}", file=sys.stderr)
-    sys.exit(1)
-
-
-expected = {"sigil-deprecated-ogautocard": "ogAutoCard",
-            "sigil-deprecated-ogcardfont": "ogCardFont"}
-log = os.environ["SG_OG_LOG"]
-warns = [line for line in log.splitlines() if re.match(r"(WARN|ERROR|INFO\s+deprecated:)", line)]
-ids = re.findall(r"ignoreLogs = \['([^']+)'\]", log)
-if sorted(ids) != sorted(expected) or len(warns) != len(expected):
-    fail(f"with ogAutoCard and ogCardFont set the build should warn once for each under "
-         f"{sorted(expected)}; it printed {ids} and:\n  " + "\n  ".join(warns))
-for line in warns:
-    if not any(f"] {name} " in line for name in expected.values()) or "1.0.0" not in line:
-        fail(f"a deprecation warning should name its param and the release that removes it: {line!r}")
-html = open("public-ogcard-check/posts/what-can-change/index.html", encoding="utf-8").read()
-if not re.search(r"og:image[^>]*og/base_hu_", html):
-    fail("ogAutoCard stopped drawing the card before 1.0.0 (no og/base_hu_ og:image on what-can-change)")
-from html import unescape
-
-META = re.compile(r'<meta property="?(og:[a-z_]+(?::\w+)?)"? content=(?:"([^"]*)"|([^\s>]+))')
-for page in ("index.html", "posts/what-can-change/index.html", "zh-cn/posts/what-can-change/index.html"):
-    text = open(os.path.join("public-ogcard-check", page), encoding="utf-8").read()
-    metas = [(m.group(1), unescape(m.group(2) if m.group(2) is not None else m.group(3)))
-             for m in META.finditer(text)]
-    found = dict(metas)
-    images = [i for i, (prop, _) in enumerate(metas) if prop == "og:image"]
-    if len(images) != 1:
-        fail(f"{page} should share exactly one card, found {len(images)} og:image tags")
-    after = metas[images[0] + 1:images[0] + 4]
-    card = re.search(r"(og/base_hu_[^/]+\.png)$", metas[images[0]][1])
-    if not card:
-        fail(f"{page} shares {metas[images[0]][1]}, not a drawn card")
-    with open(os.path.join("public-ogcard-check", card.group(1)), "rb") as f:
-        head = f.read(24)
-    size = tuple(str(n) for n in struct.unpack(">II", head[16:24]))
-    title, site = found.get("og:title", ""), found.get("og:site_name", "")
-    alt = site if title == site else f"{title} — {site}"
-    want = [("og:image:width", size[0]), ("og:image:height", size[1]), ("og:image:alt", alt)]
-    if after != want:
-        fail(f"{page}: the card should be followed by {want}; found {after}")
-print("check: deprecated OG card — still drawn until 1.0.0, one warning each for ogAutoCard and "
-      "ogCardFont; each card carries its size and the words drawn on it as alt")
-PY
-then
-    ogcard_cleanup
-    fail "deprecated OG card contract violated"
-fi
-ogcard_cleanup
 
 # door marker: the render hook tags external links only.
 # what-can-change carries the quote post and links out to Wikiquote; it is also

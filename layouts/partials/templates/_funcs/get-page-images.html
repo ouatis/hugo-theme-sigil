@@ -18,22 +18,6 @@
     {{- $imgParams = first 1 . }}
   {{- end }}
 {{- end }}
-{{- /* OG 自动卡片:站点/页面开 ogAutoCard 且无任何图像来源时,
-     构建期排一张 1200×630 的文学卡片(标题+站名,纸底∴)。
-     0.15.0 起弃用,1.0.0 连同 og_card.html 与 assets/og/ 一起删除 */ -}}
-{{- if and (not $imgParams) (not $imgs) (.Param "ogAutoCard") }}
-  {{- with partial "og_card.html" . }}
-    {{- /* 替代文本就是卡片上排的字:标题与站名(首页标题即站名,只写一次) */ -}}
-    {{- $siteName := site.Title | plainify | htmlUnescape }}
-    {{- $alt := $.Title | plainify | htmlUnescape }}
-    {{- if ne $alt $siteName }}{{ $alt = printf "%s — %s" $alt $siteName }}{{ end }}
-    {{- $imgs = $imgs | append (dict
-      "Image" .
-      "RelPermalink" .RelPermalink
-      "Permalink" .Permalink
-      "Alt" $alt) }}
-  {{- end }}
-{{- end }}
 {{/* Parse page's images parameter. */}}
 {{- range $imgParams }}
   {{- $img := . }}

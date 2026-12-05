@@ -139,10 +139,8 @@ uses one separator; a post's date and count read the same in its meta line,
 its JSON-LD and the archive; no line break between two Han or kana characters,
 or beside fullwidth punctuation, renders as a space; a page without an image of
 its own shares `og-card.png` under the demo's subpath; the demo's copy matches
-`sigil.css` and its `api.md` mirror matches `docs/api.md`; and each deprecated
-param warns once, under an ID that `ignoreLogs` silences, without changing the
-output. The negative suite breaks each of these on a copy and expects a
-failure.
+`sigil.css`; and its `api.md` mirror matches `docs/api.md`. The negative suite
+breaks each of these on a copy and expects a failure.
 
 Environment: Hugo 0.166 is the floor (`theme.toml`'s `min_version`) and what
 `build` runs; `hugo-latest` resolves `"latest"` on every run so upstream Hugo
@@ -171,7 +169,7 @@ Five workflows, each carrying a different half of "works":
 | `install-modes.yml` | submodule / module | main only | a clean install renders (they clone this repo by URL, so on a PR they would test main) |
 | `install-modes.yml` | resource-integrity | push main / PR | every committed CSS `@import` target exists in the checkout |
 | `compatibility.yml` | zero-config | push main / PR / dispatch | a fresh `hugo new site` with only `theme = "hugo-theme-sigil"` and one post renders; with a second post the reading aids show up as theme defaults, and `false` in the site's `[params]` turns each off |
-| `compatibility.yml` | api-contract | push main / PR / dispatch | no identifier frozen in `docs/api.md` disappeared since the committed baseline snapshot; only the snapshot's `retirable` four may leave, in 1.0.0, with their code |
+| `compatibility.yml` | api-contract | push main / PR / dispatch | no identifier frozen in `docs/api.md` disappeared since the committed baseline snapshot; the snapshot's `retirable` four left with their code ahead of 1.0.0, and no other may leave |
 | `workflow-lint.yml` | actionlint | push main / PR | the workflows themselves: event wiring, expressions, `run:` shell |
 
 `zero-config` exists because `exampleSite` cannot answer that question: it
@@ -241,11 +239,13 @@ keep their names.
 ## Pitfalls (each cost a real debugging session)
 
 1. **Hugo's processed-image cache (`resources/_gen`) does not key on
-   `images.Text` font bytes.** After changing any font, `rm -rf resources`
-   before trusting a local pass — stale cache produces green builds that are
-   lies. The downloaded font tarballs have the same failure
-   mode one layer down, which is why `scripts/ci/fonts.sha256` pins their bytes
-   instead of trusting the cache key.
+   `images.Text` font bytes.** The theme no longer draws text on images (its
+   OG cards left with the params deprecated in 0.15.0), but a site that does
+   must `rm -rf resources` after changing a font, or a stale cache produces
+   green builds that are lies; `check.sh` clears it first anyway. The
+   downloaded font tarballs have the same failure mode one layer down, which
+   is why `scripts/ci/fonts.sha256` pins their bytes instead of trusting the
+   cache key.
 2. **pyftsubset output flavor defaults to the input's.** Subsetting a
    `.woff2` into a `.ttf` filename still writes `wOF2` bytes, which Go's
    sfnt parser rejects (`sfnt: invalid font`). Use `--flavor=none`.
@@ -253,8 +253,10 @@ keep their names.
    is a silent no-op, inline `\(...\)` math then gets eaten by markdown.
 4. **Partial names must be full paths** from `partials/`, including the
    `templates/` prefix.
-5. **IBM Plex has no U+2234 (∴) glyph** — the OG card's mark is baked into
-   `assets/og/base.png`; don't try to draw it with `images.Text`.
+5. **IBM Plex has no U+2234 (∴) glyph**, so `images.Text` cannot set ∴ in
+   Plex. The OG card removed for 1.0.0 baked its mark into its base image
+   for that reason; anything the theme draws at build time again needs the
+   same.
 6. **`check.sh` asserts uncommitted `static/fonts/` artifacts** — fresh
    clone: `bash scripts/build-fonts.sh corpus` first; a failed download
    wipes `static/fonts/` (`git checkout -- static/` restores).
@@ -368,10 +370,11 @@ absorb an identifier that just vanished; `--source git` remains for ad-hoc
 comparisons against another ref.
 
 The snapshot also records the one planned exception: `retirable` lists the
-four params deprecated in 0.15.0, which 1.0.0 removes. A retirable identifier
-stays in the `### Deprecated` section while it is documented, and may leave
-`docs/api.md` only together with every mention in `layouts/`, `assets/` and
-`hugo.toml`. Do not add a name to that list to make a red build green.
+four params deprecated in 0.15.0, which left `main` on 2026-12-05 so that
+1.0.0 ships without them. A retirable identifier stays in the `### Deprecated`
+section while it is documented, and may leave `docs/api.md` only once nothing
+in `layouts/`, `assets/` or `hugo.toml` names it, comments included. Do not
+add a name to that list to make a red build green.
 
 ### 15. Hugo logs deprecations at `INFO` first, and parses every dot in a template name
 
@@ -467,10 +470,12 @@ promises. All four must hold:
       from `docs/api.md`; additions are fine (with a doc row each). The only
       exception is the snapshot's `retirable` list (`ogAutoCard`,
       `ogCardFont`, `profileMode.*`, `disableSpecial1stPost`, deprecated in
-      0.15.0): 1.0.0 removes them, each together with its code (Pitfall 14).
+      0.15.0), which left `main` with their code on 2026-12-05 (Pitfall 14).
 - [ ] **Design holds**: every rule under "Design rules" is true of the build
       and its guard passes, and no rule has an exception beyond the two it
       names. A rule changes there, on purpose, before its guard does.
 
-When all four hold: remove the four deprecated params, then tag `v1.0.0`
-(annotated), release notes from the tag message.
+When all four hold: tag `v1.0.0` (annotated) on `main`, release notes from the
+tag message. The four deprecated params already left `main` on 2026-12-05, so
+`main` is the 1.0.0 code; that planned removal does not reset gate ①. A 0.15.x
+patch, if one is ever needed, branches from `v0.15.0`.

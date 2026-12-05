@@ -77,24 +77,13 @@ def mutated(path, change):
         io.open(path, "w", encoding="utf-8", newline="").write(orig)
 
 
-def overlay_build(config, dest):
-    """Build the demo with an overlay config the way check.sh does; return the log."""
-    r = subprocess.run(
-        ["hugo", "--logLevel", "info", "--themesDir", "../..", "--minify",
-         "--baseURL", BASE_URL, "--config", config, "--destination", dest],
-        cwd=os.path.join(REPO, "exampleSite"), stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
-    assert r.returncode == 0, "overlay build failed: " + r.stdout[-400:]
-    return r.stdout
-
-
 def last_error(r):
     lines = r.stderr.strip().splitlines()
     return lines[-1][:110] if lines else ""
 
 
 def design_contracts(code, expect):
-    """The 0.15.0 blocks: dates, type scale, marks, CJK breaks, share image, copy, deprecations."""
+    """The 0.15.0 blocks: dates, type scale, marks, CJK breaks, share image, copy."""
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(PUBLIC, os.path.join(tmp, "public"))
         shutil.copy2(os.path.join(REPO, "exampleSite", "hugo.toml"), os.path.join(tmp, "hugo.toml"))
@@ -191,14 +180,6 @@ def design_contracts(code, expect):
             fails("missing og-card.png fails", "share", args=(BASE_URL,))
         finally:
             os.rename(card + ".off", card)
-        # 42. the build draws a per-page card again
-        stray = pub("og", "base_hu_negative.png")
-        os.makedirs(os.path.dirname(stray), exist_ok=True)
-        open(stray, "wb").close()
-        try:
-            fails("a per-page card in the demo build fails", "share", args=(BASE_URL,))
-        finally:
-            os.remove(stray)
         size_meta = r'<meta property="?og:image:(?:width|height)"? content="?\d+"?>\s*'
 
         # 52. the size printed ahead of the image, as 0.14 did
@@ -243,60 +224,6 @@ def design_contracts(code, expect):
                      lambda s: s.replace("`searchHidden`", "`searchHide`", 1)):
             fails("api.md mirror drift fails", "copy", env=on_copy)
 
-        print("deprecated params block")
-        r = run(code["deprecated-config"], tmp)
-        assert r.returncode == 0, "overlay config writer failed: " + r.stderr[-300:]
-        loud = overlay_build(os.path.join(tmp, "hugo.deprecated-check.toml"),
-                             os.path.join(tmp, "public-deprecated-check"))
-        quiet = overlay_build(os.path.join(tmp, "hugo.deprecated-quiet-check.toml"),
-                              os.path.join(tmp, "public-deprecated-quiet-check"))
-        passes("deprecated", env={"SG_LOUD_LOG": loud, "SG_QUIET_LOG": quiet})
-        no_warn = "\n".join(line for line in loud.splitlines()
-                            if not re.match(r"WARN|ignoreLogs", line))
-        first_warn = next(line for line in loud.splitlines() if line.startswith("WARN"))
-        # 46. the params stop warning
-        fails("deprecated params without warnings fail", "deprecated",
-              env={"SG_LOUD_LOG": no_warn, "SG_QUIET_LOG": quiet})
-        # 47. something else warns as well
-        fails("an unrelated warning fails", "deprecated",
-              env={"SG_LOUD_LOG": loud + "\nWARN  something else", "SG_QUIET_LOG": quiet})
-        # 48. ignoreLogs no longer silences them
-        fails("warnings that ignoreLogs cannot silence fail", "deprecated",
-              env={"SG_LOUD_LOG": loud, "SG_QUIET_LOG": quiet + "\n" + first_warn})
-        # 49. a deprecated param starts changing the homepage
-        with mutated(os.path.join(tmp, "public-deprecated-check", "index.html"),
-                     lambda s: s.replace("<title>", "<title>x", 1)):
-            fails("homepage changed by a deprecated param fails", "deprecated",
-                  env={"SG_LOUD_LOG": loud, "SG_QUIET_LOG": quiet})
-
-        print("deprecated OG card block")
-        r = run(code["ogcard-config"], tmp)
-        assert r.returncode == 0, "overlay config writer failed: " + r.stderr[-300:]
-        og_log = overlay_build(os.path.join(tmp, "hugo.ogcard-check.toml"),
-                               os.path.join(tmp, "public-ogcard-check"))
-        passes("ogcard", env={"SG_OG_LOG": og_log})
-        # 50. the card params stop warning
-        fails("OG card params without warnings fail", "ogcard",
-              env={"SG_OG_LOG": "\n".join(line for line in og_log.splitlines()
-                                          if not re.match(r"WARN|ignoreLogs", line))})
-        # 51. the card stops being drawn before 1.0.0
-        with mutated(os.path.join(tmp, "public-ogcard-check", "posts", "what-can-change",
-                                  "index.html"),
-                     lambda s: s.replace("og/base_hu_", "og/static_")):
-            fails("card no longer drawn fails", "ogcard", env={"SG_OG_LOG": og_log})
-        card_page = os.path.join(tmp, "public-ogcard-check", "posts", "what-can-change",
-                                 "index.html")
-        # 57. the card's alt no longer reads the words drawn on it
-        with mutated(card_page,
-                     lambda s: re.sub(r'(og:image:alt"? content=)(?:"[^"]*"|[^\s>]+)',
-                                      lambda m: m.group(1) + '"SIGIL — "', s, count=1)):
-            fails("card alt that is not the card's words fails", "ogcard",
-                  env={"SG_OG_LOG": og_log})
-        # 58. the card claims a size it does not have
-        with mutated(card_page,
-                     lambda s: re.sub(r'(og:image:width"? content="?)1200', r"\g<1>1201", s, count=1)):
-            fails("card size that is not the card's fails", "ogcard", env={"SG_OG_LOG": og_log})
-
 
 def main():
     feed_code = None
@@ -332,10 +259,6 @@ def main():
         "cjk": "check: CJK line breaks",
         "share": "check: share image",
         "copy": "the demo's own words match the theme",
-        "deprecated-config": "hugo.deprecated-quiet-check.toml",
-        "deprecated": "check: deprecated params",
-        "ogcard-config": "hugo.ogcard-check.toml",
-        "ogcard": "check: deprecated OG card",
     }
     design_code = {}
     for name, marker in markers.items():
