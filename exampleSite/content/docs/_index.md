@@ -21,7 +21,7 @@ SIGIL runs on Hugo ≥ 0.166, either edition, with no build step. Set your
 `baseURL`, pick a `[params]` block from the examples, and write posts in
 Markdown. Out of the box you get Latin typography, sidenotes, search, and
 dark mode; CJK needs the optional font subset
-(`bash scripts/build-fonts.sh corpus`) if you want it to render in real Plex
+(`python3 scripts/build-fonts.py corpus`) if you want it to render in real Plex
 rather than the system fallback.
 
 ## Writing with the features
@@ -43,8 +43,8 @@ lightbox = true  # click-to-enlarge images
   to that language's home. Right-to-left languages (Arabic, Persian, Hebrew,
   Central Kurdish) mirror the whole layout — sidenotes, the floating TOC,
   arrows — when the language declares `direction = "rtl"` in your site config.
-- **Fonts** — `latin` (default, clean checkout), `corpus` (demo CJK, ~200 KB),
-  or `full` (complete SC + JP, ~3 MB). Pick per site, not per page.
+- **Fonts** — `latin` (default, clean checkout), `corpus` (demo SC + JP subsets, ~180 KB worst page),
+  or `full` (complete SC + JP, ~3 MB). Set `sgFonts = "system"` to disable webfonts altogether. Pick per site, not per page.
 
 The [typography sample](../posts/typography/) shows all of this on one page —
 read it to see the result before writing your own.
@@ -118,17 +118,19 @@ inherited PaperMod options and the complete SIGIL surface.
 
 ## Fonts and performance
 
-The theme ships a Latin subset and works without a font build. Run
-`bash scripts/build-fonts.sh corpus` when the demo's CJK should render in IBM
-Plex; the current SC regular and bold corpus is about 200 KB. `full` provides
-complete SC + JP coverage and is about 3 MB on a text-heavy page.
+The theme ships a Latin subset (Regular, Italic, Bold, BoldItalic, single merged
+stylesheet — zero `@import` waterfall) and works without a font build. Set
+`sgFonts = "system"` in `[params]` to skip webfont requests completely, or run
+`python3 scripts/build-fonts.py corpus` when CJK should render in IBM Plex with
+bold-only headings and metric-adjusted fallbacks. `full` provides complete
+SC + JP coverage and is about 3 MB on a text-heavy page.
 
 On the minified demo build, HTML plus CSS stays under 100 KB and JavaScript is
 not loaded from an external runtime. Optional assets load only when requested:
 search is about 18 KB, KaTeX about 300 KB plus fonts, GLightbox about 70 KB,
 and the diagram renderer about 275 KB gzipped.
-The densest demo page loads about 284 KB of bundled fonts in English/Chinese
-and 222 KB in Japanese; the CI budget is 320 KB.
+The densest demo page loads about 180 KB of bundled fonts in English/Chinese
+and 120 KB in Japanese; the CI budget is 400 KB.
 
 ## API Reference
 
@@ -151,8 +153,8 @@ today, nothing to install:
   loads after the theme and wins ties — restyle rules, quiet the chrome, retune
   the palette without forking.
 - **Fonts in CI.** Call the reusable workflow
-  (`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`, `mode` input) and the
-  font subsets arrive as an artifact for your `static/fonts`.
+  (`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`, `mode` / `langs` / `hash` inputs) and the
+  font subsets plus `data/fonts.json` arrive as an artifact for your site.
 - **A series.** Point `sgSeriesFrom` at a curation page whose body list defines
   the reading order; the floating panel appears on every member post.
 - **Per-page opt-ins.** `math`, `mermaid`, `lightbox`, `showRelated`,

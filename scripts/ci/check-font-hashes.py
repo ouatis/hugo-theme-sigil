@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that scripts/ci/fonts.sha256 covers the font packages we download.
 
-scripts/build-fonts.sh pins the IBM Plex tarball bytes by hash before it
+scripts/build-fonts.py pins the IBM Plex tarball bytes by hash before it
 extracts anything, so a restored CI cache, a rewriting proxy, or a
 re-published tarball cannot change what the theme ships. That check is only
 as good as the manifest: a version bump that skips it would leave the
@@ -9,8 +9,8 @@ pipeline failing at download time, deep inside a build log.
 
 This script is the cheap, build-free half:
 
-  * the manifest has an entry for every package build-fonts.sh fetches, at
-    the version build-fonts.sh pins;
+  * the manifest has an entry for every package build-fonts.py fetches, at
+    the version build-fonts.py pins;
   * no other version of those packages is still listed (a bump leaves
     stale lines behind otherwise);
   * every line is well formed and no package is listed twice.
@@ -32,10 +32,11 @@ import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-BUILD_SCRIPT = REPO / "scripts" / "build-fonts.sh"
+BUILD_SCRIPT = REPO / "scripts" / "build-fonts.py"
 MANIFEST = REPO / "scripts" / "ci" / "fonts.sha256"
 
-VERSION_RE = re.compile(r'^IBM_PLEX_VERSION="([^"]+)"$', re.MULTILINE)
+VERSION_RE = re.compile(r'^IBM_PLEX_VERSION\s*=\s*"([^"]+)"$', re.MULTILINE)
+PACKAGES_RE = re.compile(r'^PACKAGES\s*=\s*\(([^)]+)\)', re.MULTILINE | re.DOTALL)
 FETCH_RE = re.compile(r'^\s*fetch_package\s+"([^"]+)"\s*$', re.MULTILINE)
 LOOP_RE = re.compile(
     r"for\s+(\w+)\s+in\s+([^;\n]+);\s*do(.*?)done", re.DOTALL
@@ -58,18 +59,18 @@ def read(path):
 def pinned_version(build_text):
     match = VERSION_RE.search(build_text)
     if not match:
-        die('check-font-hashes: %s has no IBM_PLEX_VERSION="..." line' % BUILD_SCRIPT)
+        die('check-font-hashes: %s has no IBM_PLEX_VERSION = "..." line' % BUILD_SCRIPT)
     return match.group(1)
 
 
 def fetched_packages(build_text):
-    """Packages build-fonts.sh passes to fetch_package(), in first-seen order.
-
-    Handles both `fetch_package "plex-sans"` and the `for pkg in a b c; do
-    fetch_package "$pkg"; done` loop, so renaming the loop variable does not
-    silently produce a bogus package named after the variable.
-    """
+    """Packages pinned in build-fonts.py (or legacy shell build-fonts.sh)."""
     seen = []
+    tuple_match = PACKAGES_RE.search(build_text)
+    if tuple_match:
+        for name in re.findall(r'["\']([^"\']+)["\']', tuple_match.group(1)):
+            if name not in seen:
+                seen.append(name)
     for name in FETCH_RE.findall(build_text):
         if "$" in name:
             continue
@@ -82,7 +83,7 @@ def fetched_packages(build_text):
             if name not in seen:
                 seen.append(name)
     if not seen:
-        die("check-font-hashes: %s never calls fetch_package" % BUILD_SCRIPT)
+        die("check-font-hashes: %s declares no packages" % BUILD_SCRIPT)
     return seen
 
 
@@ -140,8 +141,8 @@ def check(entries, packages, version):
         for name in by_name:
             if stale_re.match(name) and name not in wanted:
                 problems.append(
-                    "%s is stale — build-fonts.sh pins %s, so only %s-%s.tgz belongs here"
-                    % (name, version, package, version)
+                    "%s is stale — %s pins %s, so only %s-%s.tgz belongs here"
+                    % (name, BUILD_SCRIPT.name, version, package, version)
                 )
     return problems
 

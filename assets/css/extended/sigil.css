@@ -17,8 +17,8 @@
     --sg-green: #2f6754;
     --sg-amber-rgb: 208, 168, 92; /* 万事皆三:朱砂·墨绿·琥珀,三色足矣 */
     --sg-surface: #fbfcfa;
-    --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif; /* 正文字族,现值与 --sg-sans 相同 */
-    --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", sans-serif;
+    --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", "IBM Plex Sans Fallback", "IBM Plex Sans SC Fallback", "IBM Plex Sans JP Fallback", sans-serif; /* 正文字族,现值与 --sg-sans 相同 */
+    --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans JP", "IBM Plex Sans Fallback", "IBM Plex Sans SC Fallback", "IBM Plex Sans JP Fallback", sans-serif;
     /* 字阶:九级。桌面以 18 为正文,手机以 17 为正文(见 640px 断点)。
        主题里的 font-size 只取这九个值;SVG 图内文字、KaTeX、代码与打印的 pt 字号除外。 */
     --sg-step--2: 12px; /* meta、标签、页脚、计数、语言切换 */
@@ -35,24 +35,24 @@
 
 /* IBM Plex CJK:语言页面优先对应区域字形,避免日文汉字采用简体字形 */
 html:lang(zh) {
-    --sg-text: "IBM Plex Sans SC", "IBM Plex Sans", sans-serif;
-    --sg-sans: "IBM Plex Sans SC", "IBM Plex Sans", sans-serif;
+    --sg-text: "IBM Plex Sans SC", "IBM Plex Sans", "IBM Plex Sans SC Fallback", "IBM Plex Sans Fallback", sans-serif;
+    --sg-sans: "IBM Plex Sans SC", "IBM Plex Sans", "IBM Plex Sans SC Fallback", "IBM Plex Sans Fallback", sans-serif;
 }
 
 html:lang(ja) {
-    --sg-text: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
-    --sg-sans: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
+    --sg-text: "IBM Plex Sans JP", "IBM Plex Sans", "IBM Plex Sans JP Fallback", "IBM Plex Sans Fallback", sans-serif;
+    --sg-sans: "IBM Plex Sans JP", "IBM Plex Sans", "IBM Plex Sans JP Fallback", "IBM Plex Sans Fallback", sans-serif;
 }
 
 /* 单语基底站点下的外语文章/页面:按内容语种切回对应字形栈 */
 .post-single:lang(en) {
-    --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", sans-serif;
-    --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", sans-serif;
+    --sg-text: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans Fallback", "IBM Plex Sans SC Fallback", sans-serif;
+    --sg-sans: "IBM Plex Sans", "IBM Plex Sans SC", "IBM Plex Sans Fallback", "IBM Plex Sans SC Fallback", sans-serif;
 }
 
 .post-single:lang(ja) {
-    --sg-text: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
-    --sg-sans: "IBM Plex Sans JP", "IBM Plex Sans", sans-serif;
+    --sg-text: "IBM Plex Sans JP", "IBM Plex Sans", "IBM Plex Sans JP Fallback", "IBM Plex Sans Fallback", sans-serif;
+    --sg-sans: "IBM Plex Sans JP", "IBM Plex Sans", "IBM Plex Sans JP Fallback", "IBM Plex Sans Fallback", sans-serif;
 }
 
 /* 标点挤压:行首全角开标点收半宽,连续标点的收窄由浏览器 normal 行为承担。
@@ -411,7 +411,7 @@ button#theme-toggle:focus-visible {
     font-family: var(--sg-text);
     /* 扉页逻辑:字让一点位,印长一点个,空多一分——贵在空 */
     font-size: var(--sg-step-5);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1.1;
 }
@@ -857,7 +857,7 @@ html[data-theme="dark"] .sg-seal img {
 .sg-entry h3 .sg-lang-badge {
     margin-inline-start: 0.55em;
     vertical-align: 0.35em;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .sg-entry__arrow {
@@ -2567,7 +2567,7 @@ h6:hover .anchor {
 }
 
 /* ===== 入场与滚动渐显动画:少、慢、只播一次,像纸张翻动而非网站特效 =====
-   html.sg-js(extend_head.html 注入)是渐显效果总开关:无 JS 时全静态。
+   html.sg-js(sigil_head.html 注入)是渐显效果总开关:无 JS 时全静态。
    prefers-reduced-motion 下一律静态呈现。 */
 
 /* hairline 式欠阻尼落定:借 Lucas Markes 的 hover 规则——弹簧越过目标线
@@ -2892,7 +2892,7 @@ details[open]::details-content {
 .sg-series__volume[open] summary::before { transform: rotate(90deg); }
 .sg-series__volume.is-current-vol > summary {
     color: var(--content);
-    font-weight: 600;
+    font-weight: 700;
 }
 .sg-series__volume.is-current-vol > summary::before { color: var(--sg-green); }
 .sg-series__volume .sg-series__list { padding: 0 0 6px; padding-inline-start: 10px; }

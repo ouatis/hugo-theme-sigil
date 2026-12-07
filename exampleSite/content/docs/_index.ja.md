@@ -13,7 +13,7 @@ SIGIL を自分のものにするために必要なすべて。このページ�
 
 ## はじめに
 
-SIGIL は Hugo ≥ 0.166（標準版でも extended 版でも）で動作し、ビルド手順は不要です。`baseURL` を設定し、設定例から `[params]` を選び、Markdown で記事を書きます。標準でラテン組版、傍注、検索、ダークモードが使えます。日本語を実際の Plex で出したい場合は、任意のフォントサブセット（`bash scripts/build-fonts.sh corpus`）が必要です。入れなければシステムフォントにフォールバックします。
+SIGIL は Hugo ≥ 0.166（標準版でも extended 版でも）で動作し、ビルド手順は不要です。`baseURL` を設定し、設定例から `[params]` を選び、Markdown で記事を書きます。標準でラテン組版、傍注、検索、ダークモードが使えます。日本語を実際の Plex で出したい場合は、任意のフォントサブセット（`python3 scripts/build-fonts.py corpus`）が必要です。入れなければシステムフォントにフォールバックします。
 
 ## 機能の使いかた
 
@@ -30,7 +30,7 @@ lightbox = true  # 画像のクリック拡大
   Markdown です。
 - **多言語** —— 各言語の翻訳に同じ `translationKey` を付けると、言語切替が対応する記事へ飛びます。翻訳のないページはその言語のホームに戻ります。右から左に書く言語（アラビア語・ペルシャ語・ヘブライ語・中央クルド語）は、サイト設定で
   `direction = "rtl"` を指定すれば、傍注・浮遊目次・矢印を含むレイアウト全体が鏡像になります。
-- **フォント** —— `latin`（既定・クリーンな状態）、`corpus`（デモの日本語、約 200 KB）、`full`（SC + JP 全体、約 3 MB）。ページではなくサイト単位で選びます。
+- **フォント** —— `latin`（既定・クリーンな状態）、`corpus`（デモの日本語・中国語、最大ページ約 180 KB）、`full`（SC + JP 全体、約 3 MB）、または `sgFonts = "system"` で Web フォントを無効化。ページではなくサイト単位で選びます。
 
 [組版の見本](../posts/typography/) に、これらすべてが一ページにまとまっています——
 自分で書く前に、結果を確かめてください。
@@ -97,10 +97,10 @@ front matter のスイッチは `hiddenInHomeList`、`searchHidden`、`showRelat
 
 ## フォントと性能
 
-テーマはラテン文字のサブセットを同梱しており、フォントのビルドなしで使えます。デモの CJK を IBM Plex
-で表示するには `bash scripts/build-fonts.sh corpus` を実行してください。現在の SC レギュラー＋ボールドのコーパスは約 200 KB です。`full` は SC + JP 全体を含み、文字の多いページで約 3 MB です。
+テーマはラテン文字のサブセット（Regular・Italic・Bold・BoldItalic、単一 CSS で `@import` なし）を同梱しており、フォントのビルドなしで使えます。`sgFonts = "system"` で Web フォント読み込み自体を無効化できます。デモの CJK を IBM Plex
+で表示するには `python3 scripts/build-fonts.py corpus` を実行してください。見出し用の Bold サブセット分離とメトリクス調整済みフォールバックを備えます。`full` は SC + JP 全体を含み、文字の多いページで約 3 MB です。
 
-デモの minify ビルドは HTML と CSS の合計が 100 KB 未満で、実行時の外部 JavaScript はありません。オプションのリソースは要求時だけ読み込みます：検索は約 18 KB、KaTeX はフォント込みで約 300 KB、GLightbox は約 70 KB、図のレンダラーは約 275 KB（gzip）です。文字の多いページのフォントは英語／中国語で約 284 KB、日本語で約 222 KB、CI の予算は 320 KB です。
+デモの minify ビルドは HTML と CSS の合計が 100 KB 未満で、実行時の外部 JavaScript はありません。オプションのリソースは要求時だけ読み込みます：検索は約 18 KB、KaTeX はフォント込みで約 300 KB、GLightbox は約 70 KB、図のレンダラーは約 275 KB（gzip）です。文字の多いページのフォントは英語／中国語で約 180 KB、日本語で約 120 KB、CI の予算は 400 KB です。
 
 ## API リファレンス
 
@@ -116,7 +116,7 @@ front matter のスイッチは `hiddenInHomeList`、`searchHidden`、`showRelat
 - **partial を差し替える。** サイト側に `layouts/partials/extend_post_content.html`
   を置くと、その描画内容がすべての記事本文の後に現れます——後記、シリーズの導入、ライセンス表記など。`extend_head.html`・`extend_footer.html` も同様。
 - **サイトレベルのスタイル。** サイトの `assets/css/extended/*.css` 内のルールはテーマより後に読み込まれ、同 weight なら必ず勝ちます——罫線の調整、界面の静化、紙色の再調整もテーマを fork せずに。
-- **CI でフォントを。** reusable workflow（`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`、`mode` 入力）を呼べば、フォントサブセットが artifact として届き、`static/fonts` に入れます。
+- **CI でフォントを。** reusable workflow（`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`、`mode` / `langs` / `hash` 入力）を呼べば、フォントサブセットと `data/fonts.json` が artifact として届きます。
 - **シリーズ。** `sgSeriesFrom` を、本文リストで読書順を定めるキュレーションページに向けると、メンバー各記事に浮動パネルが現れます。
 - **ページ単位のオプトイン。** `math`・`mermaid`・`lightbox`・`showRelated`・
   `hiddenInHomeList`——各ページは自分が求めたものだけを読み込みます。

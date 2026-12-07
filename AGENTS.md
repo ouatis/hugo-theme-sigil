@@ -50,14 +50,15 @@ before proposing any change. CI (`.github/workflows/demo.yml`) builds
 exampleSite for the demo site; fonts are regenerated there on every deploy.
 
 The IBM Plex tarballs that pipeline downloads are pinned by SHA-256 in
-`scripts/ci/fonts.sha256`. `build-fonts.sh` verifies the cached copy as well as
+`scripts/ci/fonts.sha256`. `scripts/build-fonts.py` (wrapped by
+`scripts/build-fonts.sh`) verifies the cached copy as well as
 the fresh download and refuses anything else, because the CI cache is restored
 from a version-string key alone — a warm cache is exactly where wrong bytes go
 unnoticed. Bumping `IBM_PLEX_VERSION` therefore fails until the manifest is
 updated on purpose:
 
 ```bash
-bash scripts/build-fonts.sh latin    # fetch just that package
+python scripts/build-fonts.py latin    # fetch just that package
 python scripts/ci/check-font-hashes.py --cache .cache/ibm-plex --print
 ```
 
@@ -213,10 +214,12 @@ someone already cloned.
   partials with the FULL path (`templates/_funcs/get-page-images`); short
   names resolve inconsistently and broke og:image silently once.
 - Site override points (never edit core templates to customize):
-  `extend_head.html`, `extend_footer.html`, `comments.html` (built-in giscus
-  when `[params.giscus]` + `comments` are set; shadow it for any other
-  comment system), render hooks under `_default/_markup/`, anything in the
-  site's `layouts/` or `assets/css/extended/`.
+  `extend_head.html` (pure site extension hook; theme fonts and core head
+  hooks live in `fonts.html` and `sigil_head.html`), `extend_footer.html`,
+  `comments.html` (built-in giscus when `[params.giscus]` + `comments` are
+  set; shadow it for any other comment system), render hooks under
+  `_default/_markup/`, anything in the site's `layouts/` or
+  `assets/css/extended/`.
 
 ## Page parameter contract (for content generators)
 
@@ -261,8 +264,8 @@ keep their names.
    for that reason; anything the theme draws at build time again needs the
    same.
 6. **`check.sh` asserts uncommitted `static/fonts/` artifacts** — fresh
-   clone: `bash scripts/build-fonts.sh corpus` first; a failed download
-   wipes `static/fonts/` (`git checkout -- static/` restores).
+   clone: `python scripts/build-fonts.py corpus` first; failed downloads build
+   into a staging directory so `static/fonts/` is never left half-deleted.
 7. **Never grep raw HTML/XML for date or URL formats.** Hugo escapes `+` in
    a `+0000` RSS offset to `&#43;0000` without `--minify` (and leaves it
    alone with it), so a regex run over the raw bytes passes or fails on a

@@ -14,7 +14,7 @@ slug: docs
 ## 开始使用
 
 SIGIL 基于 Hugo ≥ 0.166（标准版、extended 版都可以），无需构建步骤。设好 `baseURL`，从示例里挑一段
-`[params]`，用 Markdown 写文章即可。开箱即有拉丁排版、旁注、搜索和深色模式；中文需要可选的字体子集（`bash scripts/build-fonts.sh corpus`）才会用真正的 Plex
+`[params]`，用 Markdown 写文章即可。开箱即有拉丁排版、旁注、搜索和深色模式；中文需要可选的字体子集（`python3 scripts/build-fonts.py corpus`）才会用真正的 Plex
 渲染，否则回退到系统字体。
 
 ## 用上这些功能
@@ -29,7 +29,7 @@ lightbox = true  # 图片点击放大
 
 - **旁注** —— 写脚注 `[^1]` 并在文末定义 `[^1]: 注释内容`。宽屏上它浮到页边，窄屏上收进文末尾注。就是普通 Markdown，没有主题专有语法。
 - **多语言** —— 给各语言翻译相同的 `translationKey`，语言切换器会跳到对应文章；没有翻译的页面回退到该语言首页。右到左语言（阿拉伯语、波斯语、希伯来语、中库尔德语）在站点配置里声明 `direction = "rtl"` 后，边注、悬浮目录与箭头会整体镜像。
-- **字体** —— `latin`（默认，干净检出）、`corpus`（演示站中文，约 200 KB）、`full`（完整 SC + JP，约 3 MB）。按站点选，不按页面。
+- **字体** —— `latin`（默认，干净检出）、`corpus`（演示站中文，最重页约 180 KB）、`full`（完整 SC + JP，约 3 MB），或设置 `sgFonts = "system"` 完全禁用网络字体。按站点选，不按页面。
 
 [排版示例](../posts/typography/) 把这些功能集中在一页——写自己的文章之前，先读它看看效果。
 
@@ -94,12 +94,12 @@ front matter 开关包括 `hiddenInHomeList`、`searchHidden`、`showRelated: fa
 
 ## 字体与性能
 
-主题内置拉丁子集，无需构建字体即可使用。若要让演示站的中文使用 IBM Plex，运行
-`bash scripts/build-fonts.sh corpus`；当前 SC 常规与粗体语料约 200 KB。`full` 提供完整 SC + JP
+主题内置拉丁子集（Regular、Italic、Bold、BoldItalic，单文件合并样式表，零 `@import` 瀑布流），无需构建字体即可使用；设置 `sgFonts = "system"` 可彻底零请求回退到系统字体。若要让演示站的中文使用 IBM Plex，运行
+`python3 scripts/build-fonts.py corpus`；带粗体独立子集与度量对齐回退规则。`full` 提供完整 SC + JP
 覆盖，文字密集页约 3 MB。
 
-演示站 minify 构建的 HTML 加 CSS 不到 100 KB，运行时不加载外部 JavaScript。可选资源只在请求时加载：搜索约 18 KB，KaTeX 约 300 KB 加字体，GLightbox 约 70 KB，图表引擎约 275 KB（gzip）。文字密集页的字体约为中文 284 KB、日文
-222 KB，CI 预算上限为 320 KB。
+演示站 minify 构建的 HTML 加 CSS 不到 100 KB，运行时不加载外部 JavaScript。可选资源只在请求时加载：搜索约 18 KB，KaTeX 约 300 KB 加字体，GLightbox 约 70 KB，图表引擎约 275 KB（gzip）。文字密集页的字体约为中文/英文 180 KB、日文
+120 KB，CI 预算上限为 400 KB。
 
 ## API 参考
 
@@ -113,6 +113,6 @@ front matter 开关包括 `hiddenInHomeList`、`searchHidden`、`showRelated: fa
 
 - **覆写一个 partial。** 在站点建 `layouts/partials/extend_post_content.html`，它渲染的内容出现在每篇文章正文之后——跋、系列导语、许可行皆可。`extend_head.html` 与 `extend_footer.html` 同理。
 - **站点级样式。** 站点 `assets/css/extended/*.css` 里的任何规则都后于主题加载，同权重必胜——改细线、静化界面、调纸色，无需分叉主题。
-- **CI 里做字体。** 调用 reusable workflow（`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`，`mode` 入参），字体子集以 artifact 形式送达你的 `static/fonts`。
+- **CI 里做字体。** 调用 reusable workflow（`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`，`mode` / `langs` / `hash` 入参），字体子集与 `data/fonts.json` 以 artifact 形式送达你的站点。
 - **一个系列。** 把 `sgSeriesFrom` 指向一页目录稿，正文清单即阅读顺序；浮动面板随之出现在每篇成员文章上。
 - **页面级自选。** `math`、`mermaid`、`lightbox`、`showRelated`、`hiddenInHomeList`——每页只加载它自己点名的。

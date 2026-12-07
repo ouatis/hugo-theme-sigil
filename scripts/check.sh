@@ -1418,26 +1418,42 @@ PY
 # and JP corpus subsets are scanned from their own language's pages, so a
 # Chinese reader pays Latin+SC and never touches JP, a Japanese reader pays
 # Latin+JP. Summing every subset across all languages (the old behaviour)
-# reported a union nobody downloads. Any referenced CSS or font that is
-# missing fails the check — a dangling import must never pass silently.
+# reported a union nobody downloads. Any referenced font that is missing,
+# any @import waterfall, or any broken font-display declaration fails the check.
 "$SG_PY" - <<'PY'
-import html, os, re
+import html, json, os, re
+
+css_rel = "fonts/ibm-plex/ibm-plex.css"
+if os.path.exists("data/fonts.json"):
+    data = json.load(open("data/fonts.json", encoding="utf-8"))
+    css_rel = data.get("css") or data.get("file") or css_rel
 
 faces = []
 missing = []
+has_italic_400 = False
 def load(path):
+    global has_italic_400
     if not os.path.exists(path):
         missing.append(path)
         return
     css = open(path, encoding="utf-8").read()
-    for imp in re.findall(r"@import\s+url\([\"']?([^\"')]+)[\"']?\)", css):
-        load(os.path.normpath(os.path.join(os.path.dirname(path), imp)))
-    for block in re.findall(r"@font-face\s*\{[^}]+\}", css):
+    if re.search(r"@import\b", css):
+        print(f"check: FAIL — shipped font CSS must not use @import: {path}")
+        raise SystemExit(1)
+    for block in re.findall(r"@font-face\s*\{([^}]+)\}", css):
+        if re.search(r"[^\s;{]\s*\n\s*[a-zA-Z-]+\s*:", block):
+            print(f"check: FAIL — malformed @font-face (missing semicolon between declarations) in {path}")
+            raise SystemExit(1)
         src = re.search(r'url\(["\']?([^"\')]+\.woff2)', block)
+        if not src:
+            continue
+        if not re.search(r"(?:^|[;\s])font-display:\s*swap\s*;", block):
+            print(f"check: FAIL — @font-face missing valid 'font-display: swap;' in {path}")
+            raise SystemExit(1)
         ur = re.search(r'unicode-range:\s*([^;}]+)', block)
         fam = re.search(r'font-family:\s*["\']?([^"\';]+)', block)
         wt = re.search(r'font-weight:\s*([^;}]+)', block)
-        if not src: continue
+        st = re.search(r'font-style:\s*([^;\n}]+)', block)
         ranges = []
         if ur:
             for part in ur.group(1).replace("U+", "").split(","):
@@ -1449,10 +1465,16 @@ def load(path):
         fpath = os.path.normpath(os.path.join(os.path.dirname(path), src.group(1)))
         family = fam.group(1).strip() if fam else ""
         weight = wt.group(1).strip() if wt else ""
+        style = st.group(1).strip() if st else "normal"
+        if family == "IBM Plex Sans" and weight == "400" and style == "italic":
+            has_italic_400 = True
         faces.append((family, weight, ranges, fpath))
-load("public/fonts/ibm-plex/result.css")
+load(os.path.join("public", css_rel))
 if missing:
     print(f"check: FAIL — referenced CSS not found: {missing}")
+    raise SystemExit(1)
+if not has_italic_400:
+    print("check: FAIL — IBM Plex Sans 400 italic missing from shipped font CSS")
     raise SystemExit(1)
 for family, weight, ranges, fpath in faces:
     if not os.path.exists(fpath):
@@ -1494,7 +1516,7 @@ STACKS = {
     "zh-cn":  ["IBM Plex Sans SC", "IBM Plex Sans"],
     "ja":     ["IBM Plex Sans JP", "IBM Plex Sans"],
 }
-WEIGHTS = ["400", "600", "700"]
+WEIGHTS = ["400", "700"]
 pages = {"en": "posts/typography/index.html",
          "zh-cn": "zh-cn/posts/typography/index.html",
          "ja": "ja/posts/typography/index.html"}
@@ -1507,38 +1529,13 @@ for lang, page in pages.items():
 worst = max(costs.values())
 detail = " ".join(f"{lang}={kb}KB" for lang, kb in costs.items())
 
-# Budget for the theme's bundled typography fonts ONLY. It gates the theme's own
-# asset growth — a CJK corpus that keeps widening, an added weight, a new
-# charset, a CSS error that double-downloads. It deliberately EXCLUDES
-# optional third-party libraries such as KaTeX: those load only when a page
-# opts in (math: true), come from a fixed vendor, and are not the theme's
-# typography. Mixing them in would let a feature switch trip a "font" check
-# and hide which of the two actually grew.
-#
-# Note the corpus is scanned SITE-WIDE, so any page that adds CJK content
-# (a new About, a new essay) grows the SC/JP face for every language at
-# once — the English page loads SC too. The budget must sit above the
-# current worst with room for normal content growth, not flush against it.
-#
-# 2026-11-01: the 280 default had drifted to 278 — 2KB of headroom — and a
-# trilingual About section (~100 CJK characters) cost 6KB, so a content-only
-# change failed the demo deploy. Raised to 320: still a real gate (a stray
-# weight or a duplicated charset jumps far more than 40KB), but wide enough
-# that writing pages does not trip it.
-# 2026-11-29: adding a 3rd trilingual demo post (writing-desk) grew the
-# site-wide CJK corpus to 358KB; raised to 400 to keep ~40KB headroom.
+# Budget for the theme's bundled typography fonts ONLY.
 budget = int(os.environ.get("FONT_BUDGET_KB", "400"))
 if worst > budget:
     print(f"check: FAIL — bundled fonts worst={worst}KB > budget {budget}KB ({detail})")
     raise SystemExit(1)
 print(f"check: bundled fonts worst={worst}KB <= {budget}KB ({detail})")
 
-# Informational only (no threshold): the math pages additionally load KaTeX
-# fonts, which are opt-in and vendor-fixed. How much depends on which glyphs
-# the rendered formulas use (KaTeX subsets by unicode-range, like the theme
-# fonts), so it is reported as a pointer rather than a static number — a
-# false-precise total here would mislead. Measured ~46KB on the demo's
-# typography page via a real browser.
 print("check: math pages additionally load KaTeX fonts (opt-in, excluded from budget)")
 PY
 

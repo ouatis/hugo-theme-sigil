@@ -615,12 +615,12 @@ def main():
 
     print("font hash manifest")
     font_script = os.path.join(REPO, "scripts", "ci", "check-font-hashes.py")
-    font_build = io.open(os.path.join(REPO, "scripts", "build-fonts.sh"), encoding="utf-8").read()
+    font_build = io.open(os.path.join(REPO, "scripts", "build-fonts.py"), encoding="utf-8").read()
     font_manifest = io.open(os.path.join(REPO, "scripts", "ci", "fonts.sha256"), encoding="utf-8").read()
-    version = re.search(r'^IBM_PLEX_VERSION="([^"]+)"', font_build, re.MULTILINE).group(1)
+    version = re.search(r'^IBM_PLEX_VERSION\s*=\s*"([^"]+)"', font_build, re.MULTILINE).group(1)
 
     with tempfile.TemporaryDirectory() as ftmp:
-        fbuild = os.path.join(ftmp, "build-fonts.sh")
+        fbuild = os.path.join(ftmp, "build-fonts.py")
         fman = os.path.join(ftmp, "fonts.sha256")
 
         def run_font(build_text, manifest_text):
@@ -637,8 +637,8 @@ def main():
         expect("pinned manifest passes", r.returncode == 0, r.stdout.strip()[-80:])
 
         # 27. a version bump that forgets the manifest
-        bumped = font_build.replace('IBM_PLEX_VERSION="%s"' % version,
-                                    'IBM_PLEX_VERSION="99.0.0"', 1)
+        bumped = font_build.replace('IBM_PLEX_VERSION = "%s"' % version,
+                                    'IBM_PLEX_VERSION = "99.0.0"', 1)
         r = run_font(bumped, font_manifest)
         expect("version bump without a hash fails", r.returncode != 0,
                (r.stdout.strip().splitlines() or [""])[0][:90])
@@ -654,6 +654,26 @@ def main():
         # 30. a truncated hash
         r = run_font(font_build, font_manifest.replace(first[0:64], first[0:63], 1))
         expect("truncated hash fails", r.returncode != 0)
+
+    print("font CSS block")
+    font_css_code = [code for _, code in blocks() if "check: bundled fonts" in code]
+    assert len(font_css_code) == 1, "expected one check.sh font budget block"
+    font_css_code = font_css_code[0]
+    with tempfile.TemporaryDirectory() as fcss_tmp:
+        shutil.copytree(PUBLIC, os.path.join(fcss_tmp, "public"))
+        r = run(font_css_code, fcss_tmp)
+        expect("clean font CSS passes", r.returncode == 0, (r.stdout.strip() or last_error(r))[-90:])
+        css_p = os.path.join(fcss_tmp, "public", "fonts", "ibm-plex", "ibm-plex.css")
+        orig_css = io.open(css_p, encoding="utf-8").read()
+        bad_semi = re.sub(r"(font-display:\s*swap);", r"\1", orig_css, count=1)
+        assert bad_semi != orig_css
+        io.open(css_p, "w", encoding="utf-8", newline="").write(bad_semi)
+        r = run(font_css_code, fcss_tmp)
+        expect("missing semicolon before next declaration fails", r.returncode != 0, last_error(r))
+        io.open(css_p, "w", encoding="utf-8", newline="").write('@import url("./other.css");\n' + orig_css)
+        r = run(font_css_code, fcss_tmp)
+        expect("@import inside font CSS fails", r.returncode != 0, last_error(r))
+        io.open(css_p, "w", encoding="utf-8", newline="").write(orig_css)
 
     design_contracts(design_code, expect)
     webp_code = [code for _, code in blocks() if "check: WebP images" in code]

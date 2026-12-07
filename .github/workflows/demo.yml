@@ -167,7 +167,7 @@ jobs:
           hugo-version: "latest"
           extended: true
 
-      # 字体子集不是产物的一部分：check.sh 要读 public/fonts/ibm-plex/result.css，
+      # 字体子集不是产物的一部分：check.sh 要读 public/fonts/ibm-plex/ibm-plex.css，
       # 没有这一步断言会静默地跑在空集上。
       - name: Cache IBM Plex source
         uses: actions/cache@v6

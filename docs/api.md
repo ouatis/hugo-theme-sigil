@@ -28,6 +28,7 @@ Anything **not** listed here is internal and may change without notice.
 | `sgSeriesFrom` | Points to a curation page whose body list defines a series reading order |
 | `sgSeriesTab` | Tab label of the floating series panel |
 | `sgSearchEmpty` | Custom empty-state text for search |
+| `sgFonts` | Set to `"system"` (or `false`) to skip webfont loading and use system fonts directly |
 | `sgPrerender` | Speculation Rules: prefetch + prerender same-origin pages on hover (site-level opt-in, default off; Chromium) |
 | `ShowTotalWords` | Total word count next to the homepage post count. On by default |
 | `ShowDefaultLanguageContent` | Non-default-language homes/archives/RSS/search list the default language's content |
@@ -87,6 +88,9 @@ front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
 
 - `data/analytics.json`: optional. Recognized fields: `total` (int),
   `since` (YYYY-MM-DD), `days` (map, renders the footer sparkline).
+- `data/fonts.json`: optional. Emitted by `scripts/build-fonts.py --data-file`;
+  lists `css` (hashed font stylesheet path under `static/`) and `preload`
+  (`woff2` paths to preload).
 - Output formats shipped by the theme: `LLMSTXT` (`/llms.txt`),
   `LLMSFULL` (`/llms-full.txt`), `JSONFeed` (`/feed.json`),
   search index (`index.json`). All opt-in via `outputs.home`.
@@ -96,6 +100,8 @@ front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
 - Partials a site may override by shadowing: `extend_head.html`,
   `extend_footer.html`, `post_meta.html`, `author.html`,
   `comments.html` (built-in giscus; shadow it for any other comment system).
+  Core theme head hooks and fonts live in `sigil_head.html` and `fonts.html`,
+  so shadowing `extend_head.html` does not require copying theme scripts.
 - `layouts/shortcodes/` shipped with the theme are part of the contract:
   `zerthimon`-style custom shortcodes belong to the site, not the theme.
 - i18n keys: adding keys is additive; renaming a key is a breaking change.
@@ -135,8 +141,9 @@ the tones only map them onto the host palette in both schemes.
   the drawing and all descriptions remain visible. Reduced motion removes
   transitions without disabling the controls.
 
-Assets are loaded only on pages using these shortcodes. A site overriding
-`extend_head.html` must call `partials/figures/assets.html`. The shelf needs
+Assets are loaded only on pages using these shortcodes via `partials/figures/assets.html`
+(called automatically from `sigil_head.html`, so sites shadowing `extend_head.html`
+inherit it without duplicating calls). The shelf needs
 no JS; only the page diagram loads the small `page-anatomy.js` module.
 The figures use the host palette and English, Chinese, and Japanese labels,
 with an English fallback elsewhere. They are diagrams, not screenshots.

@@ -8,7 +8,7 @@ tags = ["blog", "minimal", "dark", "light", "multilingual", "typography", "searc
 features = [
   "sidenotes (tufte-style margin footnotes)",
   "full-text RSS",
-  "font subsetting pipeline (build-fonts.sh)",
+  "font subsetting pipeline (build-fonts.py)",
   "dark & light modes",
   "on-the-fly search (fuse)",
   "archives, taxonomies, breadcrumbs",
