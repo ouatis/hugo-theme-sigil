@@ -1,16 +1,36 @@
 {{- $scratch := newScratch }}
+{{- $siteLoc := lower (site.Language.Locale | default site.Language.Lang) -}}
+{{- $contentLang := lower (.Params.contentLang | default "") -}}
+{{- $useContentLang := and (ne $contentLang "") (ne $contentLang $siteLoc) (not (strings.HasPrefix $siteLoc (printf "%s-" $contentLang))) (not (strings.HasPrefix $contentLang (printf "%s-" $siteLoc))) -}}
 
 {{- if not .Date.IsZero -}}
-{{- $scratch.Add "meta" (slice (printf "<span class='post-meta__item' title='%s'>%s%s</span>" (.Date.Format "2006-01-02") (partial "sg-icon.html" (dict "name" "calendar" "size" 13)) (partial "sg-date.html" (dict "date" .Date "form" "long")))) }}
+{{- $scratch.Add "meta" (slice (printf "<span class='post-meta__item' title='%s'>%s%s</span>" (.Date.Format "2006-01-02") (partial "sg-icon.html" (dict "name" "calendar" "size" 13)) (partial "sg-date.html" (dict "date" .Date "form" "long" "lang" .Params.contentLang)))) }}
 {{- end }}
 
 {{- if (.Param "ShowReadingTime") -}}
-{{- $scratch.Add "meta" (slice (printf "<span class='post-meta__item'>%s%s</span>" (partial "sg-icon.html" (dict "name" "clock" "size" 13)) (i18n "read_time" (partial "cjk-reading-minutes.html" .) | default (printf "%d min" (partial "cjk-reading-minutes.html" .))))) }}
+{{- $readingMinutes := partial "cjk-reading-minutes.html" . -}}
+{{- $readLabel := i18n "read_time" $readingMinutes | default (printf "%d min" $readingMinutes) -}}
+{{- if $useContentLang -}}
+  {{- if strings.HasPrefix $contentLang "en" -}}{{- $readLabel = printf "%d min" $readingMinutes -}}
+  {{- else if strings.HasPrefix $contentLang "zh" -}}{{- $readLabel = printf "%d 分钟" $readingMinutes -}}
+  {{- else if strings.HasPrefix $contentLang "ja" -}}{{- $readLabel = printf "%d 分" $readingMinutes -}}
+  {{- else if strings.HasPrefix $contentLang "ko" -}}{{- $readLabel = printf "%d분" $readingMinutes -}}
+  {{- end -}}
+{{- end -}}
+{{- $scratch.Add "meta" (slice (printf "<span class='post-meta__item'>%s%s</span>" (partial "sg-icon.html" (dict "name" "clock" "size" 13)) $readLabel)) }}
 {{- end }}
 
 {{- if (.Param "ShowWordCount") -}}
 {{- $words := partial "cjk-word-count.html" . }}
-{{- $scratch.Add "meta" (slice (printf "<span>%s</span>" (i18n "words" $words | default (printf "%d words" $words)))) }}
+{{- $wordsLabel := i18n "words" $words | default (printf "%d words" $words) -}}
+{{- if $useContentLang -}}
+  {{- if strings.HasPrefix $contentLang "en" -}}{{- $wordsLabel = cond (eq $words 1) "1 word" (printf "%d words" $words) -}}
+  {{- else if strings.HasPrefix $contentLang "zh" -}}{{- $wordsLabel = printf "%d 字" $words -}}
+  {{- else if strings.HasPrefix $contentLang "ja" -}}{{- $wordsLabel = printf "%d 文字" $words -}}
+  {{- else if strings.HasPrefix $contentLang "ko" -}}{{- $wordsLabel = printf "%d자" $words -}}
+  {{- end -}}
+{{- end -}}
+{{- $scratch.Add "meta" (slice (printf "<span>%s</span>" $wordsLabel)) }}
 {{- end }}
 
 {{- if not (.Param "hideAuthor") -}}
