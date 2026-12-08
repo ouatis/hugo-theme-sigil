@@ -69,7 +69,7 @@ These behave as in upstream PaperMod, with five deviations:
 `ShowCanonicalLink` (with `canonicalURL` set, adds "Originally published at" and the source host to the post meta; `CanonicalLinkText` changes the words),
 `disableReadingProgress` (no reading progress bar on this page),
 `showRelated` (default true; set `false` to drop the related-posts block),
-`contentLang` (BCP-47 language code for a post or page written in a non-default language; sets `lang` on `<article>` and renders an `.sg-lang-badge` in lists, archives, and post meta when it differs from the site language),
+`contentLang` (BCP-47 language code for a post or page written in a non-default language; sets `lang` on `<article>`, renders an `.sg-lang-badge` in lists, archives, and post meta, and formats the post meta date, reading time, and word count in that language when it differs from the site language),
 `altLangs` (list of `{lang, label, url}` maps for in-page language links and `hreflang` on single-language sites when `.IsTranslated` is false),
 `robotsNoIndex`, plus standard Hugo front matter and the PaperMod
 front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
