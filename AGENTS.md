@@ -486,8 +486,10 @@ promises. All four must hold:
       reading progress bar, CJK table cells, og:image size and alt,
       tables on a phone), so the clock that started on 2026-11-30 starts
       again on its release day, 2026-12-05. A ninth `fix:` landed that
-      same day (WebP covers and label icons, Pitfall 19), so the earliest
-      1.0.0 date stays 2026-12-19. Pure additive releases
+      same day (WebP covers and label icons, Pitfall 19). A tenth landed on
+      2026-12-09 (in-page links move keyboard focus to their target), so the
+      clock restarts that day and the earliest 1.0.0 date is 2026-12-23.
+      Pure additive releases
       (new opt-in params with docs + check coverage) and maintenance commits
       (`ci:` / `docs:` / `test:`) do **not** reset it.
 - [ ] **Gallery healthy**: no new red items from the hugoThemesSiteBuilder
