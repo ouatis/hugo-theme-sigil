@@ -177,6 +177,12 @@ summary:focus-visible {
     outline-offset: 2px;
 }
 
+/* 页内跳转把焦点交给落点(正文、小节标题、脚注、边注、页首)。落点不是控件,
+   不画焦点环:滚动已经交代了位置,边注另由指向联动提亮 */
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
 html {
     scroll-behavior: smooth;
 }

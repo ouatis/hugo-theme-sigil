@@ -815,6 +815,112 @@ with sync_playwright() as p:
             f"the {cjk_tables} on zh-cn and ja pages break between characters)"
         )
 
+    # 页内链接把焦点交给目标(上游 PaperMod 1181196):按过「跳到正文」、引注、目录
+    # 小节之后,下一次 Tab 从目标往下走,不回到刚按过的链接,也不跳回页首。边注宽度
+    # (≥1280px)下尾注整块 display:none,引注落到页边那条边注上,边注随之指向;从回链
+    # 回来,下一次 Tab 回到引注。落点不是控件,不画焦点环。全程用键盘按 Tab 与 Enter。
+    kb_now = """() => { const a = document.activeElement;
+        if (!a || a === document.body) return 'nothing';
+        return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '')
+            + (a.classList.length ? '.' + [...a.classList].join('.') : ''); }"""
+    kb_landed = """(sel) => { const a = document.activeElement;
+        if (!a || !a.matches(sel)) return 'is not focused';
+        const r = a.getBoundingClientRect();
+        if (!(r.height > 0 && r.bottom > 0 && r.top < innerHeight)) return 'is focused but off screen';
+        if (getComputedStyle(a).outlineStyle !== 'none') return 'draws a focus ring';
+        return ''; }"""
+    kb_after = """(sel) => { const t = document.querySelector(sel), a = document.activeElement;
+        return !!t && !!a && a !== t
+            && (t.contains(a) || !!(t.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)); }"""
+    kb_issues = []
+    for width in (1440, 390):
+        kc = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+        pg = kc.new_page()
+        thrown = []
+        pg.on("pageerror", lambda exc: thrown.append(str(exc)))
+        tag = f"[{width}px]"
+
+        def press(key, at=None):
+            if at:
+                pg.focus(at)
+            pg.keyboard.press(key)
+            pg.wait_for_timeout(150)
+
+        def landed(sel, what):
+            why = pg.evaluate(kb_landed, sel)
+            if why:
+                kb_issues.append(f"{tag} {what}: {sel} {why}; focus is on {pg.evaluate(kb_now)}")
+            return not why
+
+        def next_after(sel, what):
+            press("Tab")
+            if not pg.evaluate(kb_after, sel):
+                kb_issues.append(f"{tag} {what}: the next Tab lands on {pg.evaluate(kb_now)}, not after {sel}")
+
+        pg.goto(base + "/posts/typography/", wait_until="networkidle")
+        pg.wait_for_timeout(300)
+        # 跳到正文
+        press("Tab")
+        if pg.evaluate("document.activeElement.matches('a.skip-link')"):
+            press("Enter")
+            if landed("#main-content", "skip link"):
+                next_after("#main-content", "skip link")
+        else:
+            kb_issues.append(f"{tag} the first Tab lands on {pg.evaluate(kb_now)}, not the skip link")
+        # 引注 → 尾注或边注 → 回链 → 引注
+        note = '.sidenote[data-for="fn:1"]' if width >= 1280 else '.footnotes li[id="fn:1"]'
+        ref = 'a.footnote-ref[href="#fn:1"]'
+        press("Enter", at=ref)
+        if landed(note, "footnote 1"):
+            if width >= 1280 and not pg.evaluate(f"document.querySelector('{note}').classList.contains('is-pointed')"):
+                kb_issues.append(f"{tag} footnote 1: the sidenote it reached is not pointed")
+            press("Tab")
+            if pg.evaluate(f"document.activeElement.matches('{note} a.footnote-backref')"):
+                press("Enter")
+                press("Tab")
+                if not pg.evaluate(f"document.activeElement.matches('{ref}')"):
+                    kb_issues.append(
+                        f"{tag} footnote 1: after its back link the next Tab lands on {pg.evaluate(kb_now)}, not the reference"
+                    )
+                if pg.evaluate("!!document.querySelector('.sidenote.is-pointed')"):
+                    kb_issues.append(f"{tag} footnote 1: the sidenote stays pointed after focus left it")
+            else:
+                kb_issues.append(f"{tag} footnote 1: the next Tab lands on {pg.evaluate(kb_now)}, not the note's back link")
+        # 目录小节:宽屏是浮动目录页签,窄屏是正文里的折叠目录
+        pg.goto(base + "/posts/typography/", wait_until="networkidle")
+        tab = ".sg-toc__toggle:not(.sg-toc__toggle--series)"
+        if pg.is_visible(tab):
+            pg.click(tab)
+            entry = '#sg-toc-panel a[href="#table"]'
+        else:
+            pg.click(".toc summary")
+            entry = '.toc a[href="#table"]'
+        press("Enter", at=entry)
+        if landed("h2#table", "TOC entry"):
+            next_after("h2#table", "TOC entry")
+        # 回到顶部
+        pg.evaluate("window.scrollTo(0, 3000)")
+        pg.wait_for_timeout(300)
+        press("Enter", at="#top-link")
+        press("Tab")
+        if pg.evaluate("window.scrollY") > 0 or not pg.evaluate("document.activeElement.matches('a.skip-link')"):
+            kb_issues.append(
+                f"{tag} back to top: scrollY is {pg.evaluate('window.scrollY')} and the next Tab lands on {pg.evaluate(kb_now)}"
+            )
+        for exc in thrown:
+            kb_issues.append(f"{tag} uncaught {exc[:100]}")
+        kc.close()
+    if kb_issues:
+        failures += 1
+        print("FAIL  in-page links")
+        for issue in kb_issues[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            "ok    in-page links (2 widths: the skip link, a footnote and its back link, a TOC entry "
+            "and back to top each hand focus to where they lead)"
+        )
+
     ctx.close()
     browser.close()
 

@@ -162,6 +162,12 @@
             side.addEventListener("mouseleave", function () { point(false); });
             ref.addEventListener("mouseenter", function () { point(true); });
             ref.addEventListener("mouseleave", function () { point(false); });
+            // 键盘按引注跳到这条边注,或 Tab 进它里面的链接,同样算指向;
+            // 焦点离开整条边注才熄
+            side.addEventListener("focusin", function () { point(true); });
+            side.addEventListener("focusout", function (e) {
+                if (!side.contains(e.relatedTarget)) point(false);
+            });
         });
         // Only hide the endnotes when EVERY footnote moved to the margin.
         // Recount from the DOM so repeated build() calls (load + 1.5s fallback)

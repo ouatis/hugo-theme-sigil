@@ -95,9 +95,11 @@ is asserted to exist. It also checks the design rules a stylesheet cannot
 prove on its own: the status line pauses, nothing animates under reduced
 motion, the header's view transitions play (Pitfall 17), every rendered size
 is one of the nine steps, the inks keep their roles in both palettes,
-Chinese and Japanese table cells break between characters, and every table
-but the API reference's fits a 390px screen. Static output can be green
-while all of that is broken.
+Chinese and Japanese table cells break between characters, every table but
+the API reference's fits a 390px screen, and each in-page link (the skip
+link, a footnote and its back link, a TOC entry, back to top) moves keyboard
+focus to where it scrolls. Static output can be green while all of that is
+broken.
 
 axe is injected from the Python package (`python -m pip install
 axe-playwright-python`), not from a vendored 550 KB `axe.min.js`: the theme

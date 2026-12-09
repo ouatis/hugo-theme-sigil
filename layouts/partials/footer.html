@@ -73,15 +73,35 @@
 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener("click", function (e) {
-            e.preventDefault();
             var id = this.getAttribute("href").substr(1);
+            var target = document.getElementById(decodeURIComponent(id));
+            // 页内没有这个 id:交还浏览器,不拦这次点击
+            if (!target) return;
+            e.preventDefault();
+            // 边注宽度下,每条脚注都挪到页边时尾注整块 display:none,
+            // 引注就落到页边那条边注上;边注在引注旁边,只滚到刚好看得见
+            var block = "start";
+            if (!target.getClientRects().length) {
+                var side = document.querySelector('.sidenote[data-for="' + CSS.escape(target.id) + '"]');
+                if (side && side.getClientRects().length) {
+                    target = side;
+                    block = "nearest";
+                }
+            }
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: block
                 });
             } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+                target.scrollIntoView({ block: block });
             }
+            // 焦点一并交给目标,和浏览器原生的锚点跳转一样:下一次 Tab 从目标
+            // 往下走,不回到刚按过的链接(上游 PaperMod 1181196)
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
             if (id === "top") {
                 history.replaceState(null, null, " ");
             } else {
