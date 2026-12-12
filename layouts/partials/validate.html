@@ -56,6 +56,12 @@
     {{- end -}}
 {{- end -}}
 
+{{- with site.Params.sgMottoDate -}}
+    {{- if or (ne (printf "%T" .) "string") (not (findRE `^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$` .)) -}}
+        {{- warnf (printf "[sigil] sgMottoDate 应为 \"MM-DD\" 字符串(如 \"12-12\"),当前为 %T(%q)" . .) -}}
+    {{- end -}}
+{{- end -}}
+
 {{- with site.Params.sgSeriesFrom -}}
     {{- if not (site.GetPage .) -}}
         {{- warnf (printf "[sigil] sgSeriesFrom 指向的页面不存在: %s —— 系列导航不启用" .) -}}

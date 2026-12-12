@@ -24,6 +24,7 @@ Anything **not** listed here is internal and may change without notice.
 | `sgHomeTitle` | Hero title override (browser-tab `<title>` stays the site title) |
 | `sgSealImage` | Seal image on the homepage |
 | `sgReading` / `sgListening` / `sgWatching` / `sgPlaying` / `sgWriting` / `sgExploring` / `sgMotto` | Rotating status under the hero seal. Each renders an icon + i18n label item; set any subset |
+| `sgMottoDate` | Optional `"MM-DD"` date (evaluated in site `timeZone` at build time); when set, `sgMotto` renders only on that date |
 | `sgDaysInCage` | Status line day counter, "Day N in the Cage" (from earliest post). Opt-in |
 | `sgSeriesFrom` | Points to a curation page whose body list defines a series reading order |
 | `sgSeriesTab` | Tab label of the floating series panel |

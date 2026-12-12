@@ -47,6 +47,11 @@
     </div>
 
     {{- $sgMotto := site.Params.sgMotto -}}
+    {{- with site.Params.sgMottoDate -}}
+      {{- if ne (now.Format "01-02") (printf "%v" .) -}}
+        {{- $sgMotto = "" -}}
+      {{- end -}}
+    {{- end -}}
       <figure class="sg-seal">
         <div class="sg-seal__frame">
           {{- /* sgSealImage 判空:未配置或空串时 with 直接跳过,渲染 ∴ 兜底,

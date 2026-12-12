@@ -34,6 +34,7 @@ status (Reading / Playing / a motto). Omit what you don't want:
   sgReading = "W. G. Sebald"
   sgPlaying = "Crusader Kings III"
   # sgMotto = "A STRING OF WORDS"
+  # sgMottoDate = "12-12"               # optional MM-DD: show sgMotto only on this date
   # sgDaysInCage = true                 # "Day N in the Cage", from earliest post
   homeInfoParams.content = "A few essays a year."
 ```
