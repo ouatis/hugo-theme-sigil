@@ -68,7 +68,7 @@
     color: var(--primary);
 }
 
-.top-link:focus,
-#theme-toggle:focus {
+.top-link:focus:not(:focus-visible),
+#theme-toggle:focus:not(:focus-visible) {
     outline: 0;
 }

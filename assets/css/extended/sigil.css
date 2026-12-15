@@ -272,12 +272,18 @@ button#theme-toggle {
     /* 工具弱化:idle 去框,层级让给词标与导航;hover/focus 完整恢复 */
     border: 1px solid transparent;
     border-radius: 50%;
+    touch-action: manipulation;
     transition: border-color 180ms ease;
 }
 
-button#theme-toggle:hover,
-button#theme-toggle:focus-visible {
+button#theme-toggle:hover {
     border-color: var(--border);
+}
+
+button#theme-toggle:focus-visible {
+    border-color: var(--sg-red);
+    outline: 2px solid var(--sg-red);
+    outline-offset: 2px;
 }
 
 #menu li + li {
@@ -1775,12 +1781,20 @@ h6:hover .anchor {
     border-radius: 50%;
     color: var(--secondary);
     font-family: var(--sg-text);
+    touch-action: manipulation;
     transition: color 0.18s ease, border-color 0.18s ease;
 }
 
 .top-link:hover {
     color: var(--sg-red);
     border-color: var(--sg-red);
+}
+
+.top-link:focus-visible {
+    color: var(--sg-red);
+    border-color: var(--sg-red);
+    outline: 2px solid var(--sg-red);
+    outline-offset: 2px;
 }
 
 /* Terms (categories/tags) */
