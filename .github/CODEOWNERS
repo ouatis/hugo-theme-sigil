@@ -1,0 +1,8 @@
+# Protect verification, CI, review policy, and public API contracts
+/.github/                            @ouatis
+/REVIEW.md                           @ouatis
+/docs/api.md                         @ouatis
+/scripts/check.sh                    @ouatis
+/scripts/smoke.sh                    @ouatis
+/scripts/check-contracts-negative.py @ouatis
+/scripts/ci/                         @ouatis
