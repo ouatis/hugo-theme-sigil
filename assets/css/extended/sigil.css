@@ -207,10 +207,6 @@ body {
     letter-spacing: 0.01em;
 }
 
-.post-meta {
-    opacity: 0.86;
-}
-
 .list,
 [data-theme="dark"] .list {
     background: var(--theme);
@@ -397,8 +393,7 @@ button#theme-toggle:focus-visible {
     opacity: 0.92;
 }
 
-.sg-seal__frame::after,
-.sg-now {
+.sg-seal__frame::after {
     opacity: 0.5;
 }
 
@@ -606,11 +601,6 @@ html[data-theme="dark"] .sg-seal img {
 
 .sg-now__toggle:hover {
     color: var(--sg-red);
-}
-
-/* 整行平时半透明;键盘聚焦到暂停键时恢复全不透明,焦点环才看得清。 */
-.sg-now:has(.sg-now__toggle:focus-visible) {
-    opacity: 1;
 }
 
 .sg-now:not(.sg-now--rotating) .sg-now__item:not(:first-child) {
@@ -1348,11 +1338,16 @@ html[data-theme="dark"] .sg-seal img {
 
 a.footnote-backref {
     color: var(--sg-green);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
 }
 
-a.footnote-backref:hover {
+a.footnote-backref:hover,
+a.footnote-backref:focus-visible {
     color: var(--sg-red);
+    text-decoration-color: var(--sg-red);
 }
 
 /* 正文链接只用一条下划线(清掉主题 box-shadow 双线) */
