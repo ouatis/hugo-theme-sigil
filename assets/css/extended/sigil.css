@@ -3,6 +3,7 @@
     --nav-width: 1120px;
     --main-width: 760px;
     --header-height: 72px;
+    --radius: 2px;
     --theme: #f4f6f3;
     --entry: #fbfcfa;
     --primary: #1d2420;
@@ -2706,13 +2707,6 @@ h6:hover .anchor {
     }
 }
 
-/* ===== 纸纹底:2.8% 的内联 SVG 噪点,给纸面与夜幕一点肌理;零请求,reduced-motion 无涉 ===== */
-html body,
-html .header {
-    background-color: var(--theme) !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E") !important;
-    background-repeat: repeat !important;
-}
 
 /* ===== Tufte 式边注:≥1280px 时脚注出现在引注右侧的空白边距里 =====
    窄屏自动回退为文末脚注;旧浏览器(无 :has)不创建边注,一切保持原样。
