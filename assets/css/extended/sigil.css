@@ -389,7 +389,7 @@ button#theme-toggle:focus-visible {
 }
 
 /* Keep the homepage treatment restrained for long-term reading. */
-.sg-seal {
+.sg-seal__frame {
     opacity: 0.92;
 }
 
