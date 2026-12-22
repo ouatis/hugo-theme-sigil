@@ -46,9 +46,4 @@
     .post-content .highlight {
         break-inside: avoid;
     }
-
-    /* 纸纹噪点不上纸(打印自带纸纹) */
-    body::before {
-        display: none !important;
-    }
 }

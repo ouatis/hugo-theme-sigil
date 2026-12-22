@@ -769,6 +769,68 @@ with sync_playwright() as p:
             "only where something responds, ink-green on navigation, amber never on a control)"
         )
 
+    # 纸纹在字底下:2.8% 的噪点画在 body 与页眉的背景里,字、图片和代码块都压在它
+    # 上面。曾有一层 fixed 全屏的 body::before(z-index 500)盖在整页之上,只因
+    # print.css 里一条漏在 @media print 外的 display: none 才一直没露面;那条规则
+    # 收回 @media print 之后,噪点就压到了字上。逐页查两件事:body 与 .header 的
+    # 背景里有噪点;没有 fixed 元素或 ::before/::after 以 z-index ≥ 0 盖住半屏以上。
+    grain_js = r"""() => {
+        const label = (e) => e.tagName.toLowerCase()
+            + (e.id ? '#' + e.id : '')
+            + (e.classList.length ? '.' + Array.from(e.classList).join('.') : '');
+        const issues = [];
+        for (const [name, el] of [['body', document.body], ['.header', document.querySelector('.header')]]) {
+            if (el && !/feTurbulence/.test(getComputedStyle(el).backgroundImage)) {
+                issues.push(`no paper grain in the ${name} background`);
+            }
+        }
+        const half = innerWidth * innerHeight / 2;
+        const covers = (cs) => {
+            if (cs.position !== 'fixed' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+            if ((cs.zIndex === 'auto' ? 0 : parseInt(cs.zIndex, 10)) < 0) return false;
+            return parseFloat(cs.width) * parseFloat(cs.height) >= half;
+        };
+        for (const el of [document.documentElement, ...document.documentElement.querySelectorAll('*')]) {
+            if (!el.checkVisibility({ checkVisibilityCSS: true })) continue;
+            const cs = getComputedStyle(el);
+            if (covers(cs)) {
+                issues.push(`${label(el)} is a fixed layer over the page (z-index ${cs.zIndex}, ${cs.width} × ${cs.height})`);
+            }
+            for (const pseudo of ['::before', '::after']) {
+                const ps = getComputedStyle(el, pseudo);
+                if (ps.display === 'none' || ps.content === 'none' || ps.content === 'normal') continue;
+                if (covers(ps)) {
+                    issues.push(`${label(el)}${pseudo} is a fixed layer over the page (z-index ${ps.zIndex}, ${ps.width} × ${ps.height})`);
+                }
+            }
+        }
+        return issues;
+    }"""
+    grain_issues = []
+    for width in (1440, 390):
+        gc = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+        for name, path, selector, allowed_status in PAGES:
+            pg = gc.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            pg.evaluate("window.scrollTo(0, 700)")
+            pg.wait_for_timeout(300)
+            for theme in THEMES:
+                pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+                for issue in pg.evaluate(grain_js):
+                    grain_issues.append(f"[{width}px {theme}] {path or '/'}: {issue}")
+            pg.close()
+        gc.close()
+    if grain_issues:
+        failures += 1
+        print("FAIL  paper grain")
+        for issue in sorted(set(grain_issues))[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            f"ok    paper grain ({len(PAGES)} pages × 2 widths × {len(THEMES)} palettes: the grain sits "
+            "in the body and header backgrounds, no fixed layer covers the page)"
+        )
+
     # 表格,390px 下量两件事。中日文按字断行:PaperMod 的 reset 给 table 设了
     # word-break: keep-all,中日文没有空格,单元格只能在标点处断:文档页的任务表
     # 在手机上宽到 598px,日文版在桌面上也溢出 720px 的正文栏;zh-cn 与 ja 页面里
