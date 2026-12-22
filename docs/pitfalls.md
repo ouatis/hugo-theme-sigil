@@ -20,4 +20,4 @@ Moved out of `AGENTS.md` so cold-start context stays lean. Consult on demand whe
 16. **`eastAsianLineBreaks = true` glues English words** before inline links/emphasis/code. Keep it off and write each CJK paragraph on one line (`check.sh` enforces both).
 17. **Duplicate `view-transition-name` cancels every transition:** target exactly one element (`.logo > a`, not `.logo a`).
 18. **Playwright reports uncaught exceptions as `pageerror`, not `console`:** listen to both in `smoke.sh`; `<head>` scripts touching `document.body` must wait for `DOMContentLoaded`.
-19. **A deprecation only shows up on a template path some build takes:** because the demo has no cover or label icon, `check.sh` builds a fixture site with a WebP cover and WebP label icon to catch version-dependent deprecations (such as `hugo.IsExtended`).
+19. **A deprecation only shows up on a template path some build takes:** because the demo has no cover, label icon or page keywords, `check.sh` builds a fixture site with a WebP cover, a WebP label icon and page keywords to catch version-dependent deprecations (such as `hugo.IsExtended`, or `.Params.keywords` since Hugo 0.169).

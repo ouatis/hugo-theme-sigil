@@ -234,6 +234,8 @@ def webp_contract(code, expect):
         env = {"SG_THEME_ROOT": theme}
         cover = os.path.join(theme, "layouts", "partials", "cover.html")
         header = os.path.join(theme, "layouts", "partials", "header.html")
+        head = os.path.join(theme, "layouts", "partials", "head.html")
+        schema = os.path.join(theme, "layouts", "partials", "templates", "schema_json.html")
 
         def fails(name):
             r = run(code, tmp, env)
@@ -253,6 +255,12 @@ def webp_contract(code, expect):
         with mutated(cover, lambda s: s.replace(
                 "{{- if $cover -}}", '{{- warnf "[sigil] fixture" -}}{{- if $cover -}}', 1)):
             fails("a warning on the cover's path fails")
+        # 62. page keywords stop reaching the meta tag (it falls back to the tags)
+        with mutated(head, lambda s: s.replace("{{ if .Keywords -}}", "{{ if false -}}", 1)):
+            fails("page keywords missing from <meta name=keywords> fail")
+        # 63. page keywords stop reaching the JSON-LD
+        with mutated(schema, lambda s: s.replace("{{- if .Keywords }}", "{{- if false }}", 1)):
+            fails("page keywords missing from the JSON-LD fail")
 
 
 def main():
