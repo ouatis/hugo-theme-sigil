@@ -21,7 +21,7 @@ line-height 1.82, flush left; phones get 17px at 1.9.
 
 Body text can carry *emphasis*, **strength**, ~~struck-through regret~~,
 <mark>marked passages</mark>, `inline code`, and
-[links](https://gohugo.io/). Chinese, 日本語，and English share one family:
+[links](https://gohugo.io/). Chinese, 日本語, and English share one family:
 IBM Plex Sans, subset per script and loaded only where a page needs it.
 
 > Everything comes in threes. The theme keeps to three accents — vermilion
