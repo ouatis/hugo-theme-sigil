@@ -1328,9 +1328,11 @@ rm -rf "$SG_MONO_TMP"
 # 0.170 answers false and 0.171 deprecates, and no build noticed: the demo has
 # neither a cover nor a label icon. This block builds a site that has both and
 # fails on a missing srcset, an unresized icon, or any warning or deprecation
-# the build logs (AGENTS.md Pitfall 19).
+# the build logs (AGENTS.md Pitfall 19). Its post also sets keywords: Hugo 0.169
+# deprecates reading them through .Params, and no demo page sets any, so only
+# this build (and the hugo-latest job that reruns it) takes that path.
 "$SG_PY" - <<'PY'
-import base64, os, pathlib, re, shutil, subprocess, sys, tempfile
+import base64, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 from urllib.parse import urlparse
 
 def fail(why):
@@ -1361,7 +1363,7 @@ with tempfile.TemporaryDirectory() as tmp:
         '[params]\nmainSections = ["posts"]\n\n'
         '[params.label]\nicon = "fixture.webp"\niconHeight = 30\n', "utf-8")
     (bundle / "index.md").write_text(
-        '---\ntitle: "WebP Cover"\ndate: 2026-12-05\n'
+        '---\ntitle: "WebP Cover"\ndate: 2026-12-05\nkeywords: ["typesetting", "sigil"]\n'
         'cover:\n  image: "cover.webp"\n  alt: "A plain test image"\n---\n\n'
         "A post whose cover is a WebP file in its page bundle.\n", "utf-8")
     pub = site / "public"
@@ -1409,8 +1411,20 @@ with tempfile.TemporaryDirectory() as tmp:
     if not width or width.group(1) != "48":
         fail(f"the resized label icon should be 48px wide at height 30: {icon}")
 
+    keywords = re.search(r'<meta name="?keywords"? content="?([^">]*)', post)
+    # The minifier drops the space after each comma: "typesetting,sigil".
+    if not keywords or [k.strip() for k in keywords.group(1).split(",")] != ["typesetting", "sigil"]:
+        fail("the fixture post's keywords are missing from <meta name=keywords>: "
+             f"{keywords.group(0) if keywords else 'no such tag'}")
+    ld = re.search(r'<script\b[^>]*\bid="?ld-post"?[^>]*>(.*?)</script>', post, re.S)
+    ld = json.loads(ld.group(1)) if ld else {}
+    if ld.get("keywords") != ["typesetting", "sigil"]:
+        fail("the fixture post's keywords are missing from its ld-post JSON-LD: "
+             f"{ld.get('keywords') if ld else 'no ld-post block'}")
+
 print(f"check: WebP images — on {version} a WebP cover gets its srcset (360–1500px), "
-      "a WebP label icon is resized to 48×30, and the build logs no warning or deprecation")
+      "a WebP label icon is resized to 48×30, page keywords reach the meta tag and "
+      "JSON-LD, and the build logs no warning or deprecation")
 PY
 
 # Font budget: measure what ONE language's page actually loads, and hold the
