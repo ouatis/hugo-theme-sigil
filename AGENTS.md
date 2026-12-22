@@ -52,7 +52,7 @@ python scripts/check-contracts-negative.py
 
 Tag annotated `v1.0.0` on `main` only when all four hold (pure additive releases and `ci:` / `docs:` / `test:` commits do not reset gate 1):
 
-- [ ] **Two weeks without a regression**: last `fix:` landed `2026-12-09`, so earliest date is **`2026-12-23`** with Demo / Install modes / Compatibility green.
+- [ ] **Two weeks without a regression**: last `fix:` landed `2026-12-22` (paper grain under the text, page keywords through `.Keywords`), so earliest date is **`2027-01-05`** with Demo / Install modes / Compatibility green.
 - [ ] **Gallery healthy**: no new red items from hugoThemesSiteBuilder; themes.gohugo.io card reflects current tag.
 - [ ] **Contract intact**: `scripts/ci/check-api-identifiers.py` passes (the four 0.15.0 `retirable` params already left `main` on 2026-12-05).
 - [ ] **Design holds**: every rule in "Design rules" passes its guard with no unnamed exceptions.
