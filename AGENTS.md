@@ -32,6 +32,7 @@ python scripts/check-contracts-negative.py
 | Motion only on request | Entrance motion lives inside `@media (prefers-reduced-motion: no-preference)`. Homepage status line pauses on hover/focus/button and starts paused under reduced motion. | `smoke.sh` |
 | Two named exceptions | Seal ripple on hover and pointer-following seal eye stay intentionally (still under reduced motion; eye requires fine pointer). | — |
 | Flush left | Never justify body text. Footnote numbers bind with U+2060; a lone `∴` paragraph gets the end-mark class. | `check.sh` |
+| Grain under the text | The 2.8% paper grain lives in the `body` and `.header` backgrounds, on screen only; no fixed layer covers text or images. | `smoke.sh` |
 | CJK as written | Locale-native dates, CJK character counts, CJK table cell wrapping; each CJK paragraph stays on one source line (`eastAsianLineBreaks` stays off). | `check.sh`, `smoke.sh` |
 | Defaults decided | Reading aids default on in theme `hugo.toml` (site opts out with `false`); `TocOpen` stays off. | `zero-config` CI job |
 | Demo tells the truth | Demo copy matches `sigil.css`; `exampleSite/content/api.md` mirrors `docs/api.md`. | `check.sh` |

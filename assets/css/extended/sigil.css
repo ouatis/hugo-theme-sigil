@@ -2988,21 +2988,16 @@ details[open]::details-content {
     break-inside: avoid;
 }
 
-/* ===== 纸的质感:细噪点纹理 =====
-   固定全屏极低不透明度覆盖,静态无动画;暗色下颗粒略亮一档。
-   打印由 print.css 关闭;~3% 对字形无感,只在大面积纸面上可见 */
-body::before {
-    position: fixed;
-    inset: 0;
-    z-index: 500;
-    pointer-events: none;
-    content: "";
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.035;
-}
-
-:root[data-theme="dark"] body::before {
-    opacity: 0.05;
+/* ===== 纸的质感:2.8% 的内联 SVG 噪点 =====
+   画在 body 与页眉的背景里,字、图片和代码块都在它上面;
+   零请求,静态无动画;只给屏幕,打印走 print.css 的白纸 */
+@media screen {
+    html body,
+    html .header {
+        background-color: var(--theme) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E") !important;
+        background-repeat: repeat !important;
+    }
 }
 
 /* ===== 书眉:宽屏右缘竖排小字,篇名滚出视野后浮现 =====
