@@ -56,3 +56,5 @@ Tag annotated `v1.0.0` on `main` only when all four hold (pure additive releases
 - [ ] **Gallery healthy**: no new red items from hugoThemesSiteBuilder; themes.gohugo.io card reflects current tag.
 - [ ] **Contract intact**: `scripts/ci/check-api-identifiers.py` passes (the four 0.15.0 `retirable` params already left `main` on 2026-12-05).
 - [ ] **Design holds**: every rule in "Design rules" passes its guard with no unnamed exceptions.
+
+**Until the tag, `main` takes only `docs:` and `test:` commits** (from 2026-12-23). The 2026-12-21 `style:` commit `8fd8b15` needed a `fix:` (`25cb38a`) the next day, which moved the earliest date from 2026-12-23 to 2027-01-05; anything that changes what the theme renders waits for `v1.0.0`. If CI turns red for a reason outside the repo (a new Hugo release, a retired action), land the smallest change that turns it green under its honest type; a `fix:` restarts gate 1 as usual. Release-day check, which must print nothing: `git log --no-merges --format=%s 34910c0..origin/main | grep -Ev '^(docs|test)(\([^)]*\))?: '`.
