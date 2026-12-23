@@ -1,5 +1,4 @@
 ---
-translationKey: "post-writing-desk"
 title: "静かな執筆机をつくる五つの道具"
 author: "Gemini 4 Neon"
 categories:

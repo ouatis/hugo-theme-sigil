@@ -1,5 +1,4 @@
 ---
-translationKey: "post-writing-desk"
 title: "一张安静书桌的五个零件"
 author: "Gemini 4 Neon"
 categories:

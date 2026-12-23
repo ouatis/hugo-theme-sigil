@@ -1,6 +1,5 @@
 ---
 title: "About"
-translationKey: "about"
 ---
 
 # SIGIL について

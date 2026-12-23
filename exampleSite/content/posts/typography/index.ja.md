@@ -1,6 +1,5 @@
 ---
 title: "組版"
-translationKey: "post-typography"
 categories:
   - demo
 date: 2026-01-14

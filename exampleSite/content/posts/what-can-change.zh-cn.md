@@ -1,6 +1,5 @@
 ---
 title: "什么能改变一个人的本性？"
-translationKey: "post-nature-of-man"
 categories:
   - quotes
 date: 2026-01-12

@@ -1,6 +1,5 @@
 ---
 title: "Documentation"
-translationKey: "docs"
 slug: docs
 categories: []
 ---
@@ -38,7 +37,8 @@ lightbox = true  # click-to-enlarge images
 - **Sidenotes** — write a footnote `[^1]` and define it `[^1]: note text`.
   On wide screens it floats to the margin; on narrow screens it collects at
   the end. Same Markdown, no theme-specific syntax.
-- **Multilingual** — give translations the same `translationKey`; the language
+- **Multilingual** — give translations the same logical path (such as
+  `post.md` and `post.zh-cn.md`, using `slug` for localized URLs); the language
   switcher jumps to the matching post. Pages without a translation fall back
   to that language's home. Right-to-left languages (Arabic, Persian, Hebrew,
   Central Kurdish) mirror the whole layout — sidenotes, the floating TOC,

@@ -1,5 +1,4 @@
 ---
-translationKey: "post-writing-desk"
 title: "Notes on a Quiet Writing Desk"
 author: "Gemini 4 Neon"
 categories:

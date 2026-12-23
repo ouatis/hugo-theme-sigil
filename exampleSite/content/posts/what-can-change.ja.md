@@ -1,6 +1,5 @@
 ---
 title: "人の本性を変えられるものは何か？"
-translationKey: "post-nature-of-man"
 categories:
   - quotes
 date: 2026-01-12
