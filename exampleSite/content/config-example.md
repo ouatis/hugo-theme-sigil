@@ -144,6 +144,22 @@ characters. Goldmark's `eastAsianLineBreaks` option (under
 0.167.0 it also drops the line break before a link, bold, italic or inline
 code, gluing English words together, so this demo leaves it off.
 
+## Math (KaTeX)
+
+KaTeX loads only on pages (or sites) that set `math = true`. SIGIL registers
+`$$...$$`, `\[...\]`, and `\(...\)` (single `$...$` is left untouched so dollar
+signs in prose stay literal). Enable Goldmark's `passthrough` extension so
+Markdown does not strip the backslashes from inline `\(...\)` — the key is
+`enable`, not `enabled`:
+
+```toml
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    inline = [['\(', '\)']]
+    block = [['$$', '$$'], ['\[', '\]']]
+```
+
 ## Comments (giscus)
 
 Off by default — zero requests until both switches are set. The `comments`

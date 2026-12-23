@@ -16,7 +16,8 @@ installation are in the
 
 ## Getting Started
 
-SIGIL runs on Hugo ≥ 0.166, either edition, with no build step. Set your
+SIGIL runs on Hugo ≥ 0.166, either edition (from 0.170.0 Hugo ships only one),
+with no build step. Set your
 `baseURL`, pick a `[params]` block from the examples, and write posts in
 Markdown. Out of the box you get Latin typography, sidenotes, search, and
 dark mode; CJK needs the optional font subset
@@ -29,7 +30,7 @@ Each feature is opt-in per page, so nothing loads unless a post asks for it.
 In a post's front matter:
 
 ```toml
-math    = true   # KaTeX for $...$ and \(...\)
+math    = true   # KaTeX for $$...$$, \[...\], and \(...\)
 mermaid = true   # Mermaid diagrams from ```mermaid blocks
 lightbox = true  # click-to-enlarge images
 ```
@@ -61,13 +62,14 @@ cover the choices most sites make first.
 | --- | --- | --- |
 | Show a line above the homepage title | `sgKicker` | site |
 | Change the homepage title or seal | `sgHomeTitle` / `sgSealImage` | site |
-| Rotate a status line | any `sgReading` / `sgListening` / `sgWatching` / `sgPlaying` / `sgWriting` / `sgExploring` / `sgMotto` | site |
+| Rotate a status line (or date-gate a motto) | any `sgReading` / `sgListening` / `sgWatching` / `sgPlaying` / `sgWriting` / `sgExploring` / `sgMotto` (+ `sgMottoDate = "MM-DD"`) | site |
 | Limit the homepage or add a series panel | `homePageSize` / `sgSeriesFrom` | site |
 | Keep RSS to summaries | `ShowFullTextinRSS = false` | site |
 | Turn off a reading aid | `ShowToc` / `ShowReadingTime` / `ShowWordCount` / `ShowBreadCrumbs` / `ShowCodeCopyButtons` / `ShowPostNavLinks` set to `false` | page or site |
 | Add an index for agents | `LLMSTXT` and optionally `LLMSFULL` in `[outputs] home` | site |
 | Set the share image for pages without their own | `images = ["og-card.png"]` | site |
 | Add maths, diagrams, or a lightbox | `math` / `mermaid` / `lightbox` | page or site |
+| Format a post's date and reading time in another language | `contentLang` | page |
 | Hide a page from the home list or search | `hiddenInHomeList` / `searchHidden` | page |
 | Turn off related posts or comments | `showRelated: false` / `comments: false` | page |
 
@@ -102,6 +104,13 @@ block; omit the homepage lines you do not need:
 # Tufte sidenotes need raw HTML in Markdown
 [markup.goldmark.renderer]
   unsafe = true
+
+# Inline \(...\) math needs passthrough (`enable`, not `enabled`)
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    inline = [['\(', '\)']]
+    block = [['$$', '$$'], ['\[', '\]']]
 ```
 
 ### Machine-readable output
@@ -153,9 +162,12 @@ today, nothing to install:
   loads after the theme and wins ties — restyle rules, quiet the chrome, retune
   the palette without forking.
 - **Fonts in CI.** Call the reusable workflow
-  (`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml`, `mode` / `langs` / `hash` inputs) and the
+  (`ouatis/hugo-theme-sigil/.github/workflows/fonts.yml@v1.0.0`, `mode` / `langs` / `hash` inputs) and the
   font subsets plus `data/fonts.json` arrive as an artifact for your site.
 - **A series.** Point `sgSeriesFrom` at a curation page whose body list defines
   the reading order; the floating panel appears on every member post.
+- **Built-in shortcodes.** Use `volume-shelf` for curated volume links,
+  `page-anatomy` for the interactive page schematic above, and `tbd` for muted
+  unwritten-entry markers (details in the [API contract](../api/)).
 - **Per-page opt-ins.** `math`, `mermaid`, `lightbox`, `showRelated`,
   `hiddenInHomeList` — each page loads only what it asks for.
