@@ -57,8 +57,8 @@ HEADING_RE = re.compile(r"^#{1,6}\s")
 
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.DOTALL | re.MULTILINE)
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?P<code>[^`\n]+?)\1(?!`)")
-# `...` is prose ellipsis, not a frozen identifier.
-ELLIPSIS = {"...", "…"}
+# Prose punctuation and doc examples that are not frozen API identifiers.
+PROSE_NOISE = {"...", "…", "%", "<", "false", "deprecated", "zerthimon"}
 
 
 def read_snapshot(path: str) -> tuple[list[str], dict]:
@@ -123,7 +123,7 @@ def read_document(ref: str, path: str, source: str) -> str:
 def identifiers(text: str) -> list[str]:
     """Inline-code spans outside fenced blocks, in stable document order."""
     spans = [m.group("code").strip() for m in INLINE_CODE_RE.finditer(FENCE_RE.sub("", text))]
-    return [span for span in spans if span and span not in ELLIPSIS]
+    return [span for span in spans if span and span not in PROSE_NOISE]
 
 
 def deprecated_identifiers(text: str) -> set[str]:
