@@ -27,7 +27,7 @@ body:
     id: theme-version
     attributes:
       label: Theme version or commit
-      placeholder: e.g. v0.14.3
+      placeholder: e.g. v1.0.0
     validations:
       required: true
   - type: dropdown

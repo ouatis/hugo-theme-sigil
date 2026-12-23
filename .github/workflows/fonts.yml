@@ -1,7 +1,7 @@
 name: Fonts
 
 # Reusable font subsetting pipeline for downstream sites:
-#   uses: ouatis/hugo-theme-sigil/.github/workflows/fonts.yml@v0.15.0
+#   uses: ouatis/hugo-theme-sigil/.github/workflows/fonts.yml@v1.0.0
 # Builds site-specific IBM Plex subsets (CSS + WOFF2 + optional data/fonts.json)
 # and uploads them as artifact `fonts-<mode>`.
 

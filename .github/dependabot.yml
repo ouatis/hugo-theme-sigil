@@ -5,7 +5,7 @@ version: 2
 # localhost 浏览器 smoke），所以升上来的版本是被验证过的，而不是信任 latest。
 #
 # 它升不了的两处，只能手动维护（见 AGENTS.md）：
-#   1. workflow 里的 Hugo 版本字符串（0.166.0 地板 / 0.169.0 最新）
+#   1. workflow 里的 Hugo 版本字符串（0.166.0 地板；hugo-latest 跟踪最新正式版）
 #   2. workflow-lint.yml 里 actionlint 的下载地址
 updates:
   - package-ecosystem: github-actions
