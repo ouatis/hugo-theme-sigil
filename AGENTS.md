@@ -48,13 +48,13 @@ python scripts/check-contracts-negative.py
 - **Conventions**: i18n fills `en`, `zh-CN`, `zh`, `ja`; third-party assets are vendored with attribution in `NOTICE.md`; `exampleSite` keeps **exactly three posts** (fold feature demos into `posts/typography/`).
 - **Historical pitfalls (1–19)**: moved to `docs/pitfalls.md` — read before touching fonts, feeds, JSON-LD, Playwright smoke tests, or workflow heredocs.
 
-## v1.0.0 gate (defined 2026-10-24, revised 2026-12-04)
+## v1.0.0 gate (defined 2026-10-24, revised 2026-12-23)
 
 Tag annotated `v1.0.0` on `main` only when all four hold (pure additive releases and `ci:` / `docs:` / `test:` commits do not reset gate 1):
 
-- [ ] **Two weeks without a regression**: last `fix:` landed `2026-12-22` (paper grain under the text, page keywords through `.Keywords`), so earliest date is **`2027-01-05`** with Demo / Install modes / Compatibility green.
+- [ ] **Seven-day quiet window without a regression** *(shortened from 14 days by explicit 2026-12-23 decision to ship 1.0 before year-end)*: SIGIL's last `fix:` landed `2026-12-22` (paper grain under the text, guarded by 204 `smoke.sh` checks; page keywords through `.Keywords`, guarded by negative cases 62–63) and Scriptorium's last `fix:` landed `2026-12-23`, so the shared earliest date is **`2026-12-30`** (buffer `2026-12-31`) with Demo / Install modes / Compatibility green.
 - [ ] **Gallery healthy**: no new red items from hugoThemesSiteBuilder; themes.gohugo.io card reflects current tag.
 - [ ] **Contract intact**: `scripts/ci/check-api-identifiers.py` passes (the four 0.15.0 `retirable` params already left `main` on 2026-12-05).
 - [ ] **Design holds**: every rule in "Design rules" passes its guard with no unnamed exceptions.
 
-**Until the tag, `main` takes only `docs:` and `test:` commits** (from 2026-12-23). The 2026-12-21 `style:` commit `8fd8b15` needed a `fix:` (`25cb38a`) the next day, which moved the earliest date from 2026-12-23 to 2027-01-05; anything that changes what the theme renders waits for `v1.0.0`. If CI turns red for a reason outside the repo (a new Hugo release, a retired action), land the smallest change that turns it green under its honest type; a `fix:` restarts gate 1 as usual. Release-day check, which must print nothing: `git log --no-merges --format=%s 34910c0..origin/main | grep -Ev '^(docs|test)(\([^)]*\))?: '`.
+**Until the tag, `main` takes only `docs:` and `test:` commits** (from 2026-12-23). The 2026-12-21 `style:` commit `8fd8b15` needed a `fix:` (`25cb38a`) the next day; by explicit 2026-12-23 decision, the shared quiet window with Scriptorium `1.0.0` is 7 days (`2026-12-30`, buffer `2026-12-31`) so both themes ship before year-end. Anything that changes what the theme renders waits for `v1.0.0`. If CI turns red for a reason outside the repo (a new Hugo release, a retired action), land the smallest change that turns it green under its honest type; a `fix:` reopens gate 1. Release-day check (run before the final single-root squash), which must print nothing: `git log --no-merges --format=%s 34910c0..origin/main | grep -Ev '^(docs|test)(\([^)]*\))?: '`.
