@@ -1,6 +1,5 @@
 ---
 title: "关于"
-translationKey: "about"
 ---
 
 # 关于 SIGIL

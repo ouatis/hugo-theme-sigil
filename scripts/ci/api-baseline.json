@@ -15,11 +15,9 @@
     ]
   },
   "identifiers": [
-    "%",
     "/feed.json",
     "/llms-full.txt",
     "/llms.txt",
-    "<",
     "<content:encoded>",
     "<title>",
     "AGENTS.md",
@@ -62,7 +60,6 @@
     "data/analytics.json",
     "days",
     "defaultTheme",
-    "deprecated",
     "disableAnchoredHeadings",
     "disableLangToggle",
     "disableReadingProgress",
@@ -74,7 +71,6 @@
     "env",
     "extend_footer.html",
     "extend_head.html",
-    "false",
     "footer.hideCopyright",
     "fuseOpts",
     "giscus.*",
@@ -152,7 +148,6 @@
     "strict",
     "theme",
     "total",
-    "zerthimon",
     "{{</* page-anatomy */>}}",
     "{{</* volume-shelf */>}}"
   ]

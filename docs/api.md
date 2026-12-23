@@ -79,6 +79,10 @@ front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
 
 - All theme-owned classes carry the **`sg-` prefix** (e.g. `sg-hero`,
   `sg-entry`, `sg-toc`, `sg-now`). These names are frozen.
+- Theme CSS custom properties (`--sg-*`, such as palette inks, `--sg-text`, and
+  the `--sg-step-*` type scale) are internal unless explicitly named elsewhere
+  in this document; site overrides belong on frozen `sg-*` classes in
+  `assets/css/extended/*.css`.
 - Site-level `assets/css/extended/*.css` is concatenated **after** the theme's
   stylesheet (since v0.7.1): site rules of equal specificity always win. Do not
   add specificity hacks.
@@ -103,8 +107,14 @@ front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
   `comments.html` (built-in giscus; shadow it for any other comment system).
   Core theme head hooks and fonts live in `sigil_head.html` and `fonts.html`,
   so shadowing `extend_head.html` does not require copying theme scripts.
-- `layouts/shortcodes/` shipped with the theme are part of the contract:
-  `zerthimon`-style custom shortcodes belong to the site, not the theme.
+- `layouts/shortcodes/` — the public shortcode contract consists of:
+  - SIGIL shortcodes: `{{</* volume-shelf */>}}`, `{{</* page-anatomy */>}}`,
+    and `{{</* tbd */>}}` (renders `<span class="sg-tbd">` for unwritten entries
+    inside `sgSeriesFrom` curation lists).
+  - PaperMod compatibility shortcodes (read-mostly): `collapse`, `figure`,
+    `inTextImg`, `ltr`, `rtl`, and `rawhtml`.
+  - Site-specific custom shortcodes (such as `zerthimon`-style shortcodes)
+    belong to the site, not the theme; any unlisted shortcode file is internal.
 - i18n keys: adding keys is additive; renaming a key is a breaking change.
 
 ### Optional project figures
