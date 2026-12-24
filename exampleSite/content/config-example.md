@@ -105,9 +105,8 @@ bundled image, or one in the site's `static/`) and an alt text only from
 `cover.alt`. The site's share image gets no alt, since nothing in the config
 says what it shows.
 
-`ogAutoCard` and `ogCardFont`, which drew a card per page at build time, were
-deprecated in 0.15.0 and are gone in 1.0.0. A site that still wants a card per
-page draws it in its own layouts.
+SIGIL does not draw a share card per page at build time. A site that wants one
+draws it in its own layouts.
 
 ## Series
 

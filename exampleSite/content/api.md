@@ -93,7 +93,7 @@ front matter family (`cover.*`, `editPost.*`, `canonicalURL`, …).
   in this document; site overrides belong on frozen `sg-*` classes in
   `assets/css/extended/*.css`.
 - Site-level `assets/css/extended/*.css` is concatenated **after** the theme's
-  stylesheet (since v0.7.1): site rules of equal specificity always win. Do not
+  stylesheet: site rules of equal specificity always win. Do not
   add specificity hacks.
 - Non-prefixed classes (`post-content`, `paginav`, `related-posts`, …) are
   inherited from PaperMod and kept for compatibility; treat them as read-mostly.

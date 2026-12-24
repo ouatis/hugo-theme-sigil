@@ -12,23 +12,20 @@ check, not a contract-shape parser: an identifier may move between sections
 and sentences may change freely. Only removal fails.
 
 The baseline is a committed snapshot, ``scripts/ci/api-baseline.json``,
-captured from the pre-rewrite ``v0.12.0`` tag (commit 45ef3cf). It is not a
-git ref any more: the 2026-11-03 history rewrite moved every tag onto the new
-root commit, so ``git show v0.12.0:docs/api.md`` would now return the current
-file and the guard would compare the document with itself. A file cannot be
-re-pointed by a force push.
+captured from the ``v1.0.0`` release (commit 2ddc49e). Keeping the baseline in
+a file rather than a git ref ensures CI does not depend on tag history or
+shallow clones.
 
 Updating the snapshot is a deliberate act, not a way to make a red build
 green: regenerate it only when the frozen surface is intentionally raised
 (the snapshot grows), never to absorb an identifier that just disappeared.
 
-One exception is written into the snapshot itself. ``retirable`` names the
-deprecated identifiers that may leave the document and the release that may
-remove them (1.0.0). While one of them is still in the document it must sit
-in the ``### Deprecated`` section, and it may disappear only together with
-every mention of it in the theme's layouts/, assets/ and hugo.toml, so the
-contract and the code never disagree. Any other identifier still fails the
-moment it goes missing.
+An optional ``retirable`` block in the snapshot can name deprecated
+identifiers scheduled for removal in the next major release. While one of them
+is still in the document it must sit in the ``### Deprecated`` section, and it
+may disappear only together with every mention of it in the theme's layouts/,
+assets/ and hugo.toml, so the contract and the code never disagree. Any other
+identifier still fails the moment it goes missing.
 
 ``--source git`` remains for ad-hoc checks against another ref; the default
 ``--source snapshot`` is what CI runs.
@@ -44,7 +41,7 @@ import subprocess
 import sys
 
 DEFAULT_SNAPSHOT = "scripts/ci/api-baseline.json"
-DEFAULT_REF = "v0.12.0"
+DEFAULT_REF = "v1.0.0"
 DEFAULT_DOC = "docs/api.md"
 DEFAULT_THEME_ROOT = "."
 # A retired identifier must be gone from the theme's code as well.
@@ -181,7 +178,7 @@ def main() -> int:
     parser.add_argument(
         "--ref",
         default=os.environ.get("API_BASELINE_REF", DEFAULT_REF),
-        help="git ref for --source git (default: v0.12.0)",
+        help="git ref for --source git (default: v1.0.0)",
     )
     parser.add_argument("--baseline-doc", default=DEFAULT_DOC, help="baseline document path")
     parser.add_argument("--current-doc", default=DEFAULT_DOC, help="current document path")

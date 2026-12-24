@@ -7,7 +7,7 @@
  * two blocks, computes WCAG 2.x ratios for a fixed matrix of role pairs, and
  * fails the run when a pair drops below its locked threshold: the point is to
  * catch regressions (a "slightly softer" gray that quietly breaks a role),
- * not to grade the design. Thresholds below lock the palette as of v0.9.19.
+ * not to grade the design. Thresholds below lock the 1.0 palette.
  *
  * Usage: node scripts/audit-contrast.mjs [--verbose]
  * Exits 1 when any pair falls below threshold.

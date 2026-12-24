@@ -424,7 +424,7 @@ rm -rf public-fulltext-check hugo.fulltext-check.toml
 # twitter:image at the site's images entry, under the demo's subpath.
 # Patterns are quote-agnostic: --minify strips attribute quotes.
 # OGP files og:image:width, :height and :alt under the og:image before them,
-# so each must follow its own image. Until 0.15.0 extend_head.html printed
+# so each must follow its own image. Earlier templates printed
 # all three ahead of every og:image, as 1200×630 with the alt "SIGIL — ",
 # whatever the page shared. A size is now the file's own pixel size, and the
 # site share image carries no alt: nothing in the config says what it shows.
