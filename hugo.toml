@@ -1,0 +1,40 @@
+# Gallery/builder metadata: supported Hugo versions for this theme. Either
+# edition works: the theme uses nothing that needs extended.
+[module]
+  [module.hugoVersion]
+    min = "0.166.0"
+
+# 阅读辅助默认开启:站点不设就有,在自己的 [params] 里写 false 即关掉任一项。
+# TocOpen 不在其列:窄屏的内联目录默认收起,点开才展开。
+[params]
+  ShowBreadCrumbs = true
+  ShowReadingTime = true
+  ShowWordCount = true
+  ShowTotalWords = true
+  hideSummary = true
+  ShowToc = true
+  ShowCodeCopyButtons = true
+  ShowPostNavLinks = true
+  ShowFullTextinRSS = true
+
+# JSON Feed 1.1:站点在 outputs 的 home 里加 "JSONFeed" 即启用(与 RSS 并存)
+[mediaTypes."application/feed+json"]
+  suffixes = ["json"]
+
+[outputFormats.JSONFeed]
+  mediaType = "application/feed+json"
+  baseName = "feed"
+
+# llms.txt / llms-full.txt:机器可读站点索引(llmstxt.org 约定)。
+# 站点在 outputs 的 home 里加 "LLMSTXT"(索引)与/或 "LLMSFULL"(全文)即启用
+[outputFormats.LLMSTXT]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  notAlternative = true
+
+[outputFormats.LLMSFULL]
+  mediaType = "text/plain"
+  baseName = "llms-full"
+  isPlainText = true
+  notAlternative = true

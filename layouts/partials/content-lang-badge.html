@@ -1,0 +1,10 @@
+{{- /* contentLang: 单语基底站点下,当文章/页面语种与站点默认语言不同时
+       显示一枚墨绿短标(如 EN / JA);未设置或与站点语言相同时不输出。 */ -}}
+{{- with .Params.contentLang -}}
+  {{- $cl := lower (printf "%v" .) -}}
+  {{- $sl := lower site.Language.Lang -}}
+  {{- if and $cl (ne $cl $sl) (not (strings.HasPrefix $sl (printf "%s-" $cl))) (not (strings.HasPrefix $cl (printf "%s-" $sl))) -}}
+    {{- $short := upper (index (split $cl "-") 0) -}}
+    <span class="sg-lang-badge" lang="{{ . }}">{{ $short }}</span>
+  {{- end -}}
+{{- end -}}

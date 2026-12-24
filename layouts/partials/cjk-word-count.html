@@ -1,0 +1,9 @@
+{{- /*
+CJK-aware word count: each Han or kana character counts as one, the usual
+字数 / 文字数, plus the words around them. Hugo's .WordCount splits on
+whitespace unless the site sets hasCJKLanguage, which a theme cannot do, so a
+Chinese paragraph used to count as a handful of words. Expects a page as
+context.
+*/ -}}
+{{- $s := partialCached "cjk-text-stats.html" . .Permalink .Lang .Path -}}
+{{- return add $s.cjk $s.words -}}

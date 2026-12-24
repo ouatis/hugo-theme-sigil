@@ -1,0 +1,34 @@
+public/
+resources/
+exampleSite/public/
+exampleSite/resources/
+.hugo_build.lock
+exampleSite/themes/
+
+# Generated IBM Plex split assets: latin ships with the repo (committed),
+# SC/JP stay local-only until regenerated
+static/fonts/ibm-plex/sc/
+static/fonts/ibm-plex/jp/
+
+.cache/
+
+# Fonts copied into the demo at build time (CI: cp -r static/fonts exampleSite/static/).
+# 目录本身不再整体忽略,否则 favicon 这类要入库的演示资产无法用 ! 规则救回来。
+exampleSite/static/*
+# 演示站图标集:主题 head.html 默认引用这五个文件,缺失会让链接检查器判 404
+!exampleSite/static/favicon.ico
+!exampleSite/static/favicon-16x16.png
+!exampleSite/static/favicon-32x32.png
+!exampleSite/static/apple-touch-icon.png
+!exampleSite/static/safari-pinned-tab.svg
+# 演示站分享图:没有自己配图的页面,社交平台显示这一张(hugo.toml 的 images)
+!exampleSite/static/og-card.png
+exampleSite/public-preview/
+
+# Throwaway output of check.sh's overlay builds; leftovers only survive an
+# interrupted run, but they must never look like new source files.
+exampleSite/public-*-check/
+exampleSite/hugo.*-check.toml
+
+# Fonts pulled in to re-render images/cover.html locally.
+images/fonts/

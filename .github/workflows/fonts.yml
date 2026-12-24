@@ -1,0 +1,88 @@
+name: Fonts
+
+# Reusable font subsetting pipeline for downstream sites:
+#   uses: ouatis/hugo-theme-sigil/.github/workflows/fonts.yml@v1.0.0
+# Builds site-specific IBM Plex subsets (CSS + WOFF2 + optional data/fonts.json)
+# and uploads them as artifact `fonts-<mode>`.
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "build-fonts.py mode: full / latin / corpus"
+        type: string
+        required: false
+        default: corpus
+      langs:
+        description: "comma-separated CJK languages: sc, jp, or sc,jp"
+        type: string
+        required: false
+        default: sc,jp
+      hash:
+        description: "append SHA-256 content hashes to CSS and WOFF2 filenames"
+        type: boolean
+        required: false
+        default: true
+      preload-core:
+        description: "include SC core/regular WOFF2 in data/fonts.json preload"
+        type: boolean
+        required: false
+        default: false
+      theme-ref:
+        description: "hugo-theme-sigil ref containing scripts/build-fonts.py"
+        type: string
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: site
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ouatis/hugo-theme-sigil
+          ref: ${{ inputs.theme-ref }}
+          path: theme
+
+      - uses: actions/cache@v6
+        with:
+          path: theme/.cache/ibm-plex
+          key: ibm-plex-1.1.0-${{ hashFiles('theme/scripts/ci/fonts.sha256') }}
+
+      - name: Install font tooling
+        run: python3 -m pip install --quiet fonttools brotli
+
+      - name: Build font subsets (${{ inputs.mode }})
+        env:
+          FONT_MODE: ${{ inputs.mode }}
+          FONT_LANGS: ${{ inputs.langs }}
+          FONT_HASH: ${{ inputs.hash }}
+          FONT_PRELOAD_CORE: ${{ inputs.preload-core }}
+        run: |
+          args=(
+            "$FONT_MODE"
+            --site-dir site
+            --langs "$FONT_LANGS"
+            --out-dir out/static/fonts/ibm-plex
+            --cache-dir theme/.cache/ibm-plex
+            --data-file out/data/fonts.json
+          )
+          if [ "$FONT_HASH" = "true" ]; then
+            args+=(--hash)
+          fi
+          if [ "$FONT_PRELOAD_CORE" = "true" ]; then
+            args+=(--preload-core)
+          fi
+          python3 theme/scripts/build-fonts.py "${args[@]}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fonts-${{ inputs.mode }}
+          path: out

@@ -1,0 +1,9 @@
+{{- /* 正文的两处排印修整。入参:渲染好的 .Content;返回字符串。
+     1. 引注号紧贴它注释的字:在每个 <sup id="fnref…"> 前插 U+2060(词连接符)。
+        中日文的行在任意两个字之间都可以断开,不加它,号码会独自落到下一行行首。
+     2. 单独成段的 ∴ 是一节的结尾符:加 class="sg-fin",排成居中的琥珀色记号,
+        并对读屏隐藏——它是记号,不是要念出来的字。 */ -}}
+{{- $c := string . -}}
+{{- $c = replaceRE `<sup id="fnref` "\u2060<sup id=\"fnref" $c -}}
+{{- $c = replaceRE `<p>\s*∴\s*</p>` `<p class="sg-fin" aria-hidden="true">∴</p>` $c -}}
+{{- return $c -}}

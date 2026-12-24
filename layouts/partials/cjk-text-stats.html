@@ -1,0 +1,21 @@
+{{- /*
+The two numbers behind cjk-word-count.html and cjk-reading-minutes.html, so the
+"N words" and "N min" in one meta line are read off the same text. Han and kana
+(with the long-vowel mark ー) count one per character. Everything else counts
+whitespace-separated words that contain a letter or digit, in any script; a
+page with no Han or kana keeps Hugo's own .WordCount for that number, so Latin,
+Cyrillic, Arabic or Hebrew pages count exactly as Hugo counts them. Expects a
+page as context; returns (dict "cjk" <characters> "words" <other words>).
+
+Callers go through partialCached keyed on the page: one page's numbers are
+read by its own meta line and JSON-LD, by the archive, and by every list and
+feed it appears in.
+*/ -}}
+{{- $class := `\p{Han}\p{Hiragana}\p{Katakana}\x{30FC}` -}}
+{{- $plain := .Plain -}}
+{{- $cjk := strings.RuneCount (replaceRE (printf `[^%s]+` $class) "" $plain) -}}
+{{- $words := .WordCount -}}
+{{- if gt $cjk 0 -}}
+  {{- $words = len (findRE `\S*[\p{L}\p{N}]\S*` (replaceRE (printf `[%s]+` $class) " " $plain)) -}}
+{{- end -}}
+{{- return dict "cjk" $cjk "words" $words -}}
