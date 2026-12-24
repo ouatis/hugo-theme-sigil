@@ -83,7 +83,7 @@ def last_error(r):
 
 
 def design_contracts(code, expect):
-    """The 0.15.0 blocks: dates, type scale, marks, CJK breaks, share image, copy."""
+    """Design contract blocks: dates, type scale, marks, CJK breaks, share image, copy."""
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(PUBLIC, os.path.join(tmp, "public"))
         shutil.copy2(os.path.join(REPO, "exampleSite", "hugo.toml"), os.path.join(tmp, "hugo.toml"))
@@ -182,7 +182,7 @@ def design_contracts(code, expect):
             os.rename(card + ".off", card)
         size_meta = r'<meta property="?og:image:(?:width|height)"? content="?\d+"?>\s*'
 
-        # 52. the size printed ahead of the image, as 0.14 did
+        # 52. the size printed ahead of the image
         def size_first(s):
             s, n = re.subn(size_meta, "", s)
             assert n == 2, "expected one og:image width and height on the homepage"

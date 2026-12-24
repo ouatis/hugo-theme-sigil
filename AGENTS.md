@@ -50,7 +50,7 @@ python scripts/check-contracts-negative.py
 
 ## 1.x stability & release discipline
 
-`v1.0.0` shipped on `2026-12-24` alongside Scriptorium `1.0.0` (the four `0.15.0` retirable params removed, `docs/api.md` frozen at `131` baseline identifiers, every design rule guarded in CI, Hugo Themes Gallery healthy, and `ouatis.com` verified).
+`v1.0.0` shipped on `2026-12-24` alongside Scriptorium `1.0.0` (`docs/api.md` frozen at `168` baseline identifiers, every design rule guarded in CI, Hugo Themes Gallery healthy, and `ouatis.com` verified).
 
 - **Public API**: `scripts/ci/check-api-identifiers.py` enforces `docs/api.md` on every PR and push; renames keep the old name working for at least two minor releases with a deprecation warning, and removals wait for `2.0.0`.
 - **Releases**: verify `bash scripts/check.sh`, `python scripts/check-contracts-negative.py`, `scripts/ci/check-api-identifiers.py`, and CI (`Demo` / `Install modes` / `Compatibility` / `Workflow lint`), then create an annotated `vX.Y.Z` tag (`git tag -a vX.Y.Z -F <notes>`) and matching GitHub Release. Never rewrite Git history or re-tag published `1.x` versions (breaks Go / Hugo Modules checksums).

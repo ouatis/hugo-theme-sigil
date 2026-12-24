@@ -49,12 +49,9 @@ jobs:
   # docs/api.md is the frozen public contract. Its backtick identifiers are the
   # names users put in config. A rename usually looks like a doc edit, and no
   # build notices; this job fails and prints the identifiers that disappeared
-  # since the committed baseline snapshot (scripts/ci/api-baseline.json).
-  # Additions are allowed. The four the snapshot lists as retirable,
-  # deprecated in 0.15.0, left together with their code for 1.0.0; no other
-  # identifier may leave. The baseline is a file, not a git tag: after the
-  # 2026-11-03 history rewrite every tag points at the new root commit, so a
-  # tag-based baseline would compare docs/api.md with itself.
+  # since the committed v1.0.0 baseline snapshot (scripts/ci/api-baseline.json).
+  # Additions are allowed; removals require a deprecation window and wait for
+  # the next major release.
   api-contract:
     name: API contract
     runs-on: ubuntu-latest
