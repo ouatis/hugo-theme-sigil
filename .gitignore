@@ -32,3 +32,6 @@ exampleSite/hugo.*-check.toml
 
 # Fonts pulled in to re-render images/cover.html locally.
 images/fonts/
+
+# Local visual specimen captures from smoke.sh (uploaded via CI artifact, never committed).
+artifacts/

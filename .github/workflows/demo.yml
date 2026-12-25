@@ -109,7 +109,15 @@ jobs:
             sleep 0.25
           done
           cd "$GITHUB_WORKSPACE"
-          SMOKE_BASE=http://127.0.0.1:8899 bash scripts/smoke.sh
+          SMOKE_BASE=http://127.0.0.1:8899 SMOKE_SCREENSHOT_DIR=artifacts/specimen bash scripts/smoke.sh
+
+      - name: Upload PR visual specimen
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sigil-visual-specimen
+          path: artifacts/specimen
+          retention-days: 14
 
       # 清扫历史运行,只留当前——Actions 页面单条滚动
       # 只扫本工作流:仓库还有 install-modes 等,全局清扫会竞态删除它们的运行

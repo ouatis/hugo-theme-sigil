@@ -1120,6 +1120,61 @@ with sync_playwright() as p:
             f"{typo_sups} sup/sub zero line-height jitter, shipped weights only, dark-only antialiased smoothing)"
         )
 
+    # 可选视觉样张采集:设了 SMOKE_SCREENSHOT_DIR 时,在 PR 烟测阶段顺手导出
+    # 首页与三语排版页的亮/暗双模 PNG(只进 CI artifact,不提交进 Git 仓库)。
+    import json
+    import os
+    from pathlib import Path
+
+    shot_dir_raw = os.environ.get("SMOKE_SCREENSHOT_DIR", "").strip()
+    if shot_dir_raw:
+        shot_dir = Path(shot_dir_raw)
+        shot_dir.mkdir(parents=True, exist_ok=True)
+        shot_specs = [
+            ("home", "/", 1440, 900, ("light", "dark"), False),
+            ("typography-en", "/posts/typography/", 1440, 900, ("light", "dark"), True),
+            ("typography-zh", "/zh-cn/posts/typography/", 1440, 900, ("light", "dark"), True),
+            ("typography-ja", "/ja/posts/typography/", 1440, 900, ("light", "dark"), True),
+            ("home", "/", 390, 844, ("dark",), False),
+            ("typography-en", "/posts/typography/", 390, 844, ("dark",), True),
+        ]
+        shot_records = []
+        for slug, path, width, height, themes, full_page in shot_specs:
+            sc_ctx = browser.new_context(
+                viewport={"width": width, "height": height},
+                device_scale_factor=1,
+                reduced_motion="reduce",
+            )
+            pg = sc_ctx.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            pg.add_style_tag(
+                content="*, *::before, *::after { transition: none !important; animation: none !important; }"
+            )
+            pg.wait_for_timeout(300)
+            for theme in themes:
+                pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+                pg.wait_for_timeout(150)
+                fname = f"sigil-{slug}-{theme}-{width}.png"
+                out_path = shot_dir / fname
+                pg.screenshot(path=str(out_path), full_page=full_page)
+                shot_records.append(
+                    {
+                        "file": fname,
+                        "path": path,
+                        "theme": theme,
+                        "viewport": f"{width}x{height}",
+                        "fullPage": full_page,
+                        "bytes": out_path.stat().st_size,
+                    }
+                )
+            pg.close()
+            sc_ctx.close()
+        (shot_dir / "specimen-summary.json").write_text(
+            json.dumps({"shots": shot_records}, indent=2) + "\n", encoding="utf-8"
+        )
+        total_kb = sum(r["bytes"] for r in shot_records) // 1024
+        print(f"ok    visual specimen ({len(shot_records)} PNGs, {total_kb} KB total -> {shot_dir})")
+
     ctx.close()
     browser.close()
 
