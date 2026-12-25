@@ -59,7 +59,7 @@
 .sg-bookshelf__book svg { display: block; width: 100%; height: auto; }
 .sg-bookshelf__volume { transition: transform 260ms ease; }
 .sg-bookshelf__cover { fill: color-mix(in srgb, var(--sg-green) 13%, var(--sg-anatomy-paper)); }
-.sg-bookshelf__number { font-size: 18px; font-weight: 600; fill: var(--primary); stroke: none; }
+.sg-bookshelf__number { font-size: 18px; font-weight: 700; fill: var(--primary); stroke: none; }
 .sg-bookshelf__label { font-size: var(--sg-step--2); line-height: 1.4; text-align: center; }
 .post-content .sg-bookshelf__book:focus-visible { outline: 1px solid var(--sg-red); outline-offset: 3px; }
 .sg-bookshelf__book:is(:hover, :focus-visible) .sg-bookshelf__volume { transform: translateY(-5px); }
@@ -68,7 +68,7 @@
 /* Page anatomy: a diagram of component roles, not a live layout inspector. */
 .sg-page-anatomy { border-block: 1px solid var(--border); padding-block: 1rem; }
 .sg-anatomy__toolbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.sg-anatomy__title { font-size: var(--sg-step--2); font-weight: 600; color: var(--primary); }
+.sg-anatomy__title { font-size: var(--sg-step--2); font-weight: 700; color: var(--primary); }
 .sg-anatomy__toggle { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--sg-step--2); color: var(--secondary); cursor: pointer; }
 .sg-anatomy__toggle input { accent-color: var(--sg-red); }
 .sg-anatomy__grid { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: .8rem; align-items: center; }
@@ -101,7 +101,7 @@
 .sg-anatomy__part-toc { --sg-anatomy-move: translate(60px, -44px); }
 .sg-anatomy__part-footer { --sg-anatomy-move: translate(12px, 42px); }
 .sg-page-anatomy.is-exploded .sg-anatomy__part { transform: var(--sg-anatomy-move); }
-.sg-anatomy__marker-number { font-family: var(--sg-sans); font-size: 9px; font-weight: 600; fill: var(--theme); stroke: none; }
+.sg-anatomy__marker-number { font-family: var(--sg-sans); font-size: 9px; font-weight: 700; fill: var(--theme); stroke: none; }
 
 @media (max-width: 620px) {
     .sg-anatomy__grid { grid-template-columns: minmax(0, 1fr); }

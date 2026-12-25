@@ -983,6 +983,143 @@ with sync_playwright() as p:
             "and back to top each hand focus to where they lead)"
         )
 
+    # 排版微节奏:三语排版样例页(1440px 与 390px)共同守住四件事:
+    # 1) 标题亲疏比(h2/h3 顶距 / 底距 >= 1.8,首元素与开篇题记后首节除外);
+    # 2) 上下标(含脚注号)用 line-height: 0 + baseline,不撑开所在行的行距;
+    # 3) 只使用随包交付的字重(400 / 700),不再出现悬空 500 / 600;
+    # 4) 暗色开启 antialiased 光学校准、亮色保留原生渲染,且元信息旧式数字走标准属性。
+    typo_js = r"""() => {
+        const issues = [];
+        const visible = (el) => {
+            if (!el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+        };
+        const label = (e) => e.tagName.toLowerCase()
+            + (e.classList.length ? '.' + Array.from(e.classList).slice(0, 2).join('.') : '');
+
+        let headings = 0;
+        for (const h of document.querySelectorAll('.post-content h2, .post-content h3')) {
+            if (!visible(h)) continue;
+            if (h.matches('.post-content > :first-child, .post-content > blockquote:first-child + h2')) continue;
+            const cs = getComputedStyle(h);
+            const mt = parseFloat(cs.marginTop);
+            const mb = parseFloat(cs.marginBottom);
+            headings++;
+            if (!(mb > 0 && mt / mb >= 1.8)) {
+                issues.push(`${label(h)} proximity ratio ${(mb > 0 ? mt / mb : 0).toFixed(2)} < 1.8 (top ${mt}px, bottom ${mb}px)`);
+            }
+        }
+
+        let sups = 0;
+        const checkedBlocks = new Set();
+        for (const el of document.querySelectorAll('.post-content sup, .post-content sub')) {
+            if (el.closest('.katex, svg')) continue;
+            if (!visible(el)) continue;
+            sups++;
+            const cs = getComputedStyle(el);
+            if (cs.lineHeight !== '0px') {
+                issues.push(`${label(el)} line-height is ${cs.lineHeight} (expected 0px)`);
+            }
+            if (cs.verticalAlign !== 'baseline') {
+                issues.push(`${label(el)} vertical-align is ${cs.verticalAlign} (expected baseline)`);
+            }
+            const block = el.closest('p, li');
+            if (!block || checkedBlocks.has(block) || block.querySelector('.katex')) continue;
+            checkedBlocks.add(block);
+            const expectedLH = parseFloat(getComputedStyle(block).lineHeight);
+            if (!(expectedLH > 0)) continue;
+            const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (!node.textContent || !node.textContent.trim()) return NodeFilter.FILTER_REJECT;
+                    const p = node.parentElement;
+                    if (!p || p.closest('p, li') !== block || p.closest('.sidenote, sup, sub')) return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                },
+            });
+            const lineTops = [];
+            let node;
+            while ((node = walker.nextNode())) {
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                for (const rect of range.getClientRects()) {
+                    if (rect.width < 1 || rect.height < 1) continue;
+                    const prev = lineTops.find((t) => Math.abs(t - rect.top) < expectedLH * 0.45);
+                    if (prev === undefined) lineTops.push(rect.top);
+                }
+            }
+            lineTops.sort((a, b) => a - b);
+            for (let i = 1; i < lineTops.length; i++) {
+                const step = lineTops[i] - lineTops[i - 1];
+                if (Math.abs(step - expectedLH) > 2.5) {
+                    issues.push(`${label(block)} line step ${step.toFixed(1)}px drifts from ${expectedLH.toFixed(1)}px`);
+                    break;
+                }
+            }
+        }
+
+        const skipWeight = 'svg, pre, code, kbd, samp, .katex, .sg-visually-hidden';
+        for (const el of document.body.querySelectorAll('*')) {
+            if (el.closest(skipWeight) || !visible(el)) continue;
+            if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+            const w = getComputedStyle(el).fontWeight;
+            if (w === '500' || w === '600') {
+                issues.push(`${label(el)} uses unshipped font-weight ${w}`);
+            }
+        }
+
+        const meta = document.querySelector('.post-meta');
+        if (meta) {
+            const mcs = getComputedStyle(meta);
+            if (mcs.fontFeatureSettings !== 'normal') {
+                issues.push(`.post-meta uses raw font-feature-settings: ${mcs.fontFeatureSettings}`);
+            }
+            if (!mcs.fontVariantNumeric.includes('oldstyle-nums')) {
+                issues.push(`.post-meta missing oldstyle-nums (got ${mcs.fontVariantNumeric})`);
+            }
+        }
+
+        return { headings, sups, issues };
+    }"""
+    typo_pages = ("/posts/typography/", "/zh-cn/posts/typography/", "/ja/posts/typography/")
+    typo_issues = []
+    typo_headings = 0
+    typo_sups = 0
+    for width in (1440, 390):
+        tyc = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+        for path in typo_pages:
+            pg = tyc.new_page()
+            pg.goto(base + path, wait_until="networkidle")
+            pg.wait_for_timeout(300)
+            got = pg.evaluate(typo_js)
+            typo_headings += got["headings"]
+            typo_sups += got["sups"]
+            if got["headings"] == 0:
+                typo_issues.append(f"[{width}px] {path}: no h2/h3 headings measured")
+            if got["sups"] == 0:
+                typo_issues.append(f"[{width}px] {path}: no sup/sub markers measured")
+            for issue in got["issues"]:
+                typo_issues.append(f"[{width}px] {path}: {issue}")
+            for theme in THEMES:
+                pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+                sm = pg.evaluate("getComputedStyle(document.body).webkitFontSmoothing")
+                if theme == "light" and sm == "antialiased":
+                    typo_issues.append(f"[{width}px {theme}] {path}: light mode should keep native smoothing (got {sm})")
+                if theme == "dark" and sm != "antialiased":
+                    typo_issues.append(f"[{width}px {theme}] {path}: dark mode should use antialiased smoothing (got {sm})")
+            pg.close()
+        tyc.close()
+    if typo_issues:
+        failures += 1
+        print("FAIL  typography rhythm")
+        for issue in sorted(set(typo_issues))[:12]:
+            print(f"  {issue}")
+    else:
+        print(
+            f"ok    typography rhythm ({len(typo_pages)} pages × 2 widths: {typo_headings} headings ≥ 1.8× proximity, "
+            f"{typo_sups} sup/sub zero line-height jitter, shipped weights only, dark-only antialiased smoothing)"
+        )
+
     ctx.close()
     browser.close()
 
