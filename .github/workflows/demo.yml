@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Weekly self-check (Mon 06:10 Asia/Taipei): runs hugo-latest and live smoke without redeploying Pages.
+    - cron: "10 22 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -21,6 +24,8 @@ concurrency:
 
 jobs:
   build:
+    # Scheduled runs verify hugo-latest and the live deployed site without re-deploying Pages.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -194,8 +199,8 @@ jobs:
   # KaTeX 渲染、旁注切换、无控制台报错——这些静态检查看不见。跑在部署之后，测的是
   # 线上站点；不阻塞部署，失败只开工单。
   smoke:
-    # 线上站点只在 main 的部署之后检查;PR 的 smoke 跑在 build job 里,对着 PR 自己的产物
-    if: github.event_name != 'pull_request'
+    # 线上站点在 main 部署后以及每周定时自检时检查;PR 的 smoke 跑在 build job 里,对着 PR 自己的产物
+    if: always() && !cancelled() && github.event_name != 'pull_request' && (needs.build.result == 'success' || (github.event_name == 'schedule' && needs.build.result == 'skipped'))
     needs: build
     runs-on: ubuntu-latest
     steps:
