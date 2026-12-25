@@ -84,8 +84,8 @@ const PAIRS = [
   ["dark", "content", "theme", 4.5, "正文内容 / 夜幕"],
   ["dark", "sg-note", "theme", 4.5, "旁注 / 夜幕"],
   ["dark", "secondary", "theme", 4.5, "次级文本 / 夜幕"],
-  ["dark", "sg-red", "theme", 3.0, "链接朱砂(暗)"],
-  ["dark", "sg-green", "theme", 3.0, "类别墨绿(暗)"],
+  ["dark", "sg-red", "theme", 4.5, "链接朱砂(暗)"],
+  ["dark", "sg-green", "theme", 4.5, "类别墨绿(暗)"],
 ];
 
 let fail = 0;
