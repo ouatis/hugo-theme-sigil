@@ -68,7 +68,7 @@ body {
 :root[data-theme="dark"] {
     --theme: #151917;
     --entry: #1b201d;
-    --primary: #eef1ed;
+    --primary: #e5eae4;
     --secondary: #a4ada7;
     --sg-note: #b3bcb6;
     --tertiary: #3a433e;
@@ -76,8 +76,8 @@ body {
     --code-block-bg: #101311;
     --code-bg: #232a26;
     --border: #343d38;
-    --sg-red: #cf796c;
-    --sg-green: #6d977f;
+    --sg-red: #e69688;
+    --sg-green: #89b49b;
     --sg-surface: #191e1b;
     color-scheme: dark;
     -webkit-font-smoothing: antialiased;

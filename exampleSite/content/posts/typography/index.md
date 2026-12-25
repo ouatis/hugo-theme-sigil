@@ -94,8 +94,8 @@ than one, arrows appear, and the caption under each figure travels with it.
 
 | Element    | Light               | Dark                |
 | ---------- | ------------------- | ------------------- |
-| Links      | vermilion `#ad3e32` | vermilion `#cf796c` |
-| Navigation | ink-green `#2f6754` | ink-green `#6d977f` |
+| Links      | vermilion `#ad3e32` | vermilion `#e69688` |
+| Navigation | ink-green `#2f6754` | ink-green `#89b49b` |
 | Mark       | amber highlight     | softer amber        |
 
 ## Details

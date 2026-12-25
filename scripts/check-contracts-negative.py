@@ -217,7 +217,7 @@ def design_contracts(code, expect):
             fails("about page line-height 2.05 fails", "copy", env=on_copy)
         # 44. the palette table lists a dark colour the theme does not have
         with mutated(src("exampleSite", "content", "posts", "typography", "index.md"),
-                     lambda s: s.replace("#cf796c", "#e07061", 1)):
+                     lambda s: s.replace("#e69688", "#e07061", 1)):
             fails("wrong dark vermilion in the table fails", "copy", env=on_copy)
         # 45. the demo's copy of docs/api.md drifts
         with mutated(src("exampleSite", "content", "api.md"),
