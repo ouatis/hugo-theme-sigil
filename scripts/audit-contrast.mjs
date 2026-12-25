@@ -49,22 +49,47 @@ function ratio(fg, bg) {
   return (a + 0.05) / (b + 0.05);
 }
 
+// APCA-W3 0.0.98G-4g perceptual lightness contrast (Lc). Positive = dark on
+// light; negative = light on dark. Informational telemetry alongside WCAG 2.x.
+function apcaLc([fr, fg, fb], [br, bg, bb]) {
+  const toY = (r, g, b) =>
+    0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+  let yTxt = toY(fr, fg, fb);
+  let yBg = toY(br, bg, bb);
+  const blkThrs = 0.022;
+  const blkClmp = 1.414;
+  if (yTxt <= blkThrs) yTxt += (blkThrs - yTxt) ** blkClmp;
+  if (yBg <= blkThrs) yBg += (blkThrs - yBg) ** blkClmp;
+  if (Math.abs(yBg - yTxt) < 0.0005) return 0;
+  if (yBg > yTxt) {
+    const sapc = (yBg ** 0.56 - yTxt ** 0.57) * 1.14;
+    return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (yBg ** 0.65 - yTxt ** 0.62) * 1.14;
+  return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
+}
+
 /* role pairs: [mode, fg token, bg token, min ratio, label]
    阈值即契约:调色盘有意变淡时,先改这里再改色值,审过才算数。 */
 const PAIRS = [
   ["light", "primary", "theme", 4.5, "正文 / 纸面"],
   ["light", "primary", "entry", 4.5, "正文 / 卡面"],
+  ["light", "content", "theme", 4.5, "正文内容 / 纸面"],
+  ["light", "sg-note", "theme", 4.5, "旁注 / 纸面"],
   ["light", "secondary", "theme", 4.5, "次级文本 / 纸面"],
   ["light", "sg-red", "theme", 4.0, "链接朱砂"],
   ["light", "sg-green", "theme", 4.0, "类别墨绿"],
   ["dark", "primary", "theme", 4.5, "正文 / 夜幕"],
   ["dark", "primary", "entry", 4.5, "正文 / 卡面"],
+  ["dark", "content", "theme", 4.5, "正文内容 / 夜幕"],
+  ["dark", "sg-note", "theme", 4.5, "旁注 / 夜幕"],
   ["dark", "secondary", "theme", 4.5, "次级文本 / 夜幕"],
   ["dark", "sg-red", "theme", 3.0, "链接朱砂(暗)"],
   ["dark", "sg-green", "theme", 3.0, "类别墨绿(暗)"],
 ];
 
 let fail = 0;
+const lcByMode = { light: new Map(), dark: new Map() };
 for (const [mode, fg, bg, min, label] of PAIRS) {
   const t = mode === "light" ? light : dark;
   if (!t[fg] || !t[bg]) {
@@ -72,12 +97,30 @@ for (const [mode, fg, bg, min, label] of PAIRS) {
     fail++;
     continue;
   }
-  const r = ratio(rgb(t[fg]), rgb(t[bg]));
+  const fgRgb = rgb(t[fg]);
+  const bgRgb = rgb(t[bg]);
+  const r = ratio(fgRgb, bgRgb);
+  const lc = apcaLc(fgRgb, bgRgb);
+  lcByMode[mode].set(`${fg}/${bg}`, lc);
+  const lcText = `Lc ${(lc >= 0 ? "+" : "") + lc.toFixed(1)}`.padStart(9);
   const ok = r >= min;
   if (!ok) fail++;
   if (!ok || verbose) {
-    console.log(`${ok ? "ok " : "LOW"}  ${mode}  ${fg} on ${bg}: ${r.toFixed(2)}:1 (min ${min}) — ${label}`);
+    console.log(`${ok ? "ok " : "LOW"}  ${mode}  ${fg} on ${bg}: ${r.toFixed(2)}:1  ${lcText} (min ${min}) — ${label}`);
   }
+}
+for (const mode of ["light", "dark"]) {
+  const map = lcByMode[mode];
+  const fmt = (k) => {
+    const v = map.get(k);
+    return v === undefined ? null : `${k.split("/")[0]} ${(v >= 0 ? "+" : "") + v.toFixed(1)}`;
+  };
+  const ladder = ["primary/theme", "content/theme", "sg-note/theme", "secondary/theme"]
+    .map(fmt)
+    .filter(Boolean)
+    .join(" > ");
+  const accents = ["sg-red/theme", "sg-green/theme"].map(fmt).filter(Boolean).join(" | ");
+  console.log(`APCA[${mode}] ${ladder}${accents ? ` | ${accents}` : ""}`);
 }
 console.log(fail ? `contrast audit: FAIL (${fail} pair${fail > 1 ? "s" : ""} below threshold)` : "contrast audit: all green");
 process.exit(fail ? 1 : 0);

@@ -80,6 +80,8 @@ body {
     --sg-green: #6d977f;
     --sg-surface: #191e1b;
     color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* ===== 色彩体系收尾：selection / mark / table / pre / focus ===== */
@@ -199,7 +201,7 @@ body {
 
 /* Keep article metadata subordinate to the reading column. */
 .post-meta {
-    font-feature-settings: "onum" 1;
+    font-variant-numeric: oldstyle-nums;
 }
 
 .post-meta,
@@ -554,7 +556,7 @@ html[data-theme="dark"] .sg-seal img {
     color: var(--secondary);
     font-family: var(--sg-sans);
     font-size: var(--sg-step--2);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: 0.08em;
 }
 
@@ -786,9 +788,8 @@ html[data-theme="dark"] .sg-seal img {
 .sg-entry__date {
     color: var(--secondary);
     font-family: var(--sg-text);
-    font-feature-settings: "onum" 1;
     font-size: var(--sg-step--1);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: oldstyle-nums tabular-nums;
     transition: color 180ms ease;
 }
 
@@ -1330,10 +1331,21 @@ html[data-theme="dark"] .sg-seal img {
     color: var(--sg-red);
 }
 
-/* 上下标(含脚注号)取 -1 级,不随所在段落按比例缩 */
+/* 上下标(含脚注号)取 -1 级,不随所在段落按比例缩;line-height: 0 避免撑开所在行的行距 */
 .post-content sup,
 .post-content sub {
     font-size: var(--sg-step--1);
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+
+.post-content sup {
+    top: -0.4em;
+}
+
+.post-content sub {
+    bottom: -0.25em;
 }
 
 a.footnote-backref {
@@ -1847,7 +1859,7 @@ h6:hover .anchor {
     color: var(--primary);
     font-family: var(--sg-sans);
     font-size: var(--sg-step-0);
-    font-weight: 500;
+    font-weight: 400;
 }
 
 #searchbox input:focus,
