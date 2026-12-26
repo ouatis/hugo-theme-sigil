@@ -109,6 +109,7 @@ for (const [mode, fg, bg, min, label] of PAIRS) {
     console.log(`${ok ? "ok " : "LOW"}  ${mode}  ${fg} on ${bg}: ${r.toFixed(2)}:1  ${lcText} (min ${min}) — ${label}`);
   }
 }
+const apcaFailures = [];
 for (const mode of ["light", "dark"]) {
   const map = lcByMode[mode];
   const fmt = (k) => {
@@ -121,6 +122,43 @@ for (const mode of ["light", "dark"]) {
     .join(" > ");
   const accents = ["sg-red/theme", "sg-green/theme"].map(fmt).filter(Boolean).join(" | ");
   console.log(`APCA[${mode}] ${ladder}${accents ? ` | ${accents}` : ""}`);
+
+  const abs = (k) => (map.has(k) ? Math.abs(map.get(k)) : null);
+  const primary = abs("primary/theme");
+  const content = abs("content/theme");
+  const note = abs("sg-note/theme");
+  const secondary = abs("secondary/theme");
+  const red = abs("sg-red/theme");
+  const green = abs("sg-green/theme");
+
+  if (primary !== null && primary < 75) apcaFailures.push(`${mode} primary/theme |Lc| ${primary.toFixed(1)} < 75`);
+  if (content !== null && content < 75) apcaFailures.push(`${mode} content/theme |Lc| ${content.toFixed(1)} < 75`);
+  if (mode === "dark" && primary !== null && primary > 95) {
+    apcaFailures.push(`dark primary/theme |Lc| ${primary.toFixed(1)} > 95 (nocturnal glare ceiling)`);
+  }
+  if (note !== null && note < 60) apcaFailures.push(`${mode} sg-note/theme |Lc| ${note.toFixed(1)} < 60`);
+  if (secondary !== null && secondary < 50) apcaFailures.push(`${mode} secondary/theme |Lc| ${secondary.toFixed(1)} < 50`);
+  if (red !== null && red < 50) apcaFailures.push(`${mode} sg-red/theme |Lc| ${red.toFixed(1)} < 50`);
+  if (green !== null && green < 50) apcaFailures.push(`${mode} sg-green/theme |Lc| ${green.toFixed(1)} < 50`);
+  if (
+    primary !== null &&
+    content !== null &&
+    note !== null &&
+    secondary !== null &&
+    !(primary > content && content > note && note > secondary)
+  ) {
+    apcaFailures.push(
+      `${mode} ink ladder not strictly monotonic (${primary.toFixed(1)}, ${content.toFixed(1)}, ${note.toFixed(1)}, ${secondary.toFixed(1)})`,
+    );
+  }
 }
-console.log(fail ? `contrast audit: FAIL (${fail} pair${fail > 1 ? "s" : ""} below threshold)` : "contrast audit: all green");
-process.exit(fail ? 1 : 0);
+for (const msg of apcaFailures) {
+  console.log(`APCA FAIL  ${msg}`);
+}
+const totalFail = fail + apcaFailures.length;
+console.log(
+  totalFail
+    ? `contrast audit: FAIL (${fail} WCAG, ${apcaFailures.length} APCA)`
+    : "contrast audit: all green",
+);
+process.exit(totalFail ? 1 : 0);
