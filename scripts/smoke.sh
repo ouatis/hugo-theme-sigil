@@ -1079,6 +1079,30 @@ with sync_playwright() as p:
             }
         }
 
+        if (getComputedStyle(document.body).fontSynthesisWeight !== 'none') {
+            issues.push(`body font-synthesis-weight is ${getComputedStyle(document.body).fontSynthesisWeight} (expected none)`);
+        }
+
+        for (const sel of ['.post-content code', '.post-content pre code']) {
+            const codeEl = document.querySelector(sel);
+            if (!codeEl) {
+                issues.push(`${sel} missing from typography page`);
+                continue;
+            }
+            const ccs = getComputedStyle(codeEl);
+            if (!ccs.fontFamily.includes('IBM Plex Mono')) {
+                issues.push(`${sel} missing IBM Plex Mono stack (got ${ccs.fontFamily})`);
+            }
+            if (!ccs.fontVariantNumeric.includes('slashed-zero')) {
+                issues.push(`${sel} missing slashed-zero (got ${ccs.fontVariantNumeric})`);
+            }
+        }
+
+        const tbl = document.querySelector('.post-content table');
+        if (tbl && !getComputedStyle(tbl).fontVariantNumeric.includes('tabular-nums')) {
+            issues.push(`.post-content table missing tabular-nums (got ${getComputedStyle(tbl).fontVariantNumeric})`);
+        }
+
         return { headings, sups, issues };
     }"""
     typo_pages = ("/posts/typography/", "/zh-cn/posts/typography/", "/ja/posts/typography/")
