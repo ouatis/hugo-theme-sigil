@@ -1079,6 +1079,26 @@ with sync_playwright() as p:
             }
         }
 
+        if (getComputedStyle(document.body).fontSynthesisWeight !== 'none') {
+            issues.push(`body font-synthesis-weight is ${getComputedStyle(document.body).fontSynthesisWeight} (expected none)`);
+        }
+
+        const codeEl = document.querySelector('.post-content code');
+        if (codeEl) {
+            const ccs = getComputedStyle(codeEl);
+            if (!ccs.fontFamily.includes('IBM Plex Mono')) {
+                issues.push(`.post-content code missing IBM Plex Mono stack (got ${ccs.fontFamily})`);
+            }
+            if (!ccs.fontVariantNumeric.includes('slashed-zero')) {
+                issues.push(`.post-content code missing slashed-zero (got ${ccs.fontVariantNumeric})`);
+            }
+        }
+
+        const tbl = document.querySelector('.post-content table');
+        if (tbl && !getComputedStyle(tbl).fontVariantNumeric.includes('tabular-nums')) {
+            issues.push(`.post-content table missing tabular-nums (got ${getComputedStyle(tbl).fontVariantNumeric})`);
+        }
+
         return { headings, sups, issues };
     }"""
     typo_pages = ("/posts/typography/", "/zh-cn/posts/typography/", "/ja/posts/typography/")

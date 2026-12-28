@@ -41,7 +41,7 @@ PACKAGES = ("plex-sans", "plex-sans-sc", "plex-sans-jp")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = Path(__file__).resolve().parent / "ci" / "fonts.sha256"
 DEFAULT_CORE_FILE = Path(__file__).resolve().parent / "ci" / "sc-core-1500.txt"
-DEFAULT_LAYOUT_FEATURES = "kern,locl,halt,palt,cpct"
+DEFAULT_LAYOUT_FEATURES = "kern,locl,halt,palt,cpct,chws"
 
 # Strictly 4 styles across Latin & CJK (no SemiBold / SemiBoldItalic).
 LATIN_STYLES = (
@@ -79,7 +79,7 @@ FALLBACK_CSS = """\
 }
 @font-face {
   font-family: "IBM Plex Sans Fallback";
-  src: local("Arial"), local("Helvetica Neue"), local("Segoe UI");
+  src: local("Arial Italic"), local("Arial"), local("Helvetica Neue Italic"), local("Segoe UI Italic");
   font-style: italic;
   font-weight: 400;
   size-adjust: 103.29%;
