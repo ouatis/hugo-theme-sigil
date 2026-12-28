@@ -196,7 +196,8 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+.post-content pre:focus-visible {
     outline: 2px solid var(--sg-red);
     outline-offset: 2px;
 }
