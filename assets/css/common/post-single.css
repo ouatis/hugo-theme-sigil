@@ -158,7 +158,7 @@
    4px 外边距只会把一列长标识符再撑宽 8px */
 .post-content table:not(.highlighttable, .highlight table, .gist .highlight) td code {
     margin: auto 0;
-    font-size: 0.78em;
+    font-size: var(--sg-step--1);
 }
 
 .post-content .highlight table {
