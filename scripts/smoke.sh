@@ -1083,14 +1083,18 @@ with sync_playwright() as p:
             issues.push(`body font-synthesis-weight is ${getComputedStyle(document.body).fontSynthesisWeight} (expected none)`);
         }
 
-        const codeEl = document.querySelector('.post-content code');
-        if (codeEl) {
+        for (const sel of ['.post-content code', '.post-content pre code']) {
+            const codeEl = document.querySelector(sel);
+            if (!codeEl) {
+                issues.push(`${sel} missing from typography page`);
+                continue;
+            }
             const ccs = getComputedStyle(codeEl);
             if (!ccs.fontFamily.includes('IBM Plex Mono')) {
-                issues.push(`.post-content code missing IBM Plex Mono stack (got ${ccs.fontFamily})`);
+                issues.push(`${sel} missing IBM Plex Mono stack (got ${ccs.fontFamily})`);
             }
             if (!ccs.fontVariantNumeric.includes('slashed-zero')) {
-                issues.push(`.post-content code missing slashed-zero (got ${ccs.fontVariantNumeric})`);
+                issues.push(`${sel} missing slashed-zero (got ${ccs.fontVariantNumeric})`);
             }
         }
 

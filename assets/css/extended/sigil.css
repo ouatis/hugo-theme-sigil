@@ -180,6 +180,11 @@ body {
     font-variant-numeric: slashed-zero;
 }
 
+.post-content code {
+    font-size: 0.86em;
+    padding: 2px 6px;
+}
+
 /* 代码块：细边框收进纸面 */
 .post-content pre {
     border: 1px solid var(--border);
@@ -2112,17 +2117,6 @@ h6:hover .anchor {
 /* Breadcrumbs */
 .breadcrumbs {
     font-family: var(--sg-text);
-}
-
-/* Code blocks keep sans for readability */
-.post-content code,
-.post-content pre {
-    font-family: var(--sg-sans);
-}
-
-.post-content code {
-    font-size: 0.85em;
-    padding: 2px 6px;
 }
 
 /* i18n language list */
