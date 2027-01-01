@@ -14,7 +14,6 @@ permissions:
   pages: write
   id-token: write
   actions: write
-  issues: write
 
 # Keyed by ref: a pull-request run must never cancel a deploy that is already
 # publishing main, and two PRs must not cancel each other.
@@ -134,33 +133,16 @@ jobs:
               gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id" > /dev/null 2>&1 || true
             done
 
-      # 部署失败时开/续写工单,成功后自动关闭——红色运行不等于有人看见
-      - name: Close failure ticket on success
-        if: success() && github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          existing=$(gh issue list --repo "${{ github.repository }}" --state open --search "Demo 部署失败 in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue close "$existing" --repo "${{ github.repository }}" --comment "最近一次 Demo 部署成功，本工单自动关闭。"
-          fi
-
-      - name: Report failure as issue
-        # 放在最后并 gate 在 failure() 上:任何一步失败都会落到工单里
+      # 部署失败时把一句话写进本次运行的摘要（Job Summary），不再开仓库工单——失败本身已经让运行变红，摘要只负责把失败时间与日志链接放在手边。
+      - name: Note failure in job summary
+        # 放在最后并 gate 在 failure() 上:任何一步失败都会落到运行摘要里
         if: failure() && github.event_name != 'pull_request'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          existing=$(gh issue list --repo "${{ github.repository }}" --state open --search "Demo 部署失败 in:title" --json number --jq '.[0].number // empty')
-          BODY="Demo 部署在 $(date -u '+%Y-%m-%d %H:%M UTC') 失败。
-          运行日志: ${RUN_URL}
-          下次推送 main 或手动运行成功后本工单自动关闭。"
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "${{ github.repository }}" --body "$BODY"
-          else
-            gh issue create --repo "${{ github.repository }}" --title "🔴 Demo 部署失败（自动工单）" --body "$BODY"
-          fi
+          printf '## 🔴 Demo 部署失败\n\n' >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- 时间：%s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- 运行日志：%s\n' "$RUN_URL" >> "$GITHUB_STEP_SUMMARY"
 
   # `build` 钉的是地板：theme.toml 的 min_version，也就是一个久没更新的安装
   # 会跑到的版本。但用户升级 Hugo 当天就会拿到比它新的二进制，而 Hugo 跨 minor
@@ -229,28 +211,12 @@ jobs:
           SMOKE_BASE: https://ouatis.github.io/hugo-theme-sigil
         run: bash scripts/smoke.sh
 
-      - name: Report smoke failure as issue
+      - name: Note smoke failure in job summary
         if: failure()
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          existing=$(gh issue list --repo "${{ github.repository }}" --state open --search "Demo smoke 测试失败 in:title" --json number --jq '.[0].number // empty')
-          BODY="Demo 部署成功但浏览器 smoke 测试失败（可能是 JS 渲染回归，如 KaTeX/旁注/控制台报错）。
-          运行日志: ${RUN_URL}
-          下次推送 main 或手动运行成功后本工单自动关闭。"
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "${{ github.repository }}" --body "$BODY"
-          else
-            gh issue create --repo "${{ github.repository }}" --title "🔴 Demo smoke 测试失败（自动工单）" --body "$BODY"
-          fi
-
-      - name: Close smoke ticket on success
-        if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          existing=$(gh issue list --repo "${{ github.repository }}" --state open --search "Demo smoke 测试失败 in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue close "$existing" --repo "${{ github.repository }}" --comment "最近一次 smoke 测试通过，本工单自动关闭。"
-          fi
+          printf '## 🔴 Demo smoke 测试失败\n\n' >> "$GITHUB_STEP_SUMMARY"
+          printf '部署成功，但浏览器 smoke 测试未过（可能是 JS 渲染回归，如 KaTeX／旁注／控制台报错）。\n\n' >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- 时间：%s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- 运行日志：%s\n' "$RUN_URL" >> "$GITHUB_STEP_SUMMARY"

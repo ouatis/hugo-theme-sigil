@@ -44,7 +44,7 @@ python scripts/check-contracts-negative.py
 - **Full partial paths & no internal dots**: always call partials with full paths (`templates/_funcs/get-page-images`), and never put internal dots in partial filenames (Hugo parses after the first dot).
 - **Frozen public API**: `docs/api.md` (checked against `scripts/ci/api-baseline.json` in `compatibility.yml`) freezes params, `sg-*` classes, outputs, and data shapes. Renames require a deprecation window; removals wait for a major.
 - **Two manually synced versions**: when raising the Hugo floor (`0.166.0`), sync `hugo.toml`, `theme.toml`, `.github/workflows/demo.yml`, and `README*.md`; also check the actionlint URL in `workflow-lint.yml`.
-- **CI write guard**: any workflow step that writes to the repo (deploy, run pruning, failure issues) must carry `if: github.event_name != 'pull_request'`. `main` rejects force pushes and deletion.
+- **CI write guard**: any workflow step that writes to the repo (deploy, run pruning) must carry `if: github.event_name != 'pull_request'`. `main` rejects force pushes and deletion.
 - **Conventions**: i18n fills `en`, `zh-CN`, `zh`, `ja`; third-party assets are vendored with attribution in `NOTICE.md`; `exampleSite` keeps **exactly three posts** (fold feature demos into `posts/typography/`).
 - **Historical pitfalls (1–19)**: moved to `docs/pitfalls.md` — read before touching fonts, feeds, JSON-LD, Playwright smoke tests, or workflow heredocs.
 
