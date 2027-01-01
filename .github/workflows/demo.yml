@@ -140,9 +140,11 @@ jobs:
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          printf '## 🔴 Demo 部署失败\n\n' >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- 时间：%s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- 运行日志：%s\n' "$RUN_URL" >> "$GITHUB_STEP_SUMMARY"
+          {
+            printf '## 🔴 Demo 部署失败\n\n'
+            printf -- '- 时间：%s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')"
+            printf -- '- 运行日志：%s\n' "$RUN_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # `build` 钉的是地板：theme.toml 的 min_version，也就是一个久没更新的安装
   # 会跑到的版本。但用户升级 Hugo 当天就会拿到比它新的二进制，而 Hugo 跨 minor
@@ -216,7 +218,9 @@ jobs:
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          printf '## 🔴 Demo smoke 测试失败\n\n' >> "$GITHUB_STEP_SUMMARY"
-          printf '部署成功，但浏览器 smoke 测试未过（可能是 JS 渲染回归，如 KaTeX／旁注／控制台报错）。\n\n' >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- 时间：%s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- 运行日志：%s\n' "$RUN_URL" >> "$GITHUB_STEP_SUMMARY"
+          {
+            printf '## 🔴 Demo smoke 测试失败\n\n'
+            printf '部署成功，但浏览器 smoke 测试未过（可能是 JS 渲染回归，如 KaTeX／旁注／控制台报错）。\n\n'
+            printf -- '- 时间：%s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')"
+            printf -- '- 运行日志：%s\n' "$RUN_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
